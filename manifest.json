@@ -1,11 +1,11 @@
 {
-  "name": "JAP Padel Pro",
+  "name": "JAP Padel Pro — Gestion de tournoi",
   "short_name": "JAP Padel",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#102b46",
-  "theme_color": "#102b46",
+  "background_color": "#081321",
+  "theme_color": "#081321",
   "icons": [
     {
       "src": "icon.png",
@@ -13,5 +13,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "description": "Application de gestion et de suivi de tournois de padel."
 }
