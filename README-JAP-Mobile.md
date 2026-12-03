@@ -16,7 +16,7 @@ JAP étant publié sur GitHub Pages (site statique), le QR code ne peut pas à l
 
 ## Fonctionnement
 
-- Le PC publie un instantané public après les modifications et périodiquement.
+- L’appareil qui administre le tournoi publie un instantané public après les modifications et périodiquement.
 - Les téléphones consultent les mises à jour toutes les 20 secondes environ.
 - Le QR code ne contient ni clé administrateur ni donnée personnelle.
 - Les données du tournoi expirent automatiquement après 10 jours sans mise à jour.
@@ -24,6 +24,13 @@ JAP étant publié sur GitHub Pages (site statique), le QR code ne peut pas à l
 
 ## Limites importantes
 
-- Le service nécessite une connexion Internet sur le PC et les téléphones. Le fonctionnement local/hors ligne de la gestion JAP reste distinct et continue à utiliser le stockage local du navigateur.
+- Le service nécessite une connexion Internet sur l’appareil administrateur et les téléphones des joueurs. Le fonctionnement local/hors ligne de la gestion JAP reste distinct et continue à utiliser le stockage local du navigateur.
 - Le service est un relais de consultation, pas une sauvegarde officielle. Continuer à exporter régulièrement les sauvegardes JSON.
 - La clé administrateur est saisie et conservée localement sur le PC. Ne pas la partager.
+
+
+## Importer les équipes préparées sur ordinateur
+
+Tu peux préparer les 16 paires sur PC avec le modèle CSV fourni par JAP, puis transférer ce fichier sur ton téléphone (câble USB, Drive, OneDrive, e-mail, etc.). Sur le téléphone, ouvre JAP, va dans **Équipes** puis **Importer Paires** et sélectionne le fichier CSV dans le sélecteur de fichiers Android. Il n’est pas nécessaire d’exécuter JAP sur le PC.
+
+Pour l’instant, l’import direct attend un fichier CSV UTF-8 (séparateur point-virgule recommandé), pas un classeur `.xlsx` ou `.ods` natif. Depuis Excel ou LibreOffice Calc, utilise **Enregistrer sous / Exporter** puis choisis CSV (texte séparé par des points-virgules). Le modèle de colonnes fourni par JAP doit être conservé.

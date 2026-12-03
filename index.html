@@ -87,7 +87,8 @@
   .bracket-col { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
   .bracket-box { border: 1.5px solid var(--primary); border-radius: 8px; padding: 6px 8px; background: #fff; font-size: 0.75rem; }
   .bracket-box .b-tour { font-weight: 700; color: var(--primary); font-size: 0.68rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 3px; padding-bottom: 2px; }
-  .bracket-box .b-row { display: flex; justify-content: space-between; gap: 4px; padding: 1px 0; }
+  .bracket-box .b-row { display: grid; grid-template-columns: minmax(0,1fr) 3.2rem; align-items: center; gap: 8px; padding: 2px 0; }
+.bracket-box .b-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; min-width: 3.2rem; }
   .bracket-box .b-win { font-weight: 800; color: #0f172a; }
   @media print {
     body { background: #fff !important; padding: 0 !important; }
@@ -317,6 +318,22 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
 @media(max-width:560px){.score-entry-row{grid-template-columns:minmax(0,1.2fr) minmax(46px,.7fr) 14px minmax(46px,.7fr);gap:5px}.score-entry-row input{font-size:1.05rem!important}.score-entry-set{font-size:.68rem}}
 </style>
 
+
+/* JAP — ergonomie téléphone portrait et lisibilité du tableau */
+@media (max-width: 650px) {
+  #playerPortalModal { align-items: flex-end; padding: 8px; }
+  #playerPortalModal .modal { width: 100%; max-width: none; max-height: 94dvh; border-radius: 20px 20px 12px 12px; padding: 18px 15px calc(18px + env(safe-area-inset-bottom)); }
+  #playerPortalModal .modal input, #playerPortalModal .modal textarea { width: 100%; min-height: 46px; font-size: 16px; box-sizing: border-box; }
+  #playerPortalModal .modal button { min-height: 46px; touch-action: manipulation; }
+  #playerPortalModal .modal .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #playerPortalModal .modal h3 { font-size: 1.15rem; }
+}
+.bracket-box { color: #172b3f; background: #f8fbfd; border-color: #7894aa; }
+.bracket-box .b-tour { color: #164b69; }
+.bracket-box .b-row { color: #263d52; }
+.bracket-box .b-row span:last-child { color: #102b43; }
+.bracket-box .b-win { color: #075b49 !important; }
+
 </head>
 <body>
 
@@ -516,7 +533,7 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
         <button class="btn btn-outline btn-sm" onclick="downloadBaremesTemplate()">📥 Modèle Barèmes (.csv)</button>
         <button class="btn btn-success btn-sm" onclick="document.getElementById('importBaremesFile').click()">📂 Importer Barèmes</button>
       </div>
-      <input type="file" id="importPairsFile" accept="*/*" style="display:none" onchange="importPairsCSV(event)">
+      <input type="file" id="importPairsFile" accept=".csv,.txt,text/csv,text/plain" style="display:none" onchange="importPairsCSV(event)">
       <input type="file" id="importBaremesFile" accept="*/*" style="display:none" onchange="importBaremesCSV(event)">
     </div>
 
@@ -1426,7 +1443,7 @@ function importPairsCSV(evt) {
       if (!c.at(0) && !c.at(7)) return '';
       return new Array(c.at(0) || 'J1', Number(c.at(1)) || 500, c.at(2) || '', c.at(3) || '', (c.at(4) || '').toLowerCase().startsWith('o') ? '1' : '0', (c.at(5) || '').toLowerCase().startsWith('o') ? '1' : '0', c.at(6) || '', c.at(7) || 'J2', Number(c.at(8)) || 500, c.at(9) || '', c.at(10) || '', (c.at(11) || '').toLowerCase().startsWith('o') ? '1' : '0', (c.at(12) || '').toLowerCase().startsWith('o') ? '1' : '0', c.at(13) || '').join('|');
     }).filter(Boolean).join('\n');
-    if (applyCompactPairsText(compact)) { renderAll(); alert(`✅ ${state.size} paires importées depuis Calc ! Scannez le QR Code qui s'affiche pour les envoyer au téléphone.`); openTransferModal('PAIRS'); }
+    if (applyCompactPairsText(compact)) { renderAll(); alert(`✅ ${state.size} paires importées dans JAP. Le fichier peut avoir été préparé sur PC puis sélectionné directement depuis ce téléphone.`); }
     else { alert('❌ Le fichier doit contenir entre 5 et 16 paires remplies.'); }
   };
   reader.readAsText(file, 'UTF-8'); evt.target.value = '';
