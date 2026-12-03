@@ -1,35 +1,56 @@
-# JAP Padel Pro — Transformation complète
+# JAP Padel Pro — version de travail intégrée
 
-Cette archive est construite à partir du ZIP source `Appli_JAP.zip`.
+Application de gestion de tournois de padel. Code et application : Christophe Coustillas. Tous droits réservés.
 
-## Contenu
-- `index.html` : application et interface responsive.
-- `extensions.js` et `pro-features.js` : extensions et fonctions métier d'origine, conservées.
-- `jap-enhancements.js` : tableau de bord, indicateurs, sauvegarde locale de sécurité et enrichissements transversaux.
-- `sw.js` : cache PWA étendu pour les ressources nécessaires au fonctionnement hors connexion.
-- `manifest.json`, `icon.png`, les scripts QR et les quatre visuels de terrains.
+## Contenu de l'archive
+
+- `index.html` : application principale PC / tablette / téléphone.
+- `extensions.js` : fonctions complémentaires conservées (rétro-planning, tableaux multiples, progression, contrôles du match).
+- `pro-features.js` : pointage des équipes et disposition PC avec deux zones de défilement indépendantes.
+- `jap-enhancements.js` : tableau de bord, sauvegarde locale de sécurité et mode TV.
+- `jap-mobile-sync.js` : publication de l'instantané public et génération du QR joueurs.
+- `joueurs.html` : portail mobile des participants, en lecture seule.
+- `cloudflare-worker.js` : relais de synchronisation pour GitHub Pages.
+- `README-JAP-Mobile.md` : procédure de mise en service du relais.
+- `manifest*.json`, `sw.js`, `qrcode.min.js`, `qr.js`, `icon.png` et `assets/` : PWA, QR code et visuels.
+
+## Évolutions intégrées
+
+- Identité visuelle bleu ardoise claire, contrastée et lisible.
+- Sur grand écran : navigation latérale, colonne de terrains séparée et deux ascenseurs indépendants (contenu principal / terrains).
+- Sur téléphone et fenêtre réduite : interface compacte ; la colonne photo des terrains est masquée pour éviter les doublons.
+- Saisie des scores qui s'adapte aux formats A1, A2, B1, B2, C1, C2, D1, D2, E et F ; proposition automatique du vainqueur quand le score est complet.
+- Pointage et convocations replacés après les équipes engagées et les remplaçants.
+- Espace joueurs accessible par QR : équipes, programme prévisionnel, prochain match, résultats, classements, places disputées et annonces.
+- Les téléphones ne peuvent pas modifier le tournoi.
+- Les données personnelles (téléphones, licences, paiements) ne sont pas envoyées au portail joueurs.
 
 ## Publication sur GitHub Pages
-1. Décompresser cette archive.
-2. Remplacer dans le dépôt GitHub les fichiers existants par ceux de cette archive, en conservant le dossier `assets`.
-3. Vérifier que `index.html` se trouve à la racine du dépôt.
-4. Valider les changements (Commit changes).
-5. Recharger JAP après publication. Si une ancienne version reste affichée, fermer l'application puis recharger le site ; le Service Worker met à jour son cache.
 
-## Données
-Les données du tournoi restent stockées localement dans le navigateur, comme dans la version source. La sauvegarde JSON et les archives intégrées restent disponibles. La nouvelle copie de sécurité locale complète le mécanisme existant ; elle ne remplace pas l'export JSON.
+1. Décompresser l'archive.
+2. Remplacer les fichiers du dépôt par ceux de l'archive, en conservant le dossier `assets`.
+3. Vérifier que `index.html` est à la racine du dépôt.
+4. Publier le commit sur la branche configurée pour GitHub Pages.
+5. Recharger JAP. Le Service Worker utilise un nouveau numéro de cache pour éviter de conserver les anciens fichiers.
 
-## Contrôles effectués
-- Intégrité de l'archive ZIP vérifiée.
-- Syntaxe JavaScript vérifiée avec `node --check` pour `extensions.js`, `pro-features.js` et `jap-enhancements.js`.
-- Identifiants HTML vérifiés : aucun doublon détecté.
+## Espace joueurs — synchronisation
 
-Le test fonctionnel complet sur appareils réels (PC, Android et affichage TV) reste à effectuer après déploiement.
+GitHub Pages héberge des fichiers statiques. Le QR code seul ne peut donc pas transporter les changements du PC vers les téléphones. Pour activer les mises à jour, déployer le relais Cloudflare fourni dans `cloudflare-worker.js`, puis saisir son URL et sa clé d'administration dans **Accueil > Espace joueurs**. La procédure complète est dans `README-JAP-Mobile.md`.
 
+Sans ce relais configuré, le reste de JAP fonctionne localement comme auparavant ; le portail joueurs ne peut simplement pas recevoir les mises à jour du PC.
 
-## Correctif ergonomie PC — panneau terrains
-- La navigation latérale dispose maintenant de sa propre marge : le contenu ne passe plus dessous.
-- Le contenu principal et la colonne des terrains occupent deux zones distinctes.
-- Le panneau terrains est dans le flux vertical de la page (position absolue dans le document), sans ascenseur interne.
-- Le défilement vertical est donc celui de la page entière.
-- Le panneau photo reste réservé aux grands écrans et reste masqué sur téléphone / fenêtre réduite.
+Les alertes de convocation s'affichent dans le portail et peuvent utiliser les notifications du navigateur lorsque la page est ouverte et que le joueur les a autorisées. Les notifications push lorsque le téléphone est verrouillé ne sont pas incluses dans cette version.
+
+## Données et sauvegardes
+
+Les données principales restent enregistrées dans le stockage local du navigateur. Les exports JSON et les archives existantes sont conservés. Le relais joueurs ne remplace pas les sauvegardes JSON.
+
+## Vérifications effectuées sur cette archive
+
+- Intégrité ZIP d'origine et de la nouvelle archive contrôlées.
+- Syntaxe JavaScript vérifiée avec `node --check` sur les scripts principaux.
+- Scripts intégrés à `index.html` et `joueurs.html` extraits puis vérifiés syntaxiquement.
+- Identifiants HTML contrôlés : aucun doublon détecté.
+- Relais Cloudflare testé localement : GET sans données, refus d'une écriture sans clé, écriture autorisée avec clé et relecture.
+
+Les tests complets sur navigateur réel, plusieurs téléphones et un Worker Cloudflare déployé restent à effectuer avant utilisation en tournoi.

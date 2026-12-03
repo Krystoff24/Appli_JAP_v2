@@ -1,7 +1,7 @@
-const CACHE_NAME = 'jap-padel-pro-v50';
+const CACHE_NAME = 'jap-padel-pro-v61';
 const ASSETS = [
   './','./index.html','./manifest.json','./icon.png',
-  './extensions.js','./pro-features.js','./jap-enhancements.js',
+  './extensions.js','./extensions.js?v=75','./pro-features.js','./pro-features.js?v=14','./jap-enhancements.js','./jap-enhancements.js?v=2','./jap-mobile-sync.js','./jap-mobile-sync.js?v=2','./joueurs.html','./manifest-joueurs.json',
   './qr.js','./qrcode.min.js',
   './assets/terrain-1.webp','./assets/terrain-2.webp',
   './assets/terrain-3.webp','./assets/terrain-4.webp'
@@ -20,8 +20,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
-      const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy)); return response;
-    }).catch(()=>caches.match('./index.html')));
+      const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put(request,copy)); return response;
+    }).catch(()=>caches.match(request).then(cached=>cached || caches.match('./index.html'))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {

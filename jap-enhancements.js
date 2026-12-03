@@ -93,7 +93,7 @@
     }
   });
 
-  // Indicateur d'état local : aucune donnée n'est envoyée à un serveur.
+  // Indicateur d’état local. Seul le module JAP Mobile peut publier un instantané public limité, après configuration explicite.
   safe(updateDashboard);
   document.addEventListener('click',function(e){
     if (e.target.closest('button')) setTimeout(()=>safe(updateDashboard),80);

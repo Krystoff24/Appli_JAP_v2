@@ -1,0 +1,60 @@
+/* JAP Mobile — publication d'un instantané public et QR joueurs. */
+(function(){
+  'use strict';
+  const KEY='jap_mobile_sync_config_v1', LAST='jap_mobile_last_snapshot_v1';
+  const configKey=()=>KEY+'_'+(localStorage.getItem('jap_active_slot')||'1');
+  const $=id=>document.getElementById(id);
+  const load=()=>{try{return JSON.parse(localStorage.getItem(configKey())||'{}')}catch(e){return {}}};
+  const save=c=>localStorage.setItem(configKey(),JSON.stringify(c));
+  function roomCode(){const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return [...bytes].map(x=>(x%36).toString(36)).join('').toUpperCase();}
+  function snapshot(){
+    if(typeof state==='undefined'||typeof finalizeSchedule!=='function')return null;
+    const struct=finalizeSchedule(), teams=(state.teams||[]).slice(0,state.size).map((t,i)=>({id:t.id||`T${i+1}`,name:getTeamName(t),players:[t.p1?.name||'',t.p2?.name||'']}));
+    const matches=struct.nodes.map(n=>{const m=state.matches[n.id];if(!m)return null;const a=resolveSeedToTeam(m.srcA),b=resolveSeedToTeam(m.srcB);const done=!!(m.winner||m.wo!=='NONE');return {id:m.id||n.id,tour:m.tour||n.tour||'',teamA:a?{id:a.id,name:getTeamName(a)}:{id:null,name:getLabelForCode(m.srcA)},teamB:b?{id:b.id,name:getTeamName(b)}:{id:null,name:getLabelForCode(m.srcB)},court:m.courtName||`Terrain ${m.court||''}`,time:m.estTime||m.start||'',start:m.start||'',end:m.end||'',scoreA:m.scoreA||'',scoreB:m.scoreB||'',winner:m.winner||'',wo:m.wo||'NONE',done,live:!!m.start&&!done,format:(state.formats[m.format]||{}).label||m.format||'',rankW:m.rankW||null,rankL:m.rankL||null};}).filter(Boolean);
+    const ranking=typeof getRankingData==='function'?getRankingData().map(r=>({place:r.place,name:r.name,note:r.note,points:r.pts})):[];
+    const standings=struct.pools.map(p=>({name:p.name,done:!!p.allDone,rows:(p.liveRanking||[]).map((r,i)=>({place:i+1,name:getLabelForCode(r.code),played:r.played,points:r.pts,sets:r.setsDiff,games:r.gamesDiff}))}));
+    return {name:state.name||'Tournoi JAP',date:state.date||'',category:state.cat||'',genre:state.genre||'',updatedAt:Date.now(),teams,matches,ranking,standings,announcements:(state.japAnnouncements||[]).slice(-10)};
+  }
+  let publishTimer=null;
+  async function publish(){
+    const cfg=load();if(!cfg.endpoint||!cfg.secret||!cfg.room)return;
+    const data=snapshot();if(!data)return;
+    const lastKey=LAST+'_'+cfg.room;
+    const previous=(()=>{try{return JSON.parse(localStorage.getItem(lastKey)||'{}')}catch(e){return {}}})();
+    const events=Array.isArray(previous.events)?previous.events:[];
+    const oldMatches=previous.matches||{};
+    data.matches.forEach(m=>{
+      if(m.done&&!oldMatches[m.id]?.done){
+        const next=data.matches.filter(n=>!n.done&&!n.live&&n.court===m.court&&n.id!==m.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
+        if(next){events.push({id:`${m.id}-${data.updatedAt}`,createdAt:data.updatedAt,teams:[next.teamA.id,next.teamB.id].filter(Boolean),title:'Prochain match appelé',message:`${next.teamA.name} / ${next.teamB.name} : rendez-vous ${next.court}${next.time?' vers '+next.time:''}.`,matchId:next.id});}
+      }
+    });
+    data.events=events.slice(-30);
+    const compact={...data};
+    const fingerprint=JSON.stringify({...compact,updatedAt:0});
+    if(localStorage.getItem('jap_mobile_fingerprint_'+cfg.room)===fingerprint)return;
+    try{
+      const res=await fetch(cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room),{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.secret},body:JSON.stringify(compact)});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      localStorage.setItem(lastKey,JSON.stringify({matches:Object.fromEntries(data.matches.map(m=>[m.id,{done:m.done}])),events:data.events}));
+      localStorage.setItem('jap_mobile_fingerprint_'+cfg.room,fingerprint);
+      if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Espace joueurs synchronisé · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    }catch(e){if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Synchronisation indisponible · vérifier la configuration';console.warn('[JAP Mobile]',e);}
+  }
+  function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
+  function openSetup(){
+    let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle de synchronisation. L'adresse et le code d'administration restent sur le PC ; le QR des joueurs ne contient qu'un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Les données joueurs sont publiées sans téléphones, licences ni paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
+    const cfg=load();$('japMobileEndpoint').value=cfg.endpoint||'';$('japMobileSecret').value=cfg.secret||'';$('japMobileRoom').value=cfg.room||roomCode();modal.classList.add('open');if(cfg.endpoint&&cfg.secret&&cfg.room)drawQR();
+  }
+  function drawQR(){const cfg=load();if(!cfg.endpoint||!cfg.room||!window.QRCode)return;const url=new URL('joueurs.html',location.href);url.searchParams.set('room',cfg.room);url.searchParams.set('api',cfg.endpoint.replace(/\/$/,''));const host=$('japMobileQr');if(!host)return;host.innerHTML='';new QRCode(host,{text:url.href,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});const note=document.createElement('p');note.className='score-entry-hint';note.textContent='QR code de consultation · '+cfg.room;host.appendChild(note);}
+  window.openPlayerPortalSetup=openSetup;
+  window.regeneratePlayerRoom=function(){if($('japMobileRoom'))$('japMobileRoom').value=roomCode();};
+  window.printPlayerPortalQR=function(){const host=$('japMobileQr');if(!host||!host.querySelector('canvas, img'))return alert('Enregistre d’abord la configuration pour créer le QR code.');const canvas=host.querySelector('canvas'),img=host.querySelector('img'),src=img?.src||(canvas?canvas.toDataURL('image/png'):'');const w=window.open('','_blank','width=600,height=700');if(!w)return;w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR JAP</title><body style="font-family:Arial,sans-serif;text-align:center;padding:35px;color:#263b50"><h1>'+esc(state.name||'Tournoi JAP')+'</h1><p>Scannez pour accéder à l’espace joueurs</p><img src="'+src+'" style="width:320px;height:320px"><p>Horaires · Terrains · Résultats · Classements</p></body></html>');w.document.close();w.focus();w.print();};
+  window.savePlayerPortalSetup=function(){const cfg={endpoint:$('japMobileEndpoint').value.trim(),secret:$('japMobileSecret').value.trim(),room:$('japMobileRoom').value.trim().toUpperCase()};if(!cfg.endpoint||!cfg.secret||!cfg.room){alert('Renseigne l’adresse du service, la clé administrateur et le code du tournoi.');return;}try{new URL(cfg.endpoint)}catch(e){alert('Adresse du service invalide.');return;}save(cfg);drawQR();publish();};
+  window.publishPlayerPortalNow=publish;
+  window.publishPlayerAnnouncement=function(){const text=$('japAnnouncementText')?.value.trim();if(!text)return alert('Saisis une annonce.');state.japAnnouncements=Array.isArray(state.japAnnouncements)?state.japAnnouncements:[];state.japAnnouncements.push({text,at:Date.now()});state.japAnnouncements=state.japAnnouncements.slice(-10);saveState();publish();$('japAnnouncementText').value='';alert('Annonce publiée dans l’espace joueurs.');};
+  const original=window.saveState;if(typeof original==='function'&&!original.__japMobileWrapped){const wrapped=function(){const r=original.apply(this,arguments);schedulePublish();return r;};wrapped.__japMobileWrapped=true;window.saveState=wrapped;}
+  window.addEventListener('beforeunload',()=>{if(publishTimer){clearTimeout(publishTimer);publish();}});
+  // Publier périodiquement pour les horaires calculés et l'état de progression.
+  setInterval(()=>{const cfg=load();if(cfg.endpoint&&cfg.secret&&cfg.room)publish();},60000);
+})();

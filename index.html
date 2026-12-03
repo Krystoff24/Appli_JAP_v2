@@ -278,6 +278,45 @@ body.tv-mode .jap-dashboard{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+
+<style id="jap-slate-redesign">
+:root{--primary:#426783;--primary-light:#5b86a4;--success:#21856f;--danger:#c04d5d;--warning:#c58a32;--bg:#edf2f7;--card:#fff;--text:#243447;--muted:#61758a;--border:#d6e0e9;--surface:#f7f9fc;--surface-2:#e8eef4;--shadow:0 8px 24px rgba(39,61,82,.08);--radius:16px}
+body{background:linear-gradient(180deg,#f3f6fa 0,#eaf0f6 100%);color:var(--text)}
+header{background:#263b50!important;color:#fff;box-shadow:0 4px 18px rgba(28,48,68,.16);border-bottom:1px solid #40576d}
+header #headerSub{color:#c3d1df!important}
+.badge-top{background:#3d566e;border:1px solid #607a91;color:#edf5fb}
+.card{background:#fff!important;color:#243447!important;border:1px solid #d8e2eb!important;box-shadow:0 7px 22px rgba(38,59,80,.07)!important}
+.card-title{color:#365a76!important}
+label{color:#526a80!important}
+input,select,textarea,input[type="text"],input[type="tel"],input[type="date"],input[type="time"],input[type="number"]{background:#fff!important;color:#243447!important;border:1px solid #cbd8e4!important;box-shadow:inset 0 1px 2px rgba(20,40,60,.03)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(75,133,166,.18);border-color:#5b86a4!important}
+.btn-primary{background:linear-gradient(135deg,#3d637f,#527f9d)!important;color:#fff!important}
+.btn-outline{background:#f8fafc!important;color:#3d637f!important;border:1px solid #b9cad8!important}
+.btn-success{background:#21856f!important}.btn-warning{background:#c58a32!important}.btn-danger{background:#b94d5d!important}
+.match-card{background:#fff!important;color:#243447!important;border-color:#d8e2eb!important;box-shadow:0 5px 16px rgba(38,59,80,.06)!important}
+.match-card.status-live{background:#edf6fb!important}.match-card.status-rest{background:#fff8e9!important}.match-card.status-done{background:#f4f6f8!important}
+.match-teams{color:#243447!important}.match-header{color:#61758a!important}.match-actions{border-top-color:#e4ebf1!important}
+.kpi-box{background:#f5f8fb!important;border-color:#d8e2eb!important}.kpi-val{color:#365f7d!important}.kpi-lbl{color:#61758a!important}
+.modal{background:#fff!important;color:#243447!important;border:1px solid #d6e0e9!important}.modal h3{color:#365f7d!important}.modal-backdrop{background:rgba(22,39,56,.56)!important}
+nav.bottom-nav{background:rgba(255,255,255,.97)!important;border-color:#d6e0e9!important;box-shadow:0 -4px 18px rgba(38,59,80,.06)}
+nav.bottom-nav button{color:#667b8f!important}nav.bottom-nav button.active{color:#365f7d!important;background:#edf3f8!important}
+.jap-dashboard{background:linear-gradient(125deg,#2c465e,#3e607b 70%,#456e88)!important;border:1px solid #587b96!important;box-shadow:0 12px 30px rgba(39,65,88,.16)!important}
+.jap-dash-kpi{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.2)!important}.jap-dash-kpi strong{color:#e2f4ff!important}.jap-dash-kpi span,.jap-dash-sub,.jap-dash-foot{color:#d2e0eb!important}.jap-eyebrow{color:#b6d7e9!important}
+.jap-progress{background:rgba(255,255,255,.18)!important}
+table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!important}td,th{border-bottom-color:#dfe7ee!important}
+.score-entry-panel{border:1px solid #d7e1ea;border-radius:14px;padding:12px;background:#f7f9fc}
+.score-entry-head{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.78rem;font-weight:800;color:#49677f;margin-bottom:8px}
+.score-entry-head span:last-child{text-align:right}
+.score-entry-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(52px,.65fr) 18px minmax(52px,.65fr);gap:8px;align-items:center;margin:7px 0}
+.score-entry-set{font-size:.76rem;font-weight:750;color:#526b80}
+.score-entry-row input{min-height:48px!important;text-align:center;font-size:1.2rem!important;font-weight:800;padding:7px!important;border-radius:11px!important}
+.score-entry-separator{text-align:center;color:#8da0b1;font-weight:900}
+.score-entry-hint{font-size:.72rem;color:#6b7f91;line-height:1.4;margin-top:8px}
+.score-entry-preview{margin-top:9px;padding:9px 11px;background:#eaf1f6;border-radius:10px;color:#365a76;font-size:.78rem;font-weight:750}.app-credit{text-align:center;color:#8a9aaa;font-size:.68rem;line-height:1.55;padding:12px 0 18px}#extConfigBoxes>div{background:#f5f8fb!important;border-color:#d6e0e9!important}#extConfigBoxes label,#revMsg{color:#526a80!important}header>div:last-child{flex-wrap:wrap;justify-content:flex-end}#japExtBar select{min-height:32px!important;padding:4px 7px!important;font-size:.72rem!important}
+@media print{html,body{height:auto!important;overflow:visible!important}header{position:static!important}body .container{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;overflow:visible!important;margin:0!important;width:100%!important;max-width:100%!important}#pcSplitRightPane{display:none!important}}
+@media(max-width:560px){.score-entry-row{grid-template-columns:minmax(0,1.2fr) minmax(46px,.7fr) 14px minmax(46px,.7fr);gap:5px}.score-entry-row input{font-size:1.05rem!important}.score-entry-set{font-size:.68rem}}
+</style>
+
 </head>
 <body>
 
@@ -334,6 +373,7 @@ body.tv-mode .jap-dashboard{display:none!important}
       </div>
       <div class="grid-2">
         <button class="btn btn-primary" onclick="openTransferModal()">📲 QR Code / Partage</button>
+        <button class="btn btn-outline" onclick="openPlayerPortalSetup()">📱 Espace joueurs</button>
         <button class="btn btn-success" onclick="exportBackupJSON()">💾 Sauvegarder (.json)</button>
       </div>
       <div class="grid-2" style="margin-top:8px;">
@@ -492,6 +532,7 @@ body.tv-mode .jap-dashboard{display:none!important}
       <div class="card-title"><span>⏳ Liste d'Attente / Remplaçants (2 paires)</span></div>
       <div id="reservesEditorList"></div>
     </div>
+    <div id="proTeamsInsertionPoint"></div>
 
     <div class="card">
       <div class="card-title"><span>⏱️ Durées & Repos FFT (min)</span></div>
@@ -503,6 +544,7 @@ body.tv-mode .jap-dashboard{display:none!important}
       <div id="baremeEditorList"></div>
     </div>
   </div>
+  <div class="app-credit">JAP · Gestion de tournois de padel<br>Créée par Christophe Coustillas · Tous droits réservés © 2026</div>
 </div>
 <!-- MODALE 1 : SCORES & FORFAITS -->
 <div class="modal-backdrop" id="matchModal">
@@ -510,15 +552,18 @@ body.tv-mode .jap-dashboard{display:none!important}
     <h3 id="modalTitle" style="margin-top:0; color:var(--primary);">Score & Format du Match</h3>
     <input type="hidden" id="modalMatchId">
     <div class="grid-2">
-      <div><label>Format du match</label><select id="modalFormat"></select></div>
+      <div><label>Format du match</label><select id="modalFormat" onchange="onModalFormatChange()"></select></div>
       <div><label>Terrain assigné</label><select id="modalCourt"><option value="AUTO">Automatique</option><option value="1">Terrain 1</option><option value="2">Terrain 2</option><option value="3">Terrain 3</option><option value="4">Terrain 4</option></select></div>
     </div>
-    <div class="grid-2" style="margin-top:6px;">
-      <div><label id="lblTeamA">Équipe A</label><input type="text" id="modalScoreA" placeholder="Ex: 6 4 10"></div>
-      <div><label id="lblTeamB">Équipe B</label><input type="text" id="modalScoreB" placeholder="Ex: 3 6 7"></div>
+    <div id="scoreEntryPanel" class="score-entry-panel" style="margin-top:12px;">
+      <div class="score-entry-head"><span id="lblTeamA">Équipe A</span><span id="lblTeamB">Équipe B</span></div>
+      <div id="scoreEntryRows" class="score-entry-rows"></div>
+      <div id="scoreEntryHint" class="score-entry-hint">Saisissez les jeux de chaque set. Le vainqueur sera proposé automatiquement.</div>
+      <div id="scoreEntryPreview" class="score-entry-preview" aria-live="polite">Score en attente</div>
+      <input type="hidden" id="modalScoreA"><input type="hidden" id="modalScoreB">
     </div>
     <label>Vainqueur</label>
-    <select id="modalWinner"><option value="">-- Match non terminé --</option><option value="A">Équipe A</option><option value="B">Équipe B</option></select>
+    <select id="modalWinner" onchange="this.dataset.auto=''"><option value="">-- Match non terminé --</option><option value="A">Équipe A</option><option value="B">Équipe B</option></select>
     <label>Incident / Forfait</label>
     <select id="modalWO"><option value="NONE">Aucun (Match joué)</option><option value="WO_A">Forfait Équipe A (0 pt en poule)</option><option value="WO_B">Forfait Équipe B (0 pt en poule)</option><option value="WO_GEN_A">WO Général Équipe A</option><option value="WO_GEN_B">WO Général Équipe B</option></select>
     <div style="display:flex; gap:8px; margin-top:16px;">
@@ -713,13 +758,13 @@ function applyCompactBaremesText(rawTxt) {
     }
   } catch (e) { console.error(e); }
 })();
-function parseScoreSets(sA, sB) {
+function parseScoreSets(sA, sB, format) {
   const a = (sA || '').trim().split(/[\s/,-]+/).map(Number).filter(n => !isNaN(n));
   const b = (sB || '').trim().split(/[\s/,-]+/).map(Number).filter(n => !isNaN(n));
   let setsA = 0, setsB = 0, gamesA = 0, gamesB = 0;
   for (let i = 0; i < Math.min(a.length, b.length); i++) {
     if (a.at(i) > b.at(i)) setsA++; else if (b.at(i) > a.at(i)) setsB++;
-    if (i === 2 && (a.at(i) >= 10 || b.at(i) >= 10)) { if (a.at(i) > b.at(i)) gamesA += 1; else gamesB += 1; }
+    if (i === 2 && !['A1','A2'].includes(format) && (a.at(i) >= 10 || b.at(i) >= 10)) { if (a.at(i) > b.at(i)) gamesA += 1; else gamesB += 1; }
     else { gamesA += a.at(i); gamesB += b.at(i); }
   }
   return { setsA, setsB, gamesA, gamesB };
@@ -765,7 +810,7 @@ function computePoolRanking(poolId, members, poolMatches) {
     if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') { sB.pts += 2; sB.setsDiff += 2; sA.setsDiff -= 2; sB.gamesDiff += 12; sA.gamesDiff -= 12; }
     else if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') { sA.pts += 2; sA.setsDiff += 2; sB.setsDiff -= 2; sA.gamesDiff += 12; sB.gamesDiff -= 12; }
     else {
-      const p = parseScoreSets(m.scoreA, m.scoreB);
+      const p = parseScoreSets(m.scoreA, m.scoreB, m.format);
       if (m.winner === 'A') { sA.pts += 2; sB.pts += 1; } else { sB.pts += 2; sA.pts += 1; }
       sA.setsDiff += (p.setsA - p.setsB); sB.setsDiff += (p.setsB - p.setsA);
       sA.gamesDiff += (p.gamesA - p.gamesB); sB.gamesDiff += (p.gamesB - p.gamesA);
@@ -903,7 +948,7 @@ function finalizeSchedule() {
   });
   return struct;
 }
-function formatPhoneIntl(tel) { let d = (tel || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 10) d = '33' + d.slice(1); return d; }
+function formatPhoneIntl(tel) { let d = String(tel || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 10) d = '33' + d.slice(1); return d; }
 function notifyTeamMatch(mId, channel) {
   const m = state.matches[mId]; if (!m) return;
   const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
@@ -912,7 +957,7 @@ function notifyTeamMatch(mId, channel) {
   const msg = encodeURIComponent(`🎾 ${state.name || 'Tournoi Padel'} : Votre match (${m.tour}) est appelé sur le ${m.courtName} ! Merci de vous présenter à la table de marque.`);
   if (channel === 'WA') {
     const intl = formatPhoneIntl(phones.at(0));
-    window.open(`https://wa.me{intl}?text=${msg}`, '_blank');
+    window.open(`https://wa.me/${intl}?text=${msg}`, '_blank');
   } else {
     window.location.href = `sms:${phones.join(',')}?body=${msg}`;
   }
@@ -992,24 +1037,96 @@ const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
 
 function startMatch(id) { const m = state.matches[id]; m.start = nowTimeStr(); saveState(); renderAll(); }
 function toggleWaiver(id) { state.matches[id].waiver = !state.matches[id].waiver; saveState(); renderAll(); }
+function scoreFormatConfig(format) {
+  if (['A1','A2'].includes(format)) return { sets: 3, games: [6, 6, 6], third: 'set', label: 'Deux sets gagnants · troisième set complet' };
+  if (['B1','B2'].includes(format)) return { sets: 3, games: [6, 6, 10], third: 'match-tiebreak', label: 'Deux sets de 6 jeux + super tie-break à 10 points' };
+  if (['C1','C2'].includes(format)) return { sets: 3, games: [4, 4, 10], third: 'match-tiebreak', label: 'Deux sets de 4 jeux + super tie-break à 10 points' };
+  if (format === 'F') return { sets: 2, games: [10, 10], third: 'set', label: 'Deux sets de 10 points' };
+  if (format === 'E') return { sets: 1, games: [10], third: 'single', label: 'Un set de 10 points' };
+  return { sets: 1, games: [9], third: 'single', label: 'Un set de 9 jeux · tie-break à 8-8' };
+}
+function scoreEntryRead() {
+  const rows = [...document.querySelectorAll('#scoreEntryRows .score-entry-row')];
+  const a = [], b = [];
+  rows.forEach(row => {
+    a.push(row.querySelector('[data-side="A"]').value.trim());
+    b.push(row.querySelector('[data-side="B"]').value.trim());
+  });
+  return { a: a.join(' ').trim(), b: b.join(' ').trim(), rows };
+}
+function scoreEntryRender(format, scoreA, scoreB) {
+  const cfg = scoreFormatConfig(format), a = String(scoreA || '').trim().split(/[\s/,-]+/).filter(Boolean), b = String(scoreB || '').trim().split(/[\s/,-]+/).filter(Boolean);
+  const host = document.getElementById('scoreEntryRows');
+  host.innerHTML = Array.from({length:cfg.sets}, (_,i) => {
+    const title = cfg.sets === 1 ? (['D1','D2'].includes(format) ? 'Set unique · 9 jeux' : format==='E' ? 'Set unique · 10 points' : 'Set 1') : (i === 2 ? (cfg.third === 'match-tiebreak' ? 'Super tie-break · 10 points' : 'Set 3 · 6 jeux') : `Set ${i+1} · ${cfg.games[i]} ${format==='F'?'points':'jeux'}`);
+    return `<div class="score-entry-row"><div class="score-entry-set">${title}</div><input aria-label="${title} équipe A" data-side="A" data-set="${i}" type="number" min="0" max="30" inputmode="numeric" placeholder="–" value="${a[i] || ''}" oninput="scoreEntryChanged()"><span class="score-entry-separator">–</span><input aria-label="${title} équipe B" data-side="B" data-set="${i}" type="number" min="0" max="30" inputmode="numeric" placeholder="–" value="${b[i] || ''}" oninput="scoreEntryChanged()"></div>`;
+  }).join('');
+  document.getElementById('scoreEntryHint').textContent = cfg.label + '. Les scores déjà saisis sont conservés dans la mesure du possible.';
+  scoreEntryChanged();
+}
+function scoreEntryChanged() {
+  const values = scoreEntryRead();
+  document.getElementById('modalScoreA').value = values.a;
+  document.getElementById('modalScoreB').value = values.b;
+  const format = document.getElementById('modalFormat').value, cfg = scoreFormatConfig(format);
+  let setsA=0, setsB=0, partial=false, summary=[];
+  values.rows.forEach((row,i) => {
+    const a=row.querySelector('[data-side="A"]').value.trim(), b=row.querySelector('[data-side="B"]').value.trim();
+    if (a !== '' || b !== '') {
+      if (a === '' || b === '') { partial=true; return; }
+      const na=Number(a), nb=Number(b); if (!Number.isFinite(na)||!Number.isFinite(nb)||na<0||nb<0||na>30||nb>30||na===nb) { partial=true; return; }
+      const target=cfg.games[i]||6, hi=Math.max(na,nb), lo=Math.min(na,nb);
+      const complete = i===2 && cfg.third==='match-tiebreak' ? (hi>=10 && hi-lo>=2) : (target===9 ? (hi>=9 && (hi-lo>=2 || (hi===9&&lo===8))) : (hi>=target && hi-lo>=2 || (target<=6 && hi===target+1 && lo===target)));
+      if (!complete) { partial=true; return; }
+      if (na>nb) setsA++; else setsB++;
+      summary.push(`${na}-${nb}`);
+    }
+  });
+  const needed=cfg.sets===1?1:2; const winner = setsA >= needed ? 'A' : setsB >= needed ? 'B' : '';
+  if(summary.length && !winner) partial=true;
+  const preview=document.getElementById('scoreEntryPreview');
+  preview.textContent = summary.length ? `Score : ${summary.join(' / ')}${partial?' · saisie incomplète':''}${winner?' · vainqueur proposé : '+(winner==='A'?'équipe A':'équipe B'):''}` : 'Score en attente';
+  preview.dataset.winner=winner;
+  const winnerSelect=document.getElementById('modalWinner');
+  if (winner && (!winnerSelect.value || winnerSelect.dataset.auto==='1')) { winnerSelect.value=winner; winnerSelect.dataset.auto='1'; }
+  else if (!winner && winnerSelect.dataset.auto==='1') { winnerSelect.value=''; winnerSelect.dataset.auto=''; }
+}
+function onModalFormatChange() {
+  const next=document.getElementById('modalFormat').value;
+  const current=document.getElementById('scoreEntryRows').dataset.format || next;
+  const values=scoreEntryRead();
+  if ((values.a || values.b) && next !== current) {
+    if (!confirm('Le format change. Conserver les scores déjà saisis lorsque cela est possible ?\n\nChoisissez Annuler pour revenir au format précédent.')) {
+      document.getElementById('modalFormat').value=current; return;
+    }
+  }
+  document.getElementById('scoreEntryRows').dataset.format=next;
+  scoreEntryRender(next, values.a, values.b);
+}
+
 function openMatchModal(id) {
   const m = state.matches[id];
   document.getElementById('modalMatchId').value = id; document.getElementById('modalTitle').textContent = m.tour;
   document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  document.getElementById('scoreEntryRows').dataset.format=m.format;
   document.getElementById('modalCourt').value = m.forcedCourt || 'AUTO';
   const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
   document.getElementById('lblTeamA').textContent = tA ? getTeamName(tA) : 'Équipe A';
   document.getElementById('lblTeamB').textContent = tB ? getTeamName(tB) : 'Équipe B';
-  document.getElementById('modalScoreA').value = m.scoreA || ''; document.getElementById('modalScoreB').value = m.scoreB || '';
+  document.getElementById('modalWinner').dataset.auto='';
   document.getElementById('modalWinner').value = m.winner || ''; document.getElementById('modalWO').value = m.wo || 'NONE';
+  scoreEntryRender(m.format, m.scoreA || '', m.scoreB || '');
+  if (m.winner) document.getElementById('modalWinner').value=m.winner;
   document.getElementById('matchModal').classList.add('open');
 }
 function closeModal() { document.getElementById('matchModal').classList.remove('open'); }
 function saveMatchModal() {
   const m = state.matches[document.getElementById('modalMatchId').value];
   m.format = document.getElementById('modalFormat').value; m.forcedCourt = document.getElementById('modalCourt').value;
-  m.scoreA = document.getElementById('modalScoreA').value; m.scoreB = document.getElementById('modalScoreB').value;
+  const scoreValues = scoreEntryRead();
+  m.scoreA = scoreValues.a; m.scoreB = scoreValues.b;
   m.winner = document.getElementById('modalWinner').value; m.wo = document.getElementById('modalWO').value;
+  if (m.wo === 'NONE' && m.winner && (!m.scoreA || !m.scoreB)) { alert('Renseignez le score des deux équipes avant de valider le vainqueur.'); return; }
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
   if ((m.winner || m.wo !== 'NONE') && !m.end) m.end = nowTimeStr();
@@ -1181,7 +1298,46 @@ function renderArchivesList() { const list = getArchives(); document.getElementB
 function openArchivesModal() { renderArchivesList(); document.getElementById('archivesModal').classList.add('open'); }
 function openPrintPopup(title, bodyHtml) {
   const w = window.open('', '_blank');
-  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#1e293b;font-size:12px;}h1,h2{color:#0f4c81;margin:0 0 8px 0;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #94a3b8;padding:6px;text-align:left;}th{background:#f1f5f9;}.box{border:1.5px solid #0f4c81;border-radius:8px;padding:10px;margin-bottom:12px;}</style></head><body>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#1e293b;font-size:12px;}h1,h2{color:#0f4c81;margin:0 0 8px 0;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #94a3b8;padding:6px;text-align:left;}th{background:#f1f5f9;}.box{border:1.5px solid #0f4c81;border-radius:8px;padding:10px;margin-bottom:12px;}</style>
+<style id="jap-slate-redesign">
+:root{--primary:#426783;--primary-light:#5b86a4;--success:#21856f;--danger:#c04d5d;--warning:#c58a32;--bg:#edf2f7;--card:#fff;--text:#243447;--muted:#61758a;--border:#d6e0e9;--surface:#f7f9fc;--surface-2:#e8eef4;--shadow:0 8px 24px rgba(39,61,82,.08);--radius:16px}
+body{background:linear-gradient(180deg,#f3f6fa 0,#eaf0f6 100%);color:var(--text)}
+header{background:#263b50!important;color:#fff;box-shadow:0 4px 18px rgba(28,48,68,.16);border-bottom:1px solid #40576d}
+header #headerSub{color:#c3d1df!important}
+.badge-top{background:#3d566e;border:1px solid #607a91;color:#edf5fb}
+.card{background:#fff!important;color:#243447!important;border:1px solid #d8e2eb!important;box-shadow:0 7px 22px rgba(38,59,80,.07)!important}
+.card-title{color:#365a76!important}
+label{color:#526a80!important}
+input,select,textarea,input[type="text"],input[type="tel"],input[type="date"],input[type="time"],input[type="number"]{background:#fff!important;color:#243447!important;border:1px solid #cbd8e4!important;box-shadow:inset 0 1px 2px rgba(20,40,60,.03)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(75,133,166,.18);border-color:#5b86a4!important}
+.btn-primary{background:linear-gradient(135deg,#3d637f,#527f9d)!important;color:#fff!important}
+.btn-outline{background:#f8fafc!important;color:#3d637f!important;border:1px solid #b9cad8!important}
+.btn-success{background:#21856f!important}.btn-warning{background:#c58a32!important}.btn-danger{background:#b94d5d!important}
+.match-card{background:#fff!important;color:#243447!important;border-color:#d8e2eb!important;box-shadow:0 5px 16px rgba(38,59,80,.06)!important}
+.match-card.status-live{background:#edf6fb!important}.match-card.status-rest{background:#fff8e9!important}.match-card.status-done{background:#f4f6f8!important}
+.match-teams{color:#243447!important}.match-header{color:#61758a!important}.match-actions{border-top-color:#e4ebf1!important}
+.kpi-box{background:#f5f8fb!important;border-color:#d8e2eb!important}.kpi-val{color:#365f7d!important}.kpi-lbl{color:#61758a!important}
+.modal{background:#fff!important;color:#243447!important;border:1px solid #d6e0e9!important}.modal h3{color:#365f7d!important}.modal-backdrop{background:rgba(22,39,56,.56)!important}
+nav.bottom-nav{background:rgba(255,255,255,.97)!important;border-color:#d6e0e9!important;box-shadow:0 -4px 18px rgba(38,59,80,.06)}
+nav.bottom-nav button{color:#667b8f!important}nav.bottom-nav button.active{color:#365f7d!important;background:#edf3f8!important}
+.jap-dashboard{background:linear-gradient(125deg,#2c465e,#3e607b 70%,#456e88)!important;border:1px solid #587b96!important;box-shadow:0 12px 30px rgba(39,65,88,.16)!important}
+.jap-dash-kpi{background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.2)!important}.jap-dash-kpi strong{color:#e2f4ff!important}.jap-dash-kpi span,.jap-dash-sub,.jap-dash-foot{color:#d2e0eb!important}.jap-eyebrow{color:#b6d7e9!important}
+.jap-progress{background:rgba(255,255,255,.18)!important}
+table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!important}td,th{border-bottom-color:#dfe7ee!important}
+.score-entry-panel{border:1px solid #d7e1ea;border-radius:14px;padding:12px;background:#f7f9fc}
+.score-entry-head{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:.78rem;font-weight:800;color:#49677f;margin-bottom:8px}
+.score-entry-head span:last-child{text-align:right}
+.score-entry-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(52px,.65fr) 18px minmax(52px,.65fr);gap:8px;align-items:center;margin:7px 0}
+.score-entry-set{font-size:.76rem;font-weight:750;color:#526b80}
+.score-entry-row input{min-height:48px!important;text-align:center;font-size:1.2rem!important;font-weight:800;padding:7px!important;border-radius:11px!important}
+.score-entry-separator{text-align:center;color:#8da0b1;font-weight:900}
+.score-entry-hint{font-size:.72rem;color:#6b7f91;line-height:1.4;margin-top:8px}
+.score-entry-preview{margin-top:9px;padding:9px 11px;background:#eaf1f6;border-radius:10px;color:#365a76;font-size:.78rem;font-weight:750}.app-credit{text-align:center;color:#8a9aaa;font-size:.68rem;line-height:1.55;padding:12px 0 18px}#extConfigBoxes>div{background:#f5f8fb!important;border-color:#d6e0e9!important}#extConfigBoxes label,#revMsg{color:#526a80!important}header>div:last-child{flex-wrap:wrap;justify-content:flex-end}#japExtBar select{min-height:32px!important;padding:4px 7px!important;font-size:.72rem!important}
+@media print{html,body{height:auto!important;overflow:visible!important}header{position:static!important}body .container{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;overflow:visible!important;margin:0!important;width:100%!important;max-width:100%!important}#pcSplitRightPane{display:none!important}}
+@media(max-width:560px){.score-entry-row{grid-template-columns:minmax(0,1.2fr) minmax(46px,.7fr) 14px minmax(46px,.7fr);gap:5px}.score-entry-row input{font-size:1.05rem!important}.score-entry-set{font-size:.68rem}}
+</style>
+
+</head><body>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
   w.document.close();
 }
 
@@ -1432,9 +1588,10 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 renderAll();
 
 </script>
-<script src="extensions.js?v=74"></script>
-<script src="pro-features.js?v=13"></script>
-<script src="jap-enhancements.js?v=1"></script>
+<script src="extensions.js?v=75"></script>
+<script src="pro-features.js?v=14"></script>
+<script src="jap-enhancements.js?v=2"></script>
+<script src="jap-mobile-sync.js?v=2"></script>
 
 </body>
 </html>

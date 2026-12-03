@@ -5,7 +5,7 @@
   Object.keys(extra).forEach(function(k) { if (!state.formats[k]) state.formats[k] = extra[k]; });
 
   var st = document.createElement('style');
-  st.textContent = 'body.sun-mode{background:#fff!important;color:#000!important;}body.sun-mode .card{border:2px solid #000!important;}body.night-mode{background:#0f172a!important;color:#f1f5f9!important;}body.night-mode .card{background:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important;}.bracket-wrap{display:flex;gap:12px;overflow-x:auto;padding:8px 2px;}.bracket-round{min-width:190px;display:flex;flex-direction:column;justify-content:space-around;gap:8px;}.bracket-match{background:#fff;border:2px solid var(--primary);border-radius:8px;padding:8px;font-size:0.78rem;}';
+  st.textContent = '.bracket-wrap{display:flex;gap:12px;overflow-x:auto;padding:8px 2px;}.bracket-round{min-width:190px;display:flex;flex-direction:column;justify-content:space-around;gap:8px;}.bracket-match{background:#fff;border:2px solid var(--primary);border-radius:8px;padding:8px;font-size:0.78rem;}';
   document.head.appendChild(st);
 
   function toMins(s) { var p = String(s || '09:00').split(':'); return (parseInt(p[0], 10) || 9) * 60 + (parseInt(p[1], 10) || 0); }
@@ -51,12 +51,6 @@
     if (!silent && typeof saveState === 'function') { saveState(); if (typeof renderAll === 'function') renderAll(); }
   };
 
-  window.syncPad = function() {
-    var modal = document.getElementById('matchModal'); if (!modal) return;
-    var a = document.getElementById('padA').value, b = document.getElementById('padB').value;
-    var sc = modal.querySelector('input[type="text"]');
-    if (sc && a !== '' && b !== '') { sc.value = a + '/' + b; sc.dispatchEvent(new Event('input', { bubbles: true })); }
-  };
 
   document.addEventListener('click', function(e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -77,37 +71,15 @@
     }
   });
 
-    document.addEventListener('input', function(e) {
-    var modal = document.getElementById('matchModal');
-    if (!modal || !modal.classList.contains('open')) return;
-    if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') {
-      var curId = window._lastOpenedMatchId;
-      var mObj = curId && state.matches ? state.matches[curId] : null;
-      var fmtSel = Array.from(modal.querySelectorAll('select')).find(function(s) { return Array.from(s.options).some(function(o) { return o.value === 'B2' || o.value === 'C1'; }); });
-      var fmt = (fmtSel && fmtSel.value) || (mObj && mObj.format) || state.defFormat || 'C1';
-      var setsNeeded = (fmt === 'D1' || fmt === 'D2' || fmt === 'E') ? 1 : 2;
-      var sets = e.target.value.trim().split(/[\s,;]+/).filter(Boolean), sA = 0, sB = 0;
-      sets.forEach(function(st) {
-        var m = st.match(/^(\d+)\s*[\/\-:]\s*(\d+)$/);
-        if (m) { var a = parseInt(m[1], 10), b = parseInt(m[2], 10); if (a > b) sA++; else if (b > a) sB++; }
-      });
-      var winSel = Array.from(modal.querySelectorAll('select')).find(function(s) { return Array.from(s.options).some(function(o) { return o.value === 'A'; }); });
-      if (winSel) {
-        if (sA >= setsNeeded && sA > sB) winSel.value = 'A';
-        else if (sB >= setsNeeded && sB > sA) winSel.value = 'B';
-        else winSel.value = '';
-        winSel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-  }, true);
 
   setInterval(function() {
     var hdr = document.querySelector('header');
     if (hdr && !document.getElementById('japExtBar')) {
       var bar = document.createElement('div'); bar.id = 'japExtBar';
-      bar.style.cssText = 'display:flex;gap:6px;align-items:center;justify-content:center;padding:4px 8px;background:rgba(0,0,0,0.18);flex-wrap:wrap;';
-      bar.innerHTML = '<select id="dualTourneySwitch" style="padding:2px 6px;border-radius:6px;font-size:0.75rem;font-weight:800;"><option value="1">Tableau 1</option><option value="2">Tableau 2</option></select><button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="document.body.classList.toggle(\'sun-mode\')">Soleil</button><button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="document.body.classList.toggle(\'night-mode\')">Nuit</button>';
-      hdr.appendChild(bar);
+      bar.style.cssText = 'display:flex;gap:4px;align-items:center;justify-content:center;padding:0 2px;background:transparent;flex-wrap:wrap;';
+      bar.innerHTML = '<label for="dualTourneySwitch" style="font-size:.7rem;font-weight:800;color:#dce7ef;margin:0">Tableau</label><select id="dualTourneySwitch" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;max-width:110px"><option value="1">Tableau 1</option><option value="2">Tableau 2</option></select>';
+      var headerActions = hdr.querySelector('div:last-child');
+      (headerActions || hdr).appendChild(bar);
       var sw = document.getElementById('dualTourneySwitch'); sw.value = localStorage.getItem('jap_active_slot') || '1';
       sw.onchange = function() {
         var cur = localStorage.getItem('jap_active_slot') || '1';
@@ -122,7 +94,7 @@
     var startIn = document.getElementById('cfgStart');
     if (startIn && !document.getElementById('extConfigBoxes')) {
       var wrap = document.createElement('div'); wrap.id = 'extConfigBoxes';
-      wrap.innerHTML = '<div style="margin-top:8px;padding:8px;background:#fefce8;border:1px solid #fde047;border-radius:8px;font-size:0.78rem;"><label style="color:#854d0e;font-weight:800;">Rétro-planning : Heure limite rendu terrains</label><div style="display:flex;gap:6px;margin-top:4px;"><input type="time" id="cfgEndLimit" value="' + (state.endLimit || '') + '" onchange="calcReverseStart()"><button type="button" class="btn btn-warning btn-sm" onclick="calcReverseStart()">Calculer début</button></div><div id="revMsg" style="margin-top:4px;font-weight:700;color:#854d0e;"></div></div><div style="margin-top:8px;padding:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:0.78rem;"><label style="color:var(--primary);font-weight:800;">Liaison TV Club-House (Code Canal)</label><input type="text" id="cfgLiveRoom" placeholder="Ex: PADEL24" value="' + (state.liveRoom || '') + '" oninput="state.liveRoom=this.value"></div>';
+      wrap.innerHTML = '<div style="margin-top:8px;padding:8px;background:#fefce8;border:1px solid #fde047;border-radius:8px;font-size:0.78rem;"><label style="color:#854d0e;font-weight:800;">Rétro-planning : Heure limite rendu terrains</label><div style="display:flex;gap:6px;margin-top:4px;"><input type="time" id="cfgEndLimit" value="' + (state.endLimit || '') + '" onchange="calcReverseStart()"><button type="button" class="btn btn-warning btn-sm" onclick="calcReverseStart()">Calculer début</button></div><div id="revMsg" style="margin-top:4px;font-weight:700;color:#854d0e;"></div></div>';
       startIn.parentElement.parentElement.after(wrap);
     }
 
@@ -163,25 +135,6 @@
       new MutationObserver(function() { fixDirectTimes(); }).observe(dTabObs, { childList: true, subtree: true, characterData: true });
     }
 
-    var cTab = document.getElementById('tab-classement') || document.getElementById('tab-standings') || document.getElementById('tab-rank') || Array.from(document.querySelectorAll('.tab-content, section, div[id^="tab-"]')).find(function(el) { return el.textContent.indexOf('Classement & Points FFT') !== -1 && el.id !== 'tab-direct'; });
-    if (cTab && nodes.length) {
-      var bBox = document.getElementById('visualBracketBox');
-      if (!bBox) { bBox = document.createElement('div'); bBox.id = 'visualBracketBox'; cTab.appendChild(bBox); }
-      var rounds = {};
-      nodes.forEach(function(n) {
-        var m = state.matches[n.id]; if (!m) return;
-        var r = m.round || (String(m.label || '').match(/^(Poule [A-Z]|Quart|Demi|Finale|Place|Clt|Barrage)/i) || ['Tableau'])[0];
-        if (!rounds[r]) rounds[r] = [];
-        rounds[r].push(m);
-      });
-      bBox.innerHTML = '<div class="card" style="margin-top:12px;"><h3 style="margin:0 0 8px;font-size:0.95rem;">🌳 Progression & Arbre du Tableau</h3><div class="bracket-wrap">' + Object.keys(rounds).map(function(r) {
-        return '<div class="bracket-round"><div style="font-weight:800;font-size:0.75rem;text-align:center;color:var(--primary);text-transform:uppercase;">' + r + '</div>' + rounds[r].map(function(m) {
-          var lA = typeof getLabelForCode === 'function' ? getLabelForCode(m.srcA) : (m.srcA || 'À déterminer');
-          var lB = typeof getLabelForCode === 'function' ? getLabelForCode(m.srcB) : (m.srcB || 'À déterminer');
-          return '<div class="bracket-match"><div style="font-size:0.68rem;color:var(--muted);">' + (m.label || '') + ' (' + (m.schedTime || '') + ')</div><div style="font-weight:' + (m.winner === 'A' ? '900' : '600') + ';color:' + (m.winner === 'A' ? 'var(--success)' : 'inherit') + ';">' + lA + '</div><div style="font-weight:' + (m.winner === 'B' ? '900' : '600') + ';color:' + (m.winner === 'B' ? 'var(--success)' : 'inherit') + ';">' + lB + '</div>' + (m.score ? '<div style="font-size:0.72rem;font-weight:800;color:var(--primary);margin-top:2px;">' + m.score + '</div>' : '') + '</div>';
-        }).join('') + '</div>';
-      }).join('') + '</div></div>';
-    }
 
        var modal = document.getElementById('matchModal');
     if (modal && modal.classList.contains('open')) {
@@ -189,8 +142,6 @@
       var mObj = curId && state.matches ? state.matches[curId] : null;
       if (curId && modal.dataset.lastInitId !== curId) {
         modal.dataset.lastInitId = curId;
-        var scBox = modal.querySelector('input[type="text"]');
-        if (scBox && mObj) scBox.value = mObj.score || '';
         if (document.getElementById('padA')) document.getElementById('padA').value = '';
         if (document.getElementById('padB')) document.getElementById('padB').value = '';
       }
@@ -205,12 +156,10 @@
         lk.onclick = function() { var id = window._lastOpenedMatchId; if (id && state.matches[id]) { state.matches[id].locked = !state.matches[id].locked; if (typeof saveState === 'function') saveState(); } };
         bar2.appendChild(sb); bar2.appendChild(lk);
 
-        var pad = document.createElement('div'); pad.id = 'tactileScorePad';
-        pad.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;text-align:center;';
-        pad.innerHTML = '<div><div style="font-size:0.75rem;font-weight:800;">Équipe A</div><div style="display:flex;gap:4px;justify-content:center;margin:4px 0;"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padA\').value=9;syncPad()">9</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padA\').value=8;syncPad()">8</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padA\').value=7;syncPad()">7</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padA\').value=6;syncPad()">6</button></div><input type="number" id="padA" style="width:56px;height:40px;font-size:1.3rem;font-weight:900;text-align:center;" oninput="syncPad()"></div><div><div style="font-size:0.75rem;font-weight:800;">Équipe B</div><div style="display:flex;gap:4px;justify-content:center;margin:4px 0;"><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padB\').value=9;syncPad()">9</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padB\').value=8;syncPad()">8</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padB\').value=7;syncPad()">7</button><button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById(\'padB\').value=6;syncPad()">6</button></div><input type="number" id="padB" style="width:56px;height:40px;font-size:1.3rem;font-weight:900;text-align:center;" oninput="syncPad()"></div>';
+
 
         var firstSel = modal.querySelector('select');
-        if (firstSel && firstSel.parentElement) { firstSel.parentElement.before(bar2); firstSel.parentElement.before(pad); }
+        if (firstSel && firstSel.parentElement) firstSel.parentElement.before(bar2);
       }
       var sb2 = document.getElementById('btnStopTimerModal'), lk2 = document.getElementById('btnLockMatchModal');
       if (sb2) sb2.style.display = (mObj && mObj.start) ? 'inline-flex' : 'none';
