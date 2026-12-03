@@ -1,0 +1,1497 @@
+<!--
+  =============================================================================
+  JAP PADEL PRO - Application de Juge-Arbitrage Padel FFT
+  Copyright (c) 2026 Christophe COUSTILLAS. Tous droits réservés.
+  Toute copie, reproduction, modification ou diffusion sans autorisation
+  écrite préalable de l'auteur est strictement interdite.
+  =============================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>JAP Padel Pro - Édition Intégrale</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#102b46">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JAP Padel">
+  <script src="qrcode.min.js"></script>
+
+<style>
+  :root {
+    --primary: #0f4c81; --primary-light: #1e6bb8; --success: #27ae60;
+    --danger: #c0392b; --warning: #f39c12; --bg: #f0f4f8;
+    --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 82px; }
+  header { background: var(--primary); color: #fff; padding: 10px 14px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; gap: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+  header h1 { margin: 0; font-size: 1.02rem; font-weight: 700; }
+  .badge-top { background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; }
+  .container { max-width: 780px; margin: 0 auto; padding: 12px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid var(--border); }
+  .card-title { font-weight: 700; font-size: 0.96rem; margin: 0 0 10px 0; color: var(--primary); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .btn { border: none; border-radius: 8px; padding: 8px 11px; font-weight: 600; font-size: 0.83rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: 0.15s; text-decoration: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 5px 8px; font-size: 0.74rem; }
+  label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 3px; margin-top: 7px; }
+  select, input[type="text"], input[type="tel"], input[type="date"], input[type="time"], input[type="number"] {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff;
+  }
+  .match-card { border-left: 5px solid var(--primary); padding: 12px; margin-bottom: 10px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .match-card.status-live { border-left-color: var(--primary-light); background: #f0f9ff; }
+  .match-card.status-ready { border-left-color: var(--success); }
+  .match-card.status-rest { border-left-color: var(--warning); background: #fffbeb; }
+  .match-card.status-done { border-left-color: var(--muted); opacity: 0.84; }
+  .match-header { display: flex; justify-content: space-between; font-size: 0.77rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; gap: 4px; flex-wrap: wrap; }
+  .match-teams { font-size: 0.96rem; font-weight: 700; margin: 5px 0; }
+  .pill { padding: 3px 8px; border-radius: 10px; font-size: 0.71rem; font-weight: 700; display: inline-block; }
+  .pill-ready { background: #dcfce7; color: #166534; }
+  .pill-rest { background: #fef3c7; color: #92400e; }
+  .pill-live { background: #dbeafe; color: #1e40af; }
+  .pill-done { background: #e2e8f0; color: #475569; }
+  .pill-danger { background: #fee2e2; color: #991b1b; }
+  .match-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; padding-top: 8px; border-top: 1px solid #f1f5f9; }
+  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 6px 0; z-index: 100; }
+  nav.bottom-nav button { background: none; border: none; color: var(--muted); font-size: 0.68rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px; }
+  nav.bottom-nav button.active { color: var(--primary); }
+  nav.bottom-nav button span.icon { font-size: 1.2rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 8px; }
+  th, td { text-align: left; padding: 6px 5px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 14px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; }
+  .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+  .kpi-val { font-size: 1.02rem; font-weight: 800; color: var(--primary); }
+  .kpi-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  body.tv-mode { padding-bottom: 20px; background: #0f172a; }
+  body.tv-mode nav.bottom-nav, body.tv-mode .no-tv { display: none !important; }
+  body.tv-mode .container { max-width: 1200px; }
+  body.tv-mode .match-teams { font-size: 1.22rem; }
+  .bracket-scroll { overflow-x: auto; padding-bottom: 8px; }
+  .bracket-grid { display: flex; gap: 18px; align-items: stretch; min-width: 680px; }
+  .bracket-col { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
+  .bracket-box { border: 1.5px solid var(--primary); border-radius: 8px; padding: 6px 8px; background: #fff; font-size: 0.75rem; }
+  .bracket-box .b-tour { font-weight: 700; color: var(--primary); font-size: 0.68rem; border-bottom: 1px solid #e2e8f0; margin-bottom: 3px; padding-bottom: 2px; }
+  .bracket-box .b-row { display: flex; justify-content: space-between; gap: 4px; padding: 1px 0; }
+  .bracket-box .b-win { font-weight: 800; color: #0f172a; }
+  @media print {
+    body { background: #fff !important; padding: 0 !important; }
+    header, nav.bottom-nav, .no-print, .match-actions { display: none !important; }
+    .container { max-width: 100% !important; padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #94a3b8 !important; break-inside: avoid; }
+    .print-only { display: block !important; }
+    .page-break { page-break-before: always; }
+  }
+  .print-only { display: none; }
+.tv-board { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:14px; }
+.tv-col { background:#fff; border:2px solid var(--primary); border-radius:10px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+.tv-col-head { background:var(--primary); color:#fff; padding:8px 12px; font-weight:800; font-size:1rem; display:flex; justify-content:space-between; }
+.tv-slot { padding:10px 12px; border-bottom:1px solid var(--border); }
+.tv-slot-live { background:#ecfdf5; border-left:5px solid var(--success); }
+.tv-slot-next { background:#f8fafc; }
+
+  /* === JAP : cartes autonomes des terrains en direct === */
+  .court-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;}
+  .court-board{position:relative;isolation:isolate;overflow:hidden;min-height:290px;aspect-ratio:1.55/1;border-radius:16px;border:2px solid #0b3158;box-shadow:0 5px 16px rgba(8,30,58,.22);background:#071b35 center/cover no-repeat;color:#fff;}
+  .court-board::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(2,12,30,.82) 0%,rgba(2,12,30,.08) 34%,rgba(2,12,30,.10) 57%,rgba(2,12,30,.88) 100%);}
+  .court-board-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;}
+  .court-board-title{font-size:clamp(.9rem,1.8vw,1.15rem);font-weight:900;letter-spacing:.04em;text-shadow:0 2px 5px #00152d;}
+  .court-board-status{border-radius:999px;padding:5px 10px;font-size:.72rem;font-weight:900;white-space:nowrap;box-shadow:0 2px 8px #00152d66;}
+  .court-board-status.free{background:#16a34a;color:#fff}.court-board-status.busy{background:#f59e0b;color:#1c1608}
+  .court-board-clock{margin:0 auto;width:max-content;max-width:90%;padding:6px 14px;border:1px solid #62caff;border-radius:12px;background:rgba(3,20,45,.88);font-weight:800;font-size:.9rem;text-align:center;box-shadow:0 3px 12px #00152d88;}
+  .court-board-clock small{font-weight:600;opacity:.82;margin-right:6px}
+  .court-board-bottom{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .court-board-match{min-width:0;border:1px solid #35bfff;border-radius:11px;padding:8px 9px;background:rgba(2,17,40,.93);box-shadow:0 2px 10px #00152d88;}
+  .court-board-match.next{border-color:#f59e0b;}
+  .court-board-match-label{font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;font-weight:900;color:#83dcff;margin-bottom:5px;}
+  .court-board-match.next .court-board-match-label{color:#ffc15c;}
+  .court-board-teams{font-size:clamp(.68rem,1.3vw,.84rem);font-weight:750;line-height:1.3;overflow-wrap:anywhere;}
+  .court-board-teams span{display:block;}
+  .court-board-empty{font-size:.72rem;color:#d7e8f7;font-style:italic;opacity:.9;}
+  .court-board-sub{font-size:.65rem;color:#d8eaff;margin-top:4px;opacity:.9;}
+  @media(max-width:560px){.court-board-grid{grid-template-columns:1fr;}.court-board{min-height:270px;aspect-ratio:1.45/1}.court-board-teams{font-size:.76rem}}
+  @media(min-width:1000px){.court-board{min-height:320px}}
+
+
+/* ==========================================================================
+   JAP — Identité visuelle premium
+   Couche de présentation uniquement : les fonctions et sélecteurs métier
+   de l'application sont volontairement conservés.
+   ========================================================================== */
+:root {
+  --primary:#102b46;
+  --primary-light:#1676a8;
+  --success:#168b68;
+  --danger:#c94c55;
+  --warning:#d28a2e;
+  --bg:#f3f6fa;
+  --card:#ffffff;
+  --text:#17283b;
+  --muted:#6d7d90;
+  --border:#e1e8f0;
+  --jap-ink:#10263d;
+  --jap-cyan:#54c6df;
+  --jap-gold:#e5b866;
+  --jap-shadow:0 12px 34px rgba(18,42,67,.075);
+}
+html { scroll-behavior:smooth; }
+body {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(84,198,223,.09), transparent 34rem),
+    linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%);
+  color:var(--text);
+  padding-bottom:94px;
+  -webkit-font-smoothing:antialiased;
+}
+header {
+  min-height:76px;
+  padding:13px clamp(16px,3vw,34px);
+  background:linear-gradient(112deg,#0d2137 0%,#123b5a 62%,#14516b 100%);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  box-shadow:0 8px 26px rgba(7,25,43,.18);
+}
+header h1 {font-size:1.08rem;letter-spacing:-.025em;font-weight:800;}
+#headerSub {margin-top:3px;letter-spacing:.035em;color:rgba(235,247,255,.76);}
+.badge-top {
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.17);
+  padding:6px 11px;border-radius:999px;
+  font-size:.72rem;letter-spacing:.025em;
+}
+.container {max-width:1120px;padding:24px clamp(14px,2.4vw,28px) 32px;}
+.tab-content {animation:japFade .24s ease both;}
+@keyframes japFade {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card {
+  border:1px solid rgba(207,219,231,.82);
+  border-radius:17px;
+  padding:clamp(16px,2vw,22px);
+  margin-bottom:16px;
+  box-shadow:var(--jap-shadow);
+  background:rgba(255,255,255,.96);
+}
+.card-title {
+  color:var(--jap-ink);
+  font-size:1rem;
+  letter-spacing:-.015em;
+  margin-bottom:15px;
+}
+.card-title > span:first-child {display:inline-flex;align-items:center;gap:8px;}
+.card-title > span:first-child::first-letter {font-size:1.08em;}
+.grid-2,.grid-3 {gap:10px;}
+.btn {
+  min-height:38px;
+  border-radius:10px;
+  padding:9px 13px;
+  font-size:.82rem;
+  letter-spacing:.005em;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.btn:hover {transform:translateY(-1px);box-shadow:0 5px 13px rgba(16,43,70,.12);}
+.btn:active {transform:translateY(0) scale(.985);}
+.btn-primary {background:linear-gradient(135deg,#123b5a,#176c91);box-shadow:0 4px 10px rgba(18,59,90,.16);}
+.btn-success {background:linear-gradient(135deg,#14795f,#1a9b75);}
+.btn-warning {background:linear-gradient(135deg,#bd7624,#e2a344);}
+.btn-danger {background:linear-gradient(135deg,#b93f4b,#d75d62);}
+.btn-outline {border:1px solid #cbd8e5;color:#244a68;background:#fff;}
+.btn-outline:hover {border-color:#72b8cc;background:#f4fbfd;}
+label {font-size:.76rem;letter-spacing:.01em;color:#5f7185;margin-top:10px;}
+input[type="text"],input[type="tel"],input[type="date"],input[type="time"],input[type="number"],select {
+  min-height:40px;
+  padding:9px 11px;
+  border:1px solid #d5e0ea;
+  border-radius:10px;
+  color:#1b3045;
+  background:#fbfdff;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+input:focus,select:focus {
+  outline:none;border-color:#42a9c2;
+  box-shadow:0 0 0 3px rgba(84,198,223,.16);
+  background:#fff;
+}
+.match-card {
+  border:1px solid #e1e9f1;border-left:4px solid #2c83a5;
+  border-radius:13px;padding:14px;margin-bottom:11px;
+  box-shadow:0 4px 14px rgba(17,44,68,.055);
+}
+.match-card.status-live {background:#f0f9fc;border-left-color:#1685ad;}
+.match-card.status-ready {border-left-color:#168b68;}
+.match-card.status-rest {background:#fffaf0;border-left-color:#d28a2e;}
+.match-card.status-done {border-left-color:#a7b3c0;}
+.pill {padding:4px 9px;border-radius:999px;letter-spacing:.02em;}
+.kpi-box {border:1px solid #e0e8ef;border-radius:12px;padding:12px;background:linear-gradient(145deg,#fbfdff,#f3f7fa);}
+.kpi-val {font-size:1.18rem;color:#153e5c;}
+.kpi-lbl {margin-top:3px;letter-spacing:.045em;text-transform:uppercase;font-size:.62rem;}
+table {font-size:.84rem;}
+th,td {padding:10px 9px;border-bottom:1px solid #e8edf2;}
+th {background:#f3f7fa;color:#536b80;text-transform:uppercase;letter-spacing:.045em;font-size:.68rem;}
+tbody tr:hover {background:#f8fbfd;}
+.modal {border:1px solid #e1e8ef;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.24);}
+.modal-backdrop {backdrop-filter:blur(5px);}
+
+/* Accueil */
+.jap-welcome {
+  position:relative;overflow:hidden;isolation:isolate;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  min-height:178px;padding:clamp(22px,4vw,36px);
+  margin:0 0 18px;border-radius:20px;color:#fff;
+  background:
+    radial-gradient(circle at 82% 28%,rgba(84,198,223,.25),transparent 16rem),
+    linear-gradient(112deg,#0c2137 0%,#123c5b 58%,#17627a 100%);
+  box-shadow:0 16px 36px rgba(13,42,66,.19);
+}
+.jap-welcome::after {
+  content:"";position:absolute;z-index:-1;width:270px;height:270px;
+  right:8%;top:-150px;border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.02);
+}
+.jap-welcome-copy {max-width:650px;}
+.jap-eyebrow {display:flex;align-items:center;gap:8px;font-size:.65rem;font-weight:800;letter-spacing:.17em;color:#9bdcec;}
+.jap-live-dot {width:7px;height:7px;border-radius:50%;background:#59d6a5;box-shadow:0 0 0 4px rgba(89,214,165,.13);}
+.jap-welcome h2 {margin:13px 0 7px;font-size:clamp(1.7rem,4vw,2.55rem);line-height:1.06;letter-spacing:-.045em;font-weight:850;}
+.jap-welcome h2 em {font-style:normal;color:#71d1e2;}
+.jap-welcome p {margin:0;color:rgba(236,246,252,.76);font-size:.9rem;line-height:1.55;}
+.jap-welcome-mark {display:flex;flex-direction:column;align-items:center;gap:6px;min-width:116px;color:#fff;}
+.jap-mark-ball {display:grid;place-items:center;width:66px;height:66px;border-radius:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);font-size:2rem;box-shadow:inset 0 1px rgba(255,255,255,.14);}
+.jap-mark-word {font-size:.7rem;font-weight:900;letter-spacing:.14em;}
+.jap-mark-word span {font-weight:600;color:#9bdcec;}
+.jap-footer {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 4px 20px;color:#8191a2;font-size:.68rem;}
+.jap-footer strong {color:#536a7e;}
+
+/* Navigation */
+nav.bottom-nav {
+  justify-content:center;gap:clamp(4px,2vw,26px);
+  padding:9px 12px max(9px,env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);
+  border-top:1px solid #dce5ed;
+  box-shadow:0 -8px 24px rgba(20,44,67,.07);
+  backdrop-filter:blur(16px);
+}
+nav.bottom-nav button {
+  position:relative;min-width:74px;padding:5px 10px 4px;
+  border-radius:11px;color:#718195;font-size:.68rem;
+  transition:background .15s,color .15s;
+}
+nav.bottom-nav button.active {color:#126184;background:#eaf5f8;}
+nav.bottom-nav button.active::before {
+  content:"";position:absolute;top:-9px;left:25%;right:25%;height:3px;
+  border-radius:0 0 4px 4px;background:#42b4cc;
+}
+nav.bottom-nav button span.icon {font-size:1.15rem;}
+
+/* Les vues de terrain conservent leurs visuels et leur logique d'origine. */
+.court-board {border-radius:17px;box-shadow:0 10px 25px rgba(8,30,58,.2);}
+.court-board-match {backdrop-filter:blur(8px);}
+.tv-col {border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.12);}
+.bracket-box {border-radius:11px;box-shadow:0 3px 10px rgba(16,43,70,.06);}
+#courtBoards {margin-bottom:18px;}
+
+@media (min-width:900px) {
+  .container {padding-top:28px;}
+  #tab-accueil .card:first-of-type {margin-top:0;}
+}
+@media (max-width:640px) {
+  body {padding-bottom:88px;}
+  header {min-height:68px;padding:10px 12px;}
+  header h1 {font-size:.93rem;}
+  header .btn {min-height:32px;padding:6px 8px;font-size:.7rem;}
+  .badge-top {font-size:.62rem;padding:5px 7px;}
+  .container {padding:13px 11px 22px;}
+  .card {padding:14px;border-radius:14px;margin-bottom:12px;}
+  .card-title {font-size:.91rem;margin-bottom:12px;}
+  .jap-welcome {min-height:150px;padding:20px 18px;border-radius:16px;}
+  .jap-welcome-mark {min-width:68px;}
+  .jap-mark-ball {width:50px;height:50px;border-radius:16px;font-size:1.55rem;}
+  .jap-mark-word {font-size:.54rem;letter-spacing:.08em;}
+  .jap-welcome p {font-size:.78rem;max-width:290px;}
+  .jap-footer {font-size:.61rem;justify-content:center;text-align:center;padding-bottom:12px;}
+  nav.bottom-nav {gap:0;padding:6px 2px max(7px,env(safe-area-inset-bottom));}
+  nav.bottom-nav button {min-width:0;flex:1;padding:5px 1px 3px;font-size:.58rem;white-space:nowrap;}
+  nav.bottom-nav button span.icon {font-size:1.08rem;}
+  nav.bottom-nav button.active::before {top:-6px;}
+  .grid-3 {gap:6px;}
+  .grid-3 .btn {padding:8px 5px;font-size:.72rem;}
+  table {font-size:.74rem;}
+  th,td {padding:8px 5px;}
+}
+@media (max-width:380px) {
+  .jap-welcome-mark {display:none;}
+  header .badge-top {display:none;}
+  nav.bottom-nav button {font-size:.53rem;}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+@media print {
+  body {background:#fff!important;}
+  .jap-welcome,.jap-footer {display:none!important;}
+  .card {border-radius:8px!important;}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="headerTitle">🎾 JAP Padel Pro</h1>
+    <div id="headerSub" style="font-size:0.72rem; opacity:0.88;">Tournoi FFT Homologué</div>
+  </div>
+  <div style="display:flex; align-items:center; gap:6px;">
+   	    <button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" id="btnAudioToggle" onclick="toggleAudioWarmup()">🔔 Son</button>
+
+	<button class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" id="btnTvToggle" onclick="toggleTvMode()">📺 TV</button>
+    <div class="badge-top" id="headerSummary">16 Éq. • P100</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="print-only" style="margin-bottom:14px; border-bottom:2px solid #0f4c81; padding-bottom:8px;">
+    <h2 id="printTitle" style="margin:0; color:#0f4c81;">Tournoi Padel FFT</h2>
+    <div id="printSub" style="font-size:0.85rem; color:#475569;"></div>
+  </div>
+
+  <!-- ONGLET 1 : ACCUEIL & CONFIGURATION -->
+  <div id="tab-accueil" class="tab-content active">
+    <section class="jap-welcome" aria-label="Bienvenue dans JAP">
+      <div class="jap-welcome-copy">
+        <span class="jap-eyebrow"><span class="jap-live-dot"></span> CENTRE DE PILOTAGE</span>
+        <h2>Le tournoi, <em>en maîtrise.</em></h2>
+        <p>Organisez, arbitrez et suivez chaque rencontre depuis un seul endroit.</p>
+      </div>
+      <div class="jap-welcome-mark" aria-hidden="true">
+        <span class="jap-mark-ball">🎾</span>
+        <span class="jap-mark-word">JAP<span> / PADEL PRO</span></span>
+      </div>
+    </section>
+
+    <div class="card">
+      <div class="card-title">
+        <span>💾 Sauvegarde, QR Code & Archives</span>
+        <button class="btn btn-outline btn-sm" onclick="openArchivesModal()">📚 Archives (<span id="archivesCount">0</span>/10)</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="openTransferModal()">📲 QR Code / Partage</button>
+        <button class="btn btn-success" onclick="exportBackupJSON()">💾 Sauvegarder (.json)</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Ouvrir (.json)</button>
+        <button class="btn btn-outline" onclick="printJAPSummaryPDF()">📊 Synthèse JAP (1 p.)</button>
+      </div>
+      <input type="file" id="importFile" accept="*/*" style="display:none" onchange="importBackupJSON(event)">
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋 Paramètres du Tournoi</span></div>
+      <div class="grid-2">
+        <div><label>Nom du Tournoi</label><input type="text" id="cfgName" placeholder="Ex: Open P100 Printemps" onchange="updateConfig()"></div>
+        <div><label>Date du Tournoi</label><input type="date" id="cfgDate" onchange="updateConfig()"></div>
+      </div>
+      <label>Nombre d'équipes engagées (5 à 16 paires)</label>
+      <select id="cfgSize" onchange="setTournoiSize(Number(this.value))">
+        <option value="5">5 équipes (Poule unique 5 - 10 matchs)</option>
+        <option value="6">6 équipes (2 poules de 3 + Finales)</option>
+        <option value="7">7 équipes (Poules 4 & 3 + Finales)</option>
+        <option value="8">8 équipes (TMC Tableau 8 - 3 matchs/éq)</option>
+        <option value="9">9 équipes (3 poules de 3 + Poules finales)</option>
+        <option value="10">10 équipes (2 poules de 5 + Finales)</option>
+        <option value="11">11 équipes (Poules 6 & 5 + Finales)</option>
+        <option value="12">12 équipes (TMC 12 : 4 TS exemptées + Barrages)</option>
+        <option value="13">13 équipes (Poules 5, 4 & 4 + Poules finales)</option>
+        <option value="14">14 équipes (Hybride : Tour 1 + Poules 4/3 + Finales)</option>
+        <option value="15">15 équipes (3 poules de 5 + Poules finales)</option>
+        <option value="16" selected>16 équipes (TMC Tableau 16 - 4 matchs/éq)</option>
+      </select>
+      <div id="fftAlertBox" style="display:none; margin-top:8px; padding:8px; border-radius:8px; background:#fef3c7; color:#92400e; font-size:0.78rem; font-weight:600;"></div>
+      <p id="formatDesc" style="font-size:0.8rem; color:var(--muted); margin:6px 0 0 0;"></p>
+      <div class="grid-2" style="margin-top:6px;">
+        <div><label>Catégorie</label><select id="cfgCat" onchange="updateConfig()"><option value="P25">P25</option><option value="P50">P50</option><option value="P100" selected>P100</option><option value="P250">P250</option><option value="P500">P500</option><option value="P1000">P1000</option><option value="P2000">P2000</option><option value="P3000">P3000</option></select></div>
+        <div><label>Épreuve</label><select id="cfgGenre" onchange="updateConfig()"><option value="Messieurs">Messieurs</option><option value="Dames">Dames</option><option value="Mixte">Mixte</option><option value="Jeunes">Jeunes</option></select></div>
+      </div>
+      <div class="grid-3" style="margin-top:6px;">
+        <div><label>Tarif Ext. (€)</label><input type="number" id="cfgFee" value="20" onchange="updateConfig()"></div>
+        <div><label>Tarif Club (€)</label><input type="number" id="cfgFeeClub" value="15" onchange="updateConfig()"></div>
+        <div><label>Début 1ers matchs</label><input type="time" id="cfgStart" value="09:00" onchange="updateConfig()"></div>
+      </div>
+      <label>Format de jeu par défaut</label>
+      <select id="cfgDefaultFormat" onchange="applyDefaultFormatToPending()"></select>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🏟️ Terrains & Documents Officiels PDF</span></div>
+      <div id="courtsList"></div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-outline" onclick="printEmargementPDF()">📋 Émargement Matin</button>
+        <button class="btn btn-outline" onclick="printDerogationsPDF()">📝 Décharge FFT (1/p.)</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-outline" onclick="printPoolGridsPDF()">📌 Grilles Poules Murales</button>
+        <button class="btn btn-primary" onclick="printFullReportPDF()">🖨️ Bilan & Arbres PDF</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-warning" onclick="resetTournoi()">🔄 Vider Scores</button>
+        <button class="btn btn-danger" onclick="resetAllTournoi()">🗑️ Nouveau Tournoi</button>
+      </div>
+    </div>
+  </div>
+  <!-- ONGLET 2 : DIRECT & TERRAINS -->
+  <div id="tab-direct" class="tab-content">
+    <div id="courtBoards" class="court-board-grid" aria-live="polite"></div>
+    <div id="poolsStandingsBox"></div>
+    <div style="display:flex; gap:6px; margin-bottom:10px;" class="no-tv no-print">
+      <select id="filterDirect" onchange="renderDirect()" style="flex:1;">
+        <option value="ALL">Tous les matchs</option>
+        <option value="TODO">À jouer & En cours</option>
+        <option value="DONE">Terminés uniquement</option>
+      </select>
+      <select id="filterCourt" onchange="renderDirect()" style="flex:1;">
+        <option value="ALL">Tous terrains</option>
+        <option value="1">Terrain 1</option>
+        <option value="2">Terrain 2</option>
+        <option value="3">Terrain 3</option>
+        <option value="4">Terrain 4</option>
+      </select>
+    </div>
+    <div id="matchesList"></div>
+  </div>
+
+  <!-- ONGLET 3 : OÙ EST QUI ? -->
+  <div id="tab-where" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>🔍 Recherche Joueur / Paire / Licence</span></div>
+      <input type="text" id="searchWhere" placeholder="Nom, poids ou licence..." onkeyup="renderWhere()">
+    </div>
+    <div id="whereList"></div>
+  </div>
+
+  <!-- ONGLET 4 : CLASSEMENT FINAL & ARBRES -->
+  <div id="tab-ranking" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>🏆 Classement & Points FFT</span>
+        <div style="display:flex; gap:6px;" class="no-print">
+          <button class="btn btn-outline btn-sm" onclick="printFullReportPDF()">🖨️ PDF</button>
+          <button class="btn btn-success btn-sm" onclick="exportCSV()">📥 Calc (.csv)</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Place</th><th>Paire (Poids)</th><th>Licences</th><th>Parcours / Score</th><th>Pts</th></tr></thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+    <div id="bracketsVisualBox"></div>
+  </div>
+
+  <!-- ONGLET 5 : CAISSE & BALLES -->
+  <div id="tab-caisse" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>💰 Caisse & Balles</span>
+        <button class="btn btn-success btn-sm no-print" onclick="exportCaisseCSV()">📥 Export Caisse (.csv)</button>
+      </div>
+      <div class="grid-3" id="caisseKpis"></div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:700; font-size:0.86rem; color:var(--primary);">🎾 Tubes de balles ouverts : <span id="tubesCount">0</span></span>
+        <div style="display:flex; gap:6px;" class="no-print">
+          <button class="btn btn-outline btn-sm" onclick="changeTubes(-1)">- 1</button>
+          <button class="btn btn-primary btn-sm" onclick="changeTubes(1)">+ 1 tube</button>
+        </div>
+      </div>
+    </div>
+    <div id="caisseTeamsList"></div>
+  </div>
+
+  <!-- ONGLET 6 : ÉQUIPES, CALC & BARÈMES -->
+  <div id="tab-teams" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>🗂️ LibreOffice Calc : Paires & Barèmes FFT</span></div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0;"><strong>Onglet 1 (Paires) :</strong> 1 ligne = 1 paire (remplissez 5 à 16 lignes : la taille du tournoi s'ajuste toute seule !).<br><strong>Onglet 2 (Barèmes) :</strong> mettez à jour vos grilles FFT et poussez-les par QR Code vers le téléphone.</p>
+      <div class="grid-2">
+        <button class="btn btn-outline btn-sm" onclick="downloadPairsTemplate()">📥 Modèle Paires (.csv)</button>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('importPairsFile').click()">📂 Importer Paires</button>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-outline btn-sm" onclick="downloadBaremesTemplate()">📥 Modèle Barèmes (.csv)</button>
+        <button class="btn btn-success btn-sm" onclick="document.getElementById('importBaremesFile').click()">📂 Importer Barèmes</button>
+      </div>
+      <input type="file" id="importPairsFile" accept="*/*" style="display:none" onchange="importPairsCSV(event)">
+      <input type="file" id="importBaremesFile" accept="*/*" style="display:none" onchange="importBaremesCSV(event)">
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>👥 Paires Engagées (Tri auto par poids)</span>
+        <button class="btn btn-outline btn-sm" onclick="openPoolAdjustModal()">🎲 Ajuster Poules</button>
+      </div>
+      <div id="teamsEditorList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⏳ Liste d'Attente / Remplaçants (2 paires)</span></div>
+      <div id="reservesEditorList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⏱️ Durées & Repos FFT (min)</span></div>
+      <div id="formatsEditorList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🏅 Barème Points FFT (<span id="lblBaremeCat">P100</span>)</span></div>
+      <div id="baremeEditorList"></div>
+    </div>
+  </div>
+</div>
+<!-- MODALE 1 : SCORES & FORFAITS -->
+<div class="modal-backdrop" id="matchModal">
+  <div class="modal">
+    <h3 id="modalTitle" style="margin-top:0; color:var(--primary);">Score & Format du Match</h3>
+    <input type="hidden" id="modalMatchId">
+    <div class="grid-2">
+      <div><label>Format du match</label><select id="modalFormat"></select></div>
+      <div><label>Terrain assigné</label><select id="modalCourt"><option value="AUTO">Automatique</option><option value="1">Terrain 1</option><option value="2">Terrain 2</option><option value="3">Terrain 3</option><option value="4">Terrain 4</option></select></div>
+    </div>
+    <div class="grid-2" style="margin-top:6px;">
+      <div><label id="lblTeamA">Équipe A</label><input type="text" id="modalScoreA" placeholder="Ex: 6 4 10"></div>
+      <div><label id="lblTeamB">Équipe B</label><input type="text" id="modalScoreB" placeholder="Ex: 3 6 7"></div>
+    </div>
+    <label>Vainqueur</label>
+    <select id="modalWinner"><option value="">-- Match non terminé --</option><option value="A">Équipe A</option><option value="B">Équipe B</option></select>
+    <label>Incident / Forfait</label>
+    <select id="modalWO"><option value="NONE">Aucun (Match joué)</option><option value="WO_A">Forfait Équipe A (0 pt en poule)</option><option value="WO_B">Forfait Équipe B (0 pt en poule)</option><option value="WO_GEN_A">WO Général Équipe A</option><option value="WO_GEN_B">WO Général Équipe B</option></select>
+    <div style="display:flex; gap:8px; margin-top:16px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveMatchModal()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALE 2 : QR CODE ALLER (PAIRES / BARÈMES) & PARTAGE RETOUR -->
+<div class="modal-backdrop" id="transferModal">
+  <div class="modal" style="text-align:center;">
+    <h3 style="margin-top:0; color:var(--primary);">📲 QR Code & Transfert</h3>
+    <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
+      <button class="btn btn-primary btn-sm" id="btnQrPairs" onclick="buildTransferQR('PAIRS')">👥 QR Paires</button>
+      <button class="btn btn-outline btn-sm" id="btnQrBaremes" onclick="buildTransferQR('BAREMES')">🏅 QR Barèmes</button>
+    </div>
+    <div id="qrBox" style="margin:6px auto; min-height:175px; display:flex; align-items:center; justify-content:center;"></div>
+    <p id="qrCaption" style="font-size:0.75rem; color:var(--muted); margin:4px 0 8px 0;">Scannez ce QR Code avec le téléphone pour charger les équipes.</p>
+    <div style="border-top:1px solid #e2e8f0; padding-top:10px; margin-top:8px;">
+      <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-bottom:6px;">📤 Retour Téléphone → PC (Tournoi complet)</div>
+      <div class="grid-2">
+        <button class="btn btn-success btn-sm" onclick="shareFullTournamentNative()">📲 Partager (WA/Mail)</button>
+        <button class="btn btn-outline btn-sm" onclick="copyTransferCode()">📋 Copier Code</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <input type="text" id="transferCodeIn" placeholder="Ou collez un code JAP-... ici" style="font-size:0.76rem;">
+        <button class="btn btn-primary btn-sm" onclick="importTransferCode()">📥 Charger</button>
+      </div>
+    </div>
+    <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="document.getElementById('transferModal').classList.remove('open')">Fermer</button>
+  </div>
+</div>
+
+<!-- MODALE 3 : ARCHIVES MULTI-TOURNOIS -->
+<div class="modal-backdrop" id="archivesModal">
+  <div class="modal">
+    <h3 style="margin-top:0; color:var(--primary);">📚 Archives Multi-Tournois</h3>
+    <button class="btn btn-success" style="width:100%; margin-bottom:10px;" onclick="saveCurrentToArchive()">➕ Archiver le tournoi actuel</button>
+    <div id="archivesList"></div>
+    <button class="btn btn-outline" style="width:100%; margin-top:12px;" onclick="document.getElementById('archivesModal').classList.remove('open')">Fermer</button>
+  </div>
+</div>
+
+<!-- MODALE 4 : AJUSTEMENT MANUEL DES POULES / TS -->
+<div class="modal-backdrop" id="poolAdjustModal">
+  <div class="modal">
+    <h3 style="margin-top:0; color:var(--primary);">🎲 Ajuster l'ordre des Têtes de Série / Poules</h3>
+    <p style="font-size:0.78rem; color:var(--muted); margin-top:0;">Utilisez ▲ / ▼ pour éviter que deux paires d'un même club tombent dans la même poule.</p>
+    <div id="poolAdjustBody"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-warning btn-sm" style="flex:1;" onclick="resetCustomSeeds()">🔄 Tri Poids Auto</button>
+      <button class="btn btn-primary btn-sm" style="flex:1;" onclick="document.getElementById('poolAdjustModal').classList.remove('open')">Valider</button>
+    </div>
+  </div>
+</div>
+
+
+<footer class="jap-footer">
+  <span>JAP · Gestion de tournois de padel</span>
+  <span>Créée par <strong>Christophe Coustillas</strong> · Tous droits réservés © 2026</span>
+</footer>
+\n<nav class="bottom-nav">
+  <button class="active" onclick="switchTab('accueil', this)"><span class="icon">⚙️</span>Accueil</button>
+  <button onclick="switchTab('direct', this)"><span class="icon">🎾</span>Direct</button>
+  <button onclick="switchTab('where', this)"><span class="icon">🔍</span>Où est qui</button>
+  <button onclick="switchTab('ranking', this)"><span class="icon">🏆</span>Classement</button>
+  <button onclick="switchTab('caisse', this)"><span class="icon">💰</span>Caisse</button>
+  <button onclick="switchTab('teams', this)"><span class="icon">👥</span>Équipes</button>
+</nav>
+<script>
+(function initAppIconAndManifest() {
+  try {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, '#0f4c81'); g.addColorStop(1, '#1e6bb8');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 110); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 8;
+    ctx.strokeRect(48, 48, 416, 416);
+    ctx.beginPath(); ctx.moveTo(256, 48); ctx.lineTo(256, 464); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(48, 256); ctx.lineTo(464, 256); ctx.stroke();
+    ctx.fillStyle = '#d4e157';
+    ctx.beginPath(); ctx.arc(256, 195, 76, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(204, 195, 42, -1.1, 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(308, 195, 42, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.font = '900 84px -apple-system, Arial, sans-serif';
+    ctx.fillText('JAP', 256, 368);
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = '700 42px -apple-system, Arial, sans-serif';
+    ctx.fillText('PADEL', 256, 422);
+    const pngUrl = c.toDataURL('image/png');
+    document.getElementById('dynamicAppIcon').href = pngUrl;
+    document.getElementById('dynamicFavIcon').href = pngUrl;
+    const manifestObj = {
+      name: 'JAP Padel Pro - Tournois FFT', short_name: 'JAP Padel',
+      start_url: './index.html', display: 'standalone',
+      background_color: '#0f4c81', theme_color: '#0f4c81',
+      icons: new Array({ src: pngUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' })
+    };
+    const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('dynamicManifest').href = URL.createObjectURL(mBlob);
+  } catch (e) { console.error(e); }
+})();
+const DEFAULT_FORMATS = {
+  'A1': { label: 'A1 (2 sets 6j + 3e set)', dur: 75, rest: 60 },
+  'B1': { label: 'B1 (2 sets 6j + SJD 10pts)', dur: 60, rest: 60 },
+  'B2': { label: 'B2 (2 sets 6j pt déc. + SJD)', dur: 55, rest: 60 },
+  'C1': { label: 'C1 (2 sets 4j + SJD 10pts)', dur: 45, rest: 30 },
+  'C2': { label: 'C2 (2 sets 4j pt déc. + SJD)', dur: 40, rest: 30 },
+  'D1': { label: 'D1 (1 set 9j + TB à 8-8)', dur: 40, rest: 30 },
+  'D2': { label: 'D2 (1 set 9j pt déc. + TB)', dur: 35, rest: 30 }
+};
+
+const DEFAULT_BAREMES = {
+  'P25':   { t4_7: new Array(25,18,12,8,5,3,2), t8_15: new Array(25,18,12,9,6,5,4,3,2,1,1,1,1,1,1), t16: new Array(25,18,12,9,6,5,4,3,2,2,1,1,1,1,1,1) },
+  'P50':   { t4_7: new Array(50,35,25,18,12,8,5), t8_15: new Array(50,35,25,18,14,11,9,7,5,4,3,2,2,1,1), t16: new Array(50,35,25,18,14,11,9,7,5,4,3,2,2,1,1,1) },
+  'P100':  { t4_7: new Array(100,80,70,60,50,40,30), t8_15: new Array(100,80,70,60,50,45,40,35,30,25,20,15,12,10,8), t16: new Array(100,80,70,60,50,45,40,35,30,25,20,18,15,12,10,8) },
+  'P250':  { t4_7: new Array(250,200,175,150,125,100,75), t8_15: new Array(250,200,175,150,125,110,95,80,65,55,45,35,25,20,15), t16: new Array(250,200,175,150,125,110,95,80,65,55,45,40,35,30,25,20) },
+  'P500':  { t4_7: new Array(500,400,350,300,250,200,150), t8_15: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55), t16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45), dames16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45) },
+  'P1000': { t4_7: new Array(1000,800,700,600,500,400,300), t8_15: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110), t16: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110,90) },
+  'P2000': { t4_7: new Array(2000,1600,1400,1200,1000,800,600), t8_15: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220), t16: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220,180) },
+  'P3000': { t4_7: new Array(3000,2400,2100,1800,1500,1200,900), t8_15: new Array(3000,2400,2100,1800,1500,1320,1200,1080,900,780,660,540,450,390,330), t16: new Array(3000,2400,2100,1800,1500,1320,1200,1080,900,780,660,540,450,390,330,270) }
+};
+
+function makeEmptyPlayer(label, rank) { return { name: label, rank: rank, lic: '', tel: '', club: false, minor: false, repLegal: '', medCert: false, paid: false, amount: 20, mode: 'CB' }; }
+function makeEmptyTeam(idx, prefix) { return { id: `${prefix}${idx + 1}`, p1: makeEmptyPlayer(`${prefix === 'R' ? 'Remp' : 'J'}${idx + 1}A`, 500 + idx * 50), p2: makeEmptyPlayer(`${prefix === 'R' ? 'Remp' : 'J'}${idx + 1}B`, 520 + idx * 50) }; }
+
+let state = JSON.parse(localStorage.getItem('jap_padel_v8') || 'null') || {
+  name: 'Tournoi Padel Club', date: new Date().toISOString().slice(0, 10), size: 16, cat: 'P100', genre: 'Messieurs',
+  fee: 20, feeClub: 15, tubes: 0, startTime: '09:00', defaultFormat: 'D2',
+  courts: new Array({ id: 1, name: 'Terrain 1', active: true, open: '09:00' }, { id: 2, name: 'Terrain 2', active: true, open: '09:00' }, { id: 3, name: 'Terrain 3', active: true, open: '09:00' }, { id: 4, name: 'Terrain 4', active: true, open: '09:00' }),
+  formats: JSON.parse(JSON.stringify(DEFAULT_FORMATS)), baremes: JSON.parse(JSON.stringify(DEFAULT_BAREMES)),
+  teams: Array.from({ length: 16 }, (_, i) => makeEmptyTeam(i, 'T')),
+  reserves: Array.from({ length: 2 }, (_, i) => makeEmptyTeam(i, 'R')),
+  customSeedOrder: new Array(), matches: {}
+};
+
+function saveState() { localStorage.setItem('jap_padel_v8', JSON.stringify(state)); }
+function getTeamWeight(t) { return (Number(t.p1.rank) || 0) + (Number(t.p2.rank) || 0); }
+function getTeamName(t) { return `${t.p1.name || 'J1'} / ${t.p2.name || 'J2'}`; }
+function getSortedTeams() {
+  const active = state.teams.slice(0, state.size);
+  if (state.customSeedOrder && state.customSeedOrder.length === state.size) {
+    const ordered = state.customSeedOrder.map(id => active.find(t => t.id === id)).filter(Boolean);
+    if (ordered.length === state.size) return ordered;
+  }
+  return active.slice().sort((a, b) => getTeamWeight(a) - getTeamWeight(b));
+}
+
+function applyCompactPairsText(rawTxt) {
+  const lines = rawTxt.split('\n').filter(Boolean);
+  if (lines.length < 5 || lines.length > 16) return false;
+  state.size = lines.length;
+  state.customSeedOrder = new Array();
+  state.matches = {};
+  lines.forEach((line, i) => {
+    const f = line.split('|');
+    const p1Club = f.at(4) === '1', p2Club = f.at(11) === '1';
+    state.teams.splice(i, 1, {
+      id: `T${i + 1}`,
+      p1: { name: f.at(0) || `J${i + 1}A`, rank: Number(f.at(1)) || 500, lic: f.at(2) || '', tel: f.at(3) || '', club: p1Club, minor: f.at(5) === '1', repLegal: f.at(6) || '', medCert: false, paid: false, amount: p1Club ? state.feeClub : state.fee, mode: 'CB' },
+      p2: { name: f.at(7) || `J${i + 1}B`, rank: Number(f.at(8)) || 500, lic: f.at(9) || '', tel: f.at(10) || '', club: p2Club, minor: f.at(12) === '1', repLegal: f.at(13) || '', medCert: false, paid: false, amount: p2Club ? state.feeClub : state.fee, mode: 'CB' }
+    });
+  });
+  saveState(); return true;
+}
+
+function applyCompactBaremesText(rawTxt) {
+  let count = 0;
+  rawTxt.split('\n').filter(Boolean).forEach(line => {
+    const f = line.split('|'), cat = (f.at(0) || '').trim(), gr = (f.at(1) || '').trim();
+    const nums = (f.at(2) || '').split(',').map(x => Number(x) || 0).filter((_, idx) => idx < 16);
+    if (!cat || !nums.length) return;
+    if (!state.baremes[cat]) state.baremes[cat] = { t4_7: new Array(), t8_15: new Array(), t16: new Array() };
+    const key = gr === '4-7' ? 't4_7' : (gr === '8-15' ? 't8_15' : (gr === 'D16' ? 'dames16' : 't16'));
+    state.baremes[cat][key] = nums; count++;
+  });
+  if (count > 0) saveState();
+  return count;
+}
+
+(function checkIncomingHash() {
+  const h = window.location.hash || '';
+  try {
+    if (h.startsWith('#p=')) {
+      if (applyCompactPairsText(decodeURIComponent(escape(atob(h.slice(3)))))) { history.replaceState(null, '', window.location.pathname); alert(`✅ ${state.size} paires chargées depuis le QR Code !`); }
+    } else if (h.startsWith('#b=')) {
+      const c = applyCompactBaremesText(decodeURIComponent(escape(atob(h.slice(3)))));
+      if (c > 0) { history.replaceState(null, '', window.location.pathname); alert(`✅ ${c} grille(s) de barèmes FFT mises à jour !`); }
+    } else if (h.startsWith('#data=')) {
+      const incoming = JSON.parse(decodeURIComponent(escape(atob(h.slice(6)))));
+      if (incoming && incoming.teams) { state = incoming; saveState(); history.replaceState(null, '', window.location.pathname); alert('✅ Tournoi complet chargé !'); }
+    }
+  } catch (e) { console.error(e); }
+})();
+function parseScoreSets(sA, sB) {
+  const a = (sA || '').trim().split(/[\s/,-]+/).map(Number).filter(n => !isNaN(n));
+  const b = (sB || '').trim().split(/[\s/,-]+/).map(Number).filter(n => !isNaN(n));
+  let setsA = 0, setsB = 0, gamesA = 0, gamesB = 0;
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    if (a.at(i) > b.at(i)) setsA++; else if (b.at(i) > a.at(i)) setsB++;
+    if (i === 2 && (a.at(i) >= 10 || b.at(i) >= 10)) { if (a.at(i) > b.at(i)) gamesA += 1; else gamesB += 1; }
+    else { gamesA += a.at(i); gamesB += b.at(i); }
+  }
+  return { setsA, setsB, gamesA, gamesB };
+}
+
+function distributeSerpentine(items, numPools) {
+  const pools = Array.from({ length: numPools }, () => new Array());
+  items.forEach((item, idx) => {
+    const row = Math.floor(idx / numPools), col = idx % numPools;
+    pools.at(row % 2 === 0 ? col : (numPools - 1 - col)).push(item);
+  });
+  return pools;
+}
+
+function generatePoolRoundRobin(members, poolId, poolName) {
+  const n = members.length, pairs = new Array();
+  const orderMap = {
+    3: new Array(new Array(0,2), new Array(1,2), new Array(0,1)),
+    4: new Array(new Array(0,3), new Array(1,2), new Array(0,2), new Array(1,3), new Array(0,1), new Array(2,3)),
+    5: new Array(new Array(0,4), new Array(1,3), new Array(2,4), new Array(0,3), new Array(1,2), new Array(3,4), new Array(0,2), new Array(1,4), new Array(2,3), new Array(0,1)),
+    6: new Array(new Array(0,5), new Array(1,4), new Array(2,3), new Array(0,4), new Array(3,5), new Array(1,2), new Array(0,3), new Array(2,4), new Array(1,5), new Array(0,2), new Array(1,3), new Array(4,5), new Array(0,1), new Array(2,5), new Array(3,4))
+  };
+  (orderMap[n] || new Array()).forEach((pair, idx) => {
+    pairs.push({ id: `${poolId}_M${idx + 1}`, poolId: poolId, tour: `${poolName} - Match ${idx + 1}`, srcA: members.at(pair.at(0)), srcB: members.at(pair.at(1)) });
+  });
+  return pairs;
+}
+
+function interleavePools(poolsList) {
+  const queues = poolsList.map(p => generatePoolRoundRobin(p.members, p.id, p.name)), out = new Array();
+  let added = true;
+  while (added) { added = false; queues.forEach(q => { if (q.length > 0) { out.push(q.shift()); added = true; } }); }
+  return out;
+}
+
+function computePoolRanking(poolId, members, poolMatches) {
+  const stats = {};
+  members.forEach(m => { stats[m] = { code: m, pts: 0, setsDiff: 0, gamesDiff: 0, played: 0 }; });
+  poolMatches.forEach(m => {
+    if (!m || !m.winner) return;
+    const sA = stats[m.srcA], sB = stats[m.srcB]; if (!sA || !sB) return;
+    sA.played++; sB.played++;
+    if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') { sB.pts += 2; sB.setsDiff += 2; sA.setsDiff -= 2; sB.gamesDiff += 12; sA.gamesDiff -= 12; }
+    else if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') { sA.pts += 2; sA.setsDiff += 2; sB.setsDiff -= 2; sA.gamesDiff += 12; sB.gamesDiff -= 12; }
+    else {
+      const p = parseScoreSets(m.scoreA, m.scoreB);
+      if (m.winner === 'A') { sA.pts += 2; sB.pts += 1; } else { sB.pts += 2; sA.pts += 1; }
+      sA.setsDiff += (p.setsA - p.setsB); sB.setsDiff += (p.setsB - p.setsA);
+      sA.gamesDiff += (p.gamesA - p.gamesB); sB.gamesDiff += (p.gamesB - p.gamesA);
+    }
+  });
+  return Object.values(stats).sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    const h2h = poolMatches.find(m => m && m.winner && ((m.srcA === a.code && m.srcB === b.code) || (m.srcA === b.code && m.srcB === a.code)));
+    if (h2h) return ((h2h.winner === 'A' ? h2h.srcA : h2h.srcB) === a.code) ? -1 : 1;
+    if (b.setsDiff !== a.setsDiff) return b.setsDiff - a.setsDiff;
+    return b.gamesDiff - a.gamesDiff;
+  });
+}
+
+function buildStructure(sz) {
+  const nodes = new Array(), pools = new Array();
+  const addPool = (id, name, members) => pools.push({ id, name, members });
+  if (sz === 8) {
+    nodes.push({ id: 'Q1', tour: 'Quart 1', srcA: 'S01', srcB: 'S08' }, { id: 'Q2', tour: 'Quart 2', srcA: 'S04', srcB: 'S05' }, { id: 'Q3', tour: 'Quart 3', srcA: 'S03', srcB: 'S06' }, { id: 'Q4', tour: 'Quart 4', srcA: 'S02', srcB: 'S07' },
+      { id: 'DC1', tour: 'Clt 5-8 (1)', srcA: 'L:Q1', srcB: 'L:Q2' }, { id: 'DC2', tour: 'Clt 5-8 (2)', srcA: 'L:Q3', srcB: 'L:Q4' }, { id: 'DF1', tour: 'Demi-Finale 1', srcA: 'W:Q1', srcB: 'W:Q2' }, { id: 'DF2', tour: 'Demi-Finale 2', srcA: 'W:Q3', srcB: 'W:Q4' },
+      { id: 'F7', tour: 'Places 7 / 8', srcA: 'L:DC1', srcB: 'L:DC2', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'W:DC1', srcB: 'W:DC2', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'L:DF1', srcB: 'L:DF2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'W:DF1', srcB: 'W:DF2', rankW: 1, rankL: 2 });
+  } else if (sz === 12) {
+    nodes.push({ id: 'B1', tour: 'Barrage 1', srcA: 'S08', srcB: 'S09' }, { id: 'B2', tour: 'Barrage 2', srcA: 'S05', srcB: 'S12' }, { id: 'B3', tour: 'Barrage 3', srcA: 'S06', srcB: 'S11' }, { id: 'B4', tour: 'Barrage 4', srcA: 'S07', srcB: 'S10' },
+      { id: 'Q1', tour: 'Quart 1', srcA: 'S01', srcB: 'W:B1' }, { id: 'Q2', tour: 'Quart 2', srcA: 'S04', srcB: 'W:B2' }, { id: 'Q3', tour: 'Quart 3', srcA: 'S03', srcB: 'W:B3' }, { id: 'Q4', tour: 'Quart 4', srcA: 'S02', srcB: 'W:B4' },
+      { id: 'DC9_1', tour: 'Clt 9-12 (1)', srcA: 'L:B1', srcB: 'L:B2' }, { id: 'DC9_2', tour: 'Clt 9-12 (2)', srcA: 'L:B3', srcB: 'L:B4' }, { id: 'DC5_1', tour: 'Clt 5-8 (1)', srcA: 'L:Q1', srcB: 'L:Q2' }, { id: 'DC5_2', tour: 'Clt 5-8 (2)', srcA: 'L:Q3', srcB: 'L:Q4' },
+      { id: 'DF1', tour: 'Demi-Finale 1', srcA: 'W:Q1', srcB: 'W:Q2' }, { id: 'DF2', tour: 'Demi-Finale 2', srcA: 'W:Q3', srcB: 'W:Q4' },
+      { id: 'F11', tour: 'Places 11 / 12', srcA: 'L:DC9_1', srcB: 'L:DC9_2', rankW: 11, rankL: 12 }, { id: 'F9', tour: 'Places 9 / 10', srcA: 'W:DC9_1', srcB: 'W:DC9_2', rankW: 9, rankL: 10 }, { id: 'F7', tour: 'Places 7 / 8', srcA: 'L:DC5_1', srcB: 'L:DC5_2', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'W:DC5_1', srcB: 'W:DC5_2', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'L:DF1', srcB: 'L:DF2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'W:DF1', srcB: 'W:DF2', rankW: 1, rankL: 2 });
+  } else if (sz === 16) {
+    nodes.push({ id: 'H1', tour: '1/8 Finale 1', srcA: 'S01', srcB: 'S16' }, { id: 'H2', tour: '1/8 Finale 2', srcA: 'S08', srcB: 'S09' }, { id: 'H3', tour: '1/8 Finale 3', srcA: 'S04', srcB: 'S13' }, { id: 'H4', tour: '1/8 Finale 4', srcA: 'S05', srcB: 'S12' }, { id: 'H5', tour: '1/8 Finale 5', srcA: 'S03', srcB: 'S14' }, { id: 'H6', tour: '1/8 Finale 6', srcA: 'S06', srcB: 'S11' }, { id: 'H7', tour: '1/8 Finale 7', srcA: 'S07', srcB: 'S10' }, { id: 'H8', tour: '1/8 Finale 8', srcA: 'S02', srcB: 'S15' },
+      { id: 'Q9_1', tour: 'Clt 9-16 (1)', srcA: 'L:H1', srcB: 'L:H2' }, { id: 'Q9_2', tour: 'Clt 9-16 (2)', srcA: 'L:H3', srcB: 'L:H4' }, { id: 'Q9_3', tour: 'Clt 9-16 (3)', srcA: 'L:H5', srcB: 'L:H6' }, { id: 'Q9_4', tour: 'Clt 9-16 (4)', srcA: 'L:H7', srcB: 'L:H8' },
+      { id: 'Q1', tour: 'Quart 1', srcA: 'W:H1', srcB: 'W:H2' }, { id: 'Q2', tour: 'Quart 2', srcA: 'W:H3', srcB: 'W:H4' }, { id: 'Q3', tour: 'Quart 3', srcA: 'W:H5', srcB: 'W:H6' }, { id: 'Q4', tour: 'Quart 4', srcA: 'W:H7', srcB: 'W:H8' },
+      { id: 'D13_1', tour: 'Clt 13-16 (1)', srcA: 'L:Q9_1', srcB: 'L:Q9_2' }, { id: 'D13_2', tour: 'Clt 13-16 (2)', srcA: 'L:Q9_3', srcB: 'L:Q9_4' }, { id: 'D9_1', tour: 'Clt 9-12 (1)', srcA: 'W:Q9_1', srcB: 'W:Q9_2' }, { id: 'D9_2', tour: 'Clt 9-12 (2)', srcA: 'W:Q9_3', srcB: 'W:Q9_4' }, { id: 'D5_1', tour: 'Clt 5-8 (1)', srcA: 'L:Q1', srcB: 'L:Q2' }, { id: 'D5_2', tour: 'Clt 5-8 (2)', srcA: 'L:Q3', srcB: 'L:Q4' },
+      { id: 'DF1', tour: 'Demi-Finale 1', srcA: 'W:Q1', srcB: 'W:Q2' }, { id: 'DF2', tour: 'Demi-Finale 2', srcA: 'W:Q3', srcB: 'W:Q4' },
+      { id: 'F15', tour: 'Places 15 / 16', srcA: 'L:D13_1', srcB: 'L:D13_2', rankW: 15, rankL: 16 }, { id: 'F13', tour: 'Places 13 / 14', srcA: 'W:D13_1', srcB: 'W:D13_2', rankW: 13, rankL: 14 }, { id: 'F11', tour: 'Places 11 / 12', srcA: 'L:D9_1', srcB: 'L:D9_2', rankW: 11, rankL: 12 }, { id: 'F9', tour: 'Places 9 / 10', srcA: 'W:D9_1', srcB: 'W:D9_2', rankW: 9, rankL: 10 }, { id: 'F7', tour: 'Places 7 / 8', srcA: 'L:D5_1', srcB: 'L:D5_2', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'W:D5_1', srcB: 'W:D5_2', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'L:DF1', srcB: 'L:DF2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'W:DF1', srcB: 'W:DF2', rankW: 1, rankL: 2 });
+  }
+  return { nodes, pools, addPool };
+}
+function getTournamentStructure(sz) {
+  const { nodes, pools, addPool } = buildStructure(sz);
+  const s = n => `S${String(n).padStart(2, '0')}`;
+  if (sz === 5) { addPool('PA', 'Poule Unique (5 éq.)', new Array(s(1),s(2),s(3),s(4),s(5))); nodes.push(...interleavePools(pools)); }
+  else if (sz === 6) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6)), 2); addPool('PA', 'Poule A', d.at(0)); addPool('PB', 'Poule B', d.at(1)); nodes.push(...interleavePools(pools)); nodes.push({ id: 'F5', tour: 'Places 5 / 6', srcA: 'P:PA:3', srcB: 'P:PB:3', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'P:PA:2', srcB: 'P:PB:2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'P:PA:1', srcB: 'P:PB:1', rankW: 1, rankL: 2 }); }
+  else if (sz === 7) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7)), 2); addPool('PA', 'Poule A (4 éq.)', d.at(0)); addPool('PB', 'Poule B (3 éq.)', d.at(1)); nodes.push(...interleavePools(pools)); nodes.push({ id: 'F5', tour: 'Places 5 / 6', srcA: 'P:PA:3', srcB: 'P:PB:3', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'P:PA:2', srcB: 'P:PB:2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'P:PA:1', srcB: 'P:PB:1', rankW: 1, rankL: 2 }); }
+  else if (sz === 9) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7),s(8),s(9)), 3); addPool('PA', 'Poule A', d.at(0)); addPool('PB', 'Poule B', d.at(1)); addPool('PC', 'Poule C', d.at(2)); nodes.push(...interleavePools(pools)); const fPools = new Array({ id: 'PF3', name: 'Poule Places 7-9', members: new Array('P:PA:3','P:PB:3','P:PC:3') }, { id: 'PF2', name: 'Poule Places 4-6', members: new Array('P:PA:2','P:PB:2','P:PC:2') }, { id: 'PF1', name: 'Poule Finale 1-3', members: new Array('P:PA:1','P:PB:1','P:PC:1') }); fPools.forEach(fp => pools.push(fp)); nodes.push(...interleavePools(fPools)); }
+  else if (sz === 10) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7),s(8),s(9),s(10)), 2); addPool('PA', 'Poule A (5 éq.)', d.at(0)); addPool('PB', 'Poule B (5 éq.)', d.at(1)); nodes.push(...interleavePools(pools)); nodes.push({ id: 'F9', tour: 'Places 9 / 10', srcA: 'P:PA:5', srcB: 'P:PB:5', rankW: 9, rankL: 10 }, { id: 'F7', tour: 'Places 7 / 8', srcA: 'P:PA:4', srcB: 'P:PB:4', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'P:PA:3', srcB: 'P:PB:3', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'P:PA:2', srcB: 'P:PB:2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'P:PA:1', srcB: 'P:PB:1', rankW: 1, rankL: 2 }); }
+  else if (sz === 11) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7),s(8),s(9),s(10),s(11)), 2); addPool('PA', 'Poule A (6 éq.)', d.at(0)); addPool('PB', 'Poule B (5 éq.)', d.at(1)); nodes.push(...interleavePools(pools)); nodes.push({ id: 'F9', tour: 'Places 9 / 10', srcA: 'P:PA:5', srcB: 'P:PB:5', rankW: 9, rankL: 10 }, { id: 'F7', tour: 'Places 7 / 8', srcA: 'P:PA:4', srcB: 'P:PB:4', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'P:PA:3', srcB: 'P:PB:3', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'P:PA:2', srcB: 'P:PB:2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'P:PA:1', srcB: 'P:PB:1', rankW: 1, rankL: 2 }); }
+  else if (sz === 13) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7),s(8),s(9),s(10),s(11),s(12),s(13)), 3); addPool('PA', 'Poule A (5 éq.)', d.at(0)); addPool('PB', 'Poule B (4 éq.)', d.at(1)); addPool('PC', 'Poule C (4 éq.)', d.at(2)); nodes.push(...interleavePools(pools)); const fPools = new Array({ id: 'PF4', name: 'Poule Places 10-12', members: new Array('P:PA:4','P:PB:4','P:PC:4') }, { id: 'PF3', name: 'Poule Places 7-9', members: new Array('P:PA:3','P:PB:3','P:PC:3') }, { id: 'PF2', name: 'Poule Places 4-6', members: new Array('P:PA:2','P:PB:2','P:PC:2') }, { id: 'PF1', name: 'Poule Finale 1-3', members: new Array('P:PA:1','P:PB:1','P:PC:1') }); fPools.forEach(fp => pools.push(fp)); nodes.push(...interleavePools(fPools)); }
+  else if (sz === 14) {
+    nodes.push({ id: 'T1_1', tour: 'Tour 1 (M1)', srcA: s(3), srcB: s(14) }, { id: 'T1_2', tour: 'Tour 1 (M2)', srcA: s(4), srcB: s(13) }, { id: 'T1_3', tour: 'Tour 1 (M3)', srcA: s(5), srcB: s(12) }, { id: 'T1_4', tour: 'Tour 1 (M4)', srcA: s(6), srcB: s(11) }, { id: 'T1_5', tour: 'Tour 1 (M5)', srcA: s(7), srcB: s(10) }, { id: 'T1_6', tour: 'Tour 1 (M6)', srcA: s(8), srcB: s(9) });
+    addPool('PA', 'Poule Haute A (4)', new Array(s(1), 'W:T1_3', 'W:T1_4', 'W:T1_6')); addPool('PB', 'Poule Haute B (4)', new Array(s(2), 'W:T1_1', 'W:T1_2', 'W:T1_5')); addPool('PC', 'Poule Basse C (3)', new Array('L:T1_1', 'L:T1_3', 'L:T1_5')); addPool('PD', 'Poule Basse D (3)', new Array('L:T1_2', 'L:T1_4', 'L:T1_6'));
+    nodes.push(...interleavePools(pools));
+    nodes.push({ id: 'F13', tour: 'Places 13 / 14', srcA: 'P:PC:3', srcB: 'P:PD:3', rankW: 13, rankL: 14 }, { id: 'F11', tour: 'Places 11 / 12', srcA: 'P:PC:2', srcB: 'P:PD:2', rankW: 11, rankL: 12 }, { id: 'F9', tour: 'Places 9 / 10', srcA: 'P:PC:1', srcB: 'P:PD:1', rankW: 9, rankL: 10 }, { id: 'F7', tour: 'Places 7 / 8', srcA: 'P:PA:4', srcB: 'P:PB:4', rankW: 7, rankL: 8 }, { id: 'F5', tour: 'Places 5 / 6', srcA: 'P:PA:3', srcB: 'P:PB:3', rankW: 5, rankL: 6 }, { id: 'F3', tour: 'Petite Finale (3/4)', srcA: 'P:PA:2', srcB: 'P:PB:2', rankW: 3, rankL: 4 }, { id: 'F1', tour: 'GRANDE FINALE (1/2)', srcA: 'P:PA:1', srcB: 'P:PB:1', rankW: 1, rankL: 2 });
+  } else if (sz === 15) { const d = distributeSerpentine(new Array(s(1),s(2),s(3),s(4),s(5),s(6),s(7),s(8),s(9),s(10),s(11),s(12),s(13),s(14),s(15)), 3); addPool('PA', 'Poule A (5 éq.)', d.at(0)); addPool('PB', 'Poule B (5 éq.)', d.at(1)); addPool('PC', 'Poule C (5 éq.)', d.at(2)); nodes.push(...interleavePools(pools)); const fPools = new Array({ id: 'PF5', name: 'Poule Places 13-15', members: new Array('P:PA:5','P:PB:5','P:PC:5') }, { id: 'PF4', name: 'Poule Places 10-12', members: new Array('P:PA:4','P:PB:4','P:PC:4') }, { id: 'PF3', name: 'Poule Places 7-9', members: new Array('P:PA:3','P:PB:3','P:PC:3') }, { id: 'PF2', name: 'Poule Places 4-6', members: new Array('P:PA:2','P:PB:2','P:PC:2') }, { id: 'PF1', name: 'Poule Finale 1-3', members: new Array('P:PA:1','P:PB:1','P:PC:1') }); fPools.forEach(fp => pools.push(fp)); nodes.push(...interleavePools(fPools)); }
+  return { nodes, pools };
+}
+
+function resolveSeedToTeam(code) {
+  if (!code) return null;
+  const sorted = getSortedTeams();
+  if (code.startsWith('S')) return sorted.at(parseInt(code.slice(1), 10) - 1) || null;
+  if (code.startsWith('W:') || code.startsWith('L:')) {
+    const m = state.matches[code.slice(2)]; if (!m || !m.winner) return null;
+    const isW = code.startsWith('W:');
+    return resolveSeedToTeam(isW ? (m.winner === 'A' ? m.srcA : m.srcB) : (m.winner === 'A' ? m.srcB : m.srcA));
+  }
+  if (code.startsWith('P:')) {
+    const parts = code.split(':'), pId = parts.at(1), pos = parseInt(parts.at(2), 10) - 1;
+    const struct = getTournamentStructure(state.size), poolObj = struct.pools.find(p => p.id === pId);
+    if (!poolObj) return null;
+    const pMatches = struct.nodes.filter(n => n.poolId === pId).map(n => state.matches[n.id]);
+    if (!pMatches.length || !pMatches.every(m => m && (m.winner || m.wo !== 'NONE'))) return null;
+    const rk = computePoolRanking(pId, poolObj.members, pMatches);
+    return rk.at(pos) ? resolveSeedToTeam(rk.at(pos).code) : null;
+  }
+  return null;
+}
+
+function getLabelForCode(code) {
+  const t = resolveSeedToTeam(code);
+  if (t) return `${getTeamName(t)} <span style="color:var(--muted);font-weight:400;font-size:0.78rem;">(${getTeamWeight(t)})</span>`;
+  if (code.startsWith('W:')) return `Vainqueur ${code.slice(2)}`;
+  if (code.startsWith('L:')) return `Perdant ${code.slice(2)}`;
+  if (code.startsWith('P:')) { const p = code.split(':'); return `${p.at(2)}e ${p.at(1)}`; }
+  return code;
+}
+function timeToMin(t) { if (!t) return 540; const p = t.split(':').map(Number); return p.at(0) * 60 + p.at(1); }
+function minToTime(m) { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; }
+function nowTimeStr() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+
+function finalizeSchedule() {
+  const struct = getTournamentStructure(state.size);
+  const activeCourts = state.courts.filter(c => c.active);
+  const courts = activeCourts.length ? activeCourts : new Array({ id: 1, name: 'Terrain 1', open: state.startTime });
+  const nowM = timeToMin(nowTimeStr());
+  const courtFreeAt = {}; courts.forEach(c => { courtFreeAt[c.id] = Math.max(timeToMin(state.startTime), timeToMin(c.open)); });
+  const teamBusyUntil = {}, teamRestUntil = {};
+
+  struct.nodes.forEach(n => {
+    if (!state.matches[n.id]) state.matches[n.id] = { id: n.id, format: state.defaultFormat, forcedCourt: 'AUTO', start: '', end: '', scoreA: '', scoreB: '', winner: '', wo: 'NONE', waiver: false };
+    Object.assign(state.matches[n.id], { tour: n.tour, poolId: n.poolId || null, srcA: n.srcA, srcB: n.srcB, rankW: n.rankW || null, rankL: n.rankL || null });
+    const m = state.matches[n.id], dur = (state.formats[m.format] || state.formats['D2']).dur, rest = (state.formats[m.format] || state.formats['D2']).rest;
+    const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
+    if (m.end || m.wo !== 'NONE') {
+      const endM = m.end ? timeToMin(m.end) : nowM;
+      if (m.court && courtFreeAt[m.court] !== undefined) courtFreeAt[m.court] = Math.max(courtFreeAt[m.court], endM);
+      if (tA) { teamBusyUntil[tA.id] = Math.max(teamBusyUntil[tA.id] || 0, endM); teamRestUntil[tA.id] = Math.max(teamRestUntil[tA.id] || 0, endM + rest); }
+      if (tB) { teamBusyUntil[tB.id] = Math.max(teamBusyUntil[tB.id] || 0, endM); teamRestUntil[tB.id] = Math.max(teamRestUntil[tB.id] || 0, endM + rest); }
+    } else if (m.start) {
+      const estEnd = Math.max(timeToMin(m.start) + dur, nowM + 5);
+      if (m.court && courtFreeAt[m.court] !== undefined) courtFreeAt[m.court] = Math.max(courtFreeAt[m.court], estEnd);
+      if (tA) { teamBusyUntil[tA.id] = Math.max(teamBusyUntil[tA.id] || 0, estEnd); teamRestUntil[tA.id] = Math.max(teamRestUntil[tA.id] || 0, estEnd + rest); }
+      if (tB) { teamBusyUntil[tB.id] = Math.max(teamBusyUntil[tB.id] || 0, estEnd); teamRestUntil[tB.id] = Math.max(teamRestUntil[tB.id] || 0, estEnd + rest); }
+    }
+  });
+
+  struct.nodes.forEach(n => {
+    const m = state.matches[n.id]; if (m.start || m.end || m.wo !== 'NONE') return;
+    const dur = (state.formats[m.format] || state.formats['D2']).dur, rest = (state.formats[m.format] || state.formats['D2']).rest;
+    const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
+    const chosen = (m.forcedCourt && m.forcedCourt !== 'AUTO' && courts.find(c => String(c.id) === String(m.forcedCourt))) || courts.reduce((best, c) => courtFreeAt[c.id] < courtFreeAt[best.id] ? c : best, courts.at(0));
+    const rA = tA ? (m.waiver ? (teamBusyUntil[tA.id] || 0) : (teamRestUntil[tA.id] || 0)) : 0;
+    const rB = tB ? (m.waiver ? (teamBusyUntil[tB.id] || 0) : (teamRestUntil[tB.id] || 0)) : 0;
+    const startM = Math.max(courtFreeAt[chosen.id], rA, rB, nowM);
+    m.court = chosen.id; m.courtName = chosen.name; m.estStartMin = startM; m.estTime = minToTime(startM);
+    m.restEndMin = Math.max(rA, rB); m.isResting = !!(tA && tB && !m.waiver && m.restEndMin > nowM);
+    courtFreeAt[chosen.id] = startM + dur;
+    if (tA) { teamBusyUntil[tA.id] = startM + dur; teamRestUntil[tA.id] = startM + dur + rest; }
+    if (tB) { teamBusyUntil[tB.id] = startM + dur; teamRestUntil[tB.id] = startM + dur + rest; }
+  });
+
+  struct.pools.forEach(p => {
+    const pMatches = struct.nodes.filter(n => n.poolId === p.id).map(n => state.matches[n.id]);
+    p.liveRanking = computePoolRanking(p.id, p.members, pMatches);
+    p.allDone = pMatches.length > 0 && pMatches.every(m => m && (m.winner || m.wo !== 'NONE'));
+  });
+  return struct;
+}
+function formatPhoneIntl(tel) { let d = (tel || '').replace(/\D/g, ''); if (d.startsWith('0') && d.length === 10) d = '33' + d.slice(1); return d; }
+function notifyTeamMatch(mId, channel) {
+  const m = state.matches[mId]; if (!m) return;
+  const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
+  const phones = new Array(tA && tA.p1.tel, tA && tA.p2.tel, tB && tB.p1.tel, tB && tB.p2.tel).filter(Boolean);
+  if (!phones.length) { alert('Aucun numéro de téléphone renseigné pour ces deux paires.'); return; }
+  const msg = encodeURIComponent(`🎾 ${state.name || 'Tournoi Padel'} : Votre match (${m.tour}) est appelé sur le ${m.courtName} ! Merci de vous présenter à la table de marque.`);
+  if (channel === 'WA') {
+    const intl = formatPhoneIntl(phones.at(0));
+    window.open(`https://wa.me{intl}?text=${msg}`, '_blank');
+  } else {
+    window.location.href = `sms:${phones.join(',')}?body=${msg}`;
+  }
+}
+
+function courtHtmlEscape(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function courtTeamText(code) {
+  const team = resolveSeedToTeam(code);
+  return team ? getTeamName(team) : (getLabelForCode(code) || 'Équipe à déterminer').replace(/<[^>]*>/g, '');
+}
+function courtRemainingText(match, nowM) {
+  const fmt = state.formats[match.format] || state.formats['D2'];
+  const elapsed = match.startTs ? Math.max(0, Math.floor((Date.now() - match.startTs) / 60000)) : Math.max(0, nowM - timeToMin(match.start));
+  const remaining = fmt.dur - elapsed;
+  return remaining >= 0 ? `${remaining} min` : `+${Math.abs(remaining)} min`;
+}
+function renderCourtBoards(struct) {
+  const host = document.getElementById('courtBoards');
+  if (!host) return;
+  const activeCourts = state.courts.filter(c => c.active);
+  if (!activeCourts.length) { host.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">Aucun terrain actif. Active au moins un terrain dans les paramètres.</div>'; return; }
+  const nowM = timeToMin(nowTimeStr());
+  host.innerHTML = activeCourts.map((court, index) => {
+    const courtMatches = struct.nodes.map(n => state.matches[n.id]).filter(m => String(m.court) === String(court.id));
+    const isDone = m => !!(m.winner || m.wo !== 'NONE');
+    const live = courtMatches.find(m => m.start && !isDone(m));
+    const upcoming = courtMatches.filter(m => !m.start && !m.end && !isDone(m)).sort((a,b) => (a.estStartMin ?? timeToMin(a.estTime)) - (b.estStartMin ?? timeToMin(b.estTime)))[0];
+    const occupied = !!live;
+    const timer = live ? `Temps théorique restant : ${courtRemainingText(live, nowM)}` : upcoming ? `Prochain départ : ${upcoming.estTime || '--:--'}` : 'Aucun match programmé';
+    const renderMatch = (m, label, cls) => {
+      if (!m) return `<div class="court-board-match ${cls}"><div class="court-board-match-label">${label}</div><div class="court-board-empty">${label === 'Match en cours' ? 'Terrain disponible' : 'En attente de programmation'}</div></div>`;
+      return `<div class="court-board-match ${cls}"><div class="court-board-match-label">${label}</div><div class="court-board-teams"><span>${courtHtmlEscape(courtTeamText(m.srcA))}</span><span>vs ${courtHtmlEscape(courtTeamText(m.srcB))}</span></div><div class="court-board-sub">${courtHtmlEscape(m.tour || '')} · ${courtHtmlEscape(m.format || '')}</div></div>`;
+    };
+    const bg = `assets/terrain-${court.id}.webp`;
+    return `<article class="court-board" style="background-image:url('${bg}')" aria-label="${courtHtmlEscape(court.name)}"><div class="court-board-top"><div class="court-board-title">🏟️ ${courtHtmlEscape(court.name || `Terrain ${court.id}`)}</div><span class="court-board-status ${occupied ? 'busy' : 'free'}">${occupied ? '● OCCUPÉ' : '● LIBRE'}</span></div><div class="court-board-clock"><small>⏱</small>${courtHtmlEscape(timer)}</div><div class="court-board-bottom">${renderMatch(live, 'Match en cours', '')}${renderMatch(upcoming, 'Prochain match', 'next')}</div></article>`;
+  }).join('');
+}
+
+function renderDirect() {
+  const struct = finalizeSchedule();
+  renderCourtBoards(struct);
+  const fStat = document.getElementById('filterDirect').value, fCourt = document.getElementById('filterCourt').value;
+  const nowM = timeToMin(nowTimeStr());
+  document.getElementById('poolsStandingsBox').innerHTML = struct.pools.map(p => `<div class="card" style="padding:10px;"><div class="card-title" style="margin-bottom:6px; font-size:0.88rem;"><span>📊 ${p.name}</span><span class="pill ${p.allDone ? 'pill-done' : 'pill-live'}">${p.allDone ? 'Terminée' : 'En cours'}</span></div><table><thead><tr><th>#</th><th>Paire</th><th>J</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr></thead><tbody>${p.liveRanking.map((r, i) => `<tr><td><strong>${i + 1}</strong></td><td>${getLabelForCode(r.code)}</td><td>${r.played}</td><td><strong>${r.pts}</strong></td><td>${r.setsDiff > 0 ? '+' : ''}${r.setsDiff}</td><td>${r.gamesDiff > 0 ? '+' : ''}${r.gamesDiff}</td></tr>`).join('')}</tbody></table></div>`).join('');
+
+  const visible = struct.nodes.map(n => state.matches[n.id]).filter(m => {
+    const done = !!(m.winner || m.wo !== 'NONE');
+    if (fStat === 'TODO' && done) return false;
+    if (fStat === 'DONE' && !done) return false;
+    if (fCourt !== 'ALL' && String(m.court) !== fCourt) return false;
+    return true;
+  });
+
+  document.getElementById('matchesList').innerHTML = visible.map(m => {
+    const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB), ready = !!(tA && tB);
+    const done = !!(m.winner || m.wo !== 'NONE'), live = !!(m.start && !done);
+    const fmt = state.formats[m.format] || state.formats['D2'];
+    let cls = 'status-ready', badge = `<span class="pill pill-ready">Prêt (${m.estTime})</span>`;
+    let chronoHtml = '';
+    if (done) { cls = 'status-done'; badge = `<span class="pill pill-done">Terminé (${m.end || '-'})</span>`; }
+    else if (live) {
+      cls = 'status-live';
+      const elapsed = Math.max(0, nowM - timeToMin(m.start));
+            const remSec = m.startTs ? Math.max(0, 300 - Math.floor((Date.now() - m.startTs) / 1000)) : (elapsed < 5 ? (5 - elapsed) * 60 : 0);
+      const warmTxt = remSec > 0 ? ` • 🔥 Échauffement (${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')})` : '';
+const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
+      badge = `<span class="pill pill-live">🔴 En cours (${m.start})</span>`;
+      chronoHtml = `<div style="font-size:0.76rem; font-weight:700; color:${elapsed > fmt.dur ? 'var(--danger)' : 'var(--primary)'}; margin-top:4px;">⏱️ Chrono : ${elapsed} min / ${fmt.dur} min${warmTxt}${overTxt}</div>`;
+    } else if (!ready) { cls = ''; badge = `<span class="pill pill-done">Attente qualifiés (${m.estTime})</span>`; }
+    else if (m.isResting) { cls = 'status-rest'; badge = `<span class="pill pill-rest">Repos FFT -> ${minToTime(m.restEndMin)}</span>`; }
+    const sc = m.wo !== 'NONE' ? `<span style="color:var(--danger);font-size:0.78rem;">[${m.wo}]</span>` : (m.scoreA || m.scoreB ? `<span style="color:var(--primary);">[${m.scoreA} / ${m.scoreB}]</span>` : '');
+    return `<div class="match-card ${cls}"><div class="match-header"><span>${m.tour} • <strong>${m.courtName}</strong> (${m.format})</span>${badge}</div><div class="match-teams">${getLabelForCode(m.srcA)} <span style="color:var(--muted);font-weight:400;">vs</span> ${getLabelForCode(m.srcB)} ${sc}</div>${chronoHtml}<div class="match-actions no-print">${!done && !live && ready ? `<button class="btn btn-success btn-sm" onclick="startMatch('${m.id}')">▶ Lancer</button>` : ''}${!done && ready ? `<button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'WA')">💬 WA</button><button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'SMS')">📩 SMS</button>` : ''}${!done && !live && ready && m.isResting ? `<button class="btn btn-warning btn-sm" onclick="toggleWaiver('${m.id}')">⚡ Dérogation</button>` : ''}${m.waiver ? `<span class="pill pill-rest">Dérogation signée</span>` : ''}<button class="btn btn-primary btn-sm" onclick="openMatchModal('${m.id}')">✏️ Score / Forfait</button></div></div>`;
+  }).join('') || '<div class="card" style="text-align:center;color:var(--muted);">Aucun match dans ce filtre.</div>';
+}
+
+function startMatch(id) { const m = state.matches[id]; m.start = nowTimeStr(); saveState(); renderAll(); }
+function toggleWaiver(id) { state.matches[id].waiver = !state.matches[id].waiver; saveState(); renderAll(); }
+function openMatchModal(id) {
+  const m = state.matches[id];
+  document.getElementById('modalMatchId').value = id; document.getElementById('modalTitle').textContent = m.tour;
+  document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  document.getElementById('modalCourt').value = m.forcedCourt || 'AUTO';
+  const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
+  document.getElementById('lblTeamA').textContent = tA ? getTeamName(tA) : 'Équipe A';
+  document.getElementById('lblTeamB').textContent = tB ? getTeamName(tB) : 'Équipe B';
+  document.getElementById('modalScoreA').value = m.scoreA || ''; document.getElementById('modalScoreB').value = m.scoreB || '';
+  document.getElementById('modalWinner').value = m.winner || ''; document.getElementById('modalWO').value = m.wo || 'NONE';
+  document.getElementById('matchModal').classList.add('open');
+}
+function closeModal() { document.getElementById('matchModal').classList.remove('open'); }
+function saveMatchModal() {
+  const m = state.matches[document.getElementById('modalMatchId').value];
+  m.format = document.getElementById('modalFormat').value; m.forcedCourt = document.getElementById('modalCourt').value;
+  m.scoreA = document.getElementById('modalScoreA').value; m.scoreB = document.getElementById('modalScoreB').value;
+  m.winner = document.getElementById('modalWinner').value; m.wo = document.getElementById('modalWO').value;
+  if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
+  if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
+  if ((m.winner || m.wo !== 'NONE') && !m.end) m.end = nowTimeStr();
+  saveState(); closeModal(); renderAll();
+}
+function renderWhere() {
+  const q = (document.getElementById('searchWhere').value || '').toLowerCase();
+  const struct = finalizeSchedule(), nowM = timeToMin(nowTimeStr());
+  document.getElementById('whereList').innerHTML = getSortedTeams().map((t, idx) => {
+    const label = `${getTeamName(t)} (TS${idx + 1} • Poids ${getTeamWeight(t)})`;
+    const lics = `${t.p1.lic || ''} ${t.p2.lic || ''}`.toLowerCase();
+    if (q && !label.toLowerCase().includes(q) && !lics.includes(q)) return '';
+    const tMatches = struct.nodes.map(n => state.matches[n.id]).filter(m => resolveSeedToTeam(m.srcA)?.id === t.id || resolveSeedToTeam(m.srcB)?.id === t.id);
+    const live = tMatches.find(m => m.start && !m.winner && m.wo === 'NONE');
+    const next = tMatches.find(m => !m.start && !m.winner && m.wo === 'NONE');
+    const done = tMatches.filter(m => m.winner || m.wo !== 'NONE');
+    let statusHtml = '<span class="pill pill-done">Tournoi terminé pour cette paire</span>';
+    if (live) statusHtml = `<span class="pill pill-live">🔴 Sur ${live.courtName} (${live.tour})</span>`;
+    else if (next) {
+      const restLeft = next.restEndMin > nowM ? ` • Fin repos : ${minToTime(next.restEndMin)}` : ' • Prête à jouer';
+      statusHtml = `<span class="pill ${next.restEndMin > nowM ? 'pill-rest' : 'pill-ready'}">Prochain : ${next.estTime} sur ${next.courtName}${restLeft}</span>`;
+    }
+    return `<div class="card" style="padding:10px;"><div style="font-weight:700; font-size:0.9rem; margin-bottom:4px;">${label}</div><div style="font-size:0.74rem; color:var(--muted); margin-bottom:6px;">Licences : ${t.p1.lic || '-'} / ${t.p2.lic || '-'} • Tél : ${t.p1.tel || '-'} / ${t.p2.tel || '-'}</div>${statusHtml}<div style="font-size:0.76rem; color:var(--muted); margin-top:6px;">Matchs joués : ${done.length}</div></div>`;
+  }).join('');
+}
+
+function getActiveBaremeArray() {
+  const b = state.baremes[state.cat] || state.baremes['P100'];
+  if (state.size <= 7) return b.t4_7;
+  if (state.size <= 15) return b.t8_15;
+  return (state.cat === 'P500' && state.genre === 'Dames' && b.dames16) ? b.dames16 : b.t16;
+}
+
+function getRankingData() {
+  const struct = finalizeSchedule(), bareme = getActiveBaremeArray(), slots = {};
+  struct.nodes.forEach(n => {
+    const m = state.matches[n.id]; if (!m || (!m.winner && m.wo === 'NONE')) return;
+    if (n.rankW && n.rankL) {
+      const wT = resolveSeedToTeam(m.winner === 'A' ? m.srcA : m.srcB), lT = resolveSeedToTeam(m.winner === 'A' ? m.srcB : m.srcA);
+      const scTxt = m.wo !== 'NONE' ? m.wo : `${m.scoreA}/${m.scoreB}`;
+      if (wT) slots[n.rankW] = { team: wT, note: `${n.tour} (${scTxt})`, woGen: m.wo.startsWith('WO_GEN') };
+      if (lT) slots[n.rankL] = { team: lT, note: `${n.tour} (${scTxt})`, woGen: (m.wo === 'WO_GEN_A' && m.winner === 'B') || (m.wo === 'WO_GEN_B' && m.winner === 'A') };
+    }
+  });
+  struct.pools.forEach(p => {
+    if (!p.allDone) return;
+    if (state.size === 5 && p.id === 'PA') p.liveRanking.forEach((r, i) => { const t = resolveSeedToTeam(r.code); if (t) slots[i + 1] = { team: t, note: `Poule (${r.pts} pts)` }; });
+    if (state.size === 7 && p.id === 'PA') { const t4 = resolveSeedToTeam(p.liveRanking.at(3)?.code); if (t4) slots[7] = { team: t4, note: '4e Poule A' }; }
+    if (state.size === 11 && p.id === 'PA') { const t6 = resolveSeedToTeam(p.liveRanking.at(5)?.code); if (t6) slots[11] = { team: t6, note: '6e Poule A' }; }
+    if (new Array(9, 13, 15).includes(state.size) && p.id.startsWith('PF')) {
+      const base = p.id === 'PF1' ? 1 : (p.id === 'PF2' ? 4 : (p.id === 'PF3' ? 7 : (p.id === 'PF4' ? 10 : 13)));
+      p.liveRanking.forEach((r, i) => { const t = resolveSeedToTeam(r.code); if (t) slots[base + i] = { team: t, note: `${p.name} (${r.pts} pts)` }; });
+    }
+    if (state.size === 13 && p.id === 'PA') { const t5 = resolveSeedToTeam(p.liveRanking.at(4)?.code); if (t5) slots[13] = { team: t5, note: '5e Poule A' }; }
+  });
+  const rows = new Array();
+  for (let pos = 1; pos <= state.size; pos++) {
+    const s = slots[pos], pts = s && !s.woGen ? (bareme.at(pos - 1) || 0) : 0;
+    rows.push({ place: pos, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note : '-', pts: s ? pts : '-' });
+  }
+  return rows;
+}
+
+function renderBracketNodeHtml(id) {
+  const m = state.matches[id]; if (!m) return '';
+  const nA = resolveSeedToTeam(m.srcA) ? getTeamName(resolveSeedToTeam(m.srcA)) : m.srcA;
+  const nB = resolveSeedToTeam(m.srcB) ? getTeamName(resolveSeedToTeam(m.srcB)) : m.srcB;
+  return `<div class="bracket-box"><div class="b-tour">${m.tour} (${m.courtName || ''})</div><div class="b-row ${m.winner === 'A' ? 'b-win' : ''}"><span>${nA}</span><span>${m.scoreA || ''}</span></div><div class="b-row ${m.winner === 'B' ? 'b-win' : ''}"><span>${nB}</span><span>${m.scoreB || ''}</span></div></div>`;
+}
+
+function renderBracketsHtml() {
+  if (!new Array(8, 12, 16).includes(state.size)) return '';
+  let cols = new Array();
+  if (state.size === 8) cols = new Array(new Array('Q1','Q2','Q3','Q4'), new Array('DF1','DF2','DC1','DC2'), new Array('F1','F3','F5','F7'));
+  if (state.size === 12) cols = new Array(new Array('B1','B2','B3','B4'), new Array('Q1','Q2','Q3','Q4','DC9_1','DC9_2'), new Array('DF1','DF2','DC5_1','DC5_2'), new Array('F1','F3','F5','F7','F9','F11'));
+  if (state.size === 16) cols = new Array(new Array('H1','H2','H3','H4','H5','H6','H7','H8'), new Array('Q1','Q2','Q3','Q4','Q9_1','Q9_2','Q9_3','Q9_4'), new Array('DF1','DF2','D5_1','D5_2','D9_1','D9_2','D13_1','D13_2'), new Array('F1','F3','F5','F7','F9','F11','F13','F15'));
+  return `<div class="card"><div class="card-title"><span>🌳 Arbre Visuel TMC (${state.size} équipes)</span></div><div class="bracket-scroll"><div class="bracket-grid">${cols.map(c => `<div class="bracket-col">${c.map(renderBracketNodeHtml).join('')}</div>`).join('')}</div></div></div>`;
+}
+
+function renderRanking() {
+  document.getElementById('rankingBody').innerHTML = getRankingData().map(r => `<tr><td><strong>${r.place === 1 ? '🥇 1er' : r.place + 'e'}</strong></td><td>${r.name}</td><td style="font-size:0.74rem;">${r.licences}</td><td style="font-size:0.75rem;">${r.note}</td><td><strong>${r.pts}</strong></td></tr>`).join('');
+  document.getElementById('bracketsVisualBox').innerHTML = renderBracketsHtml();
+}
+function changeTubes(delta) { state.tubes = Math.max(0, (state.tubes || 0) + delta); saveState(); renderCaisse(); }
+function togglePay(tIdx, pKey) { const p = state.teams.at(tIdx)[pKey]; p.paid = !p.paid; if (p.paid && !p.amount) p.amount = p.club ? state.feeClub : state.fee; saveState(); renderCaisse(); }
+function setPayMode(tIdx, pKey, val) { state.teams.at(tIdx)[pKey].mode = val; saveState(); renderCaisse(); }
+function setPayAmount(tIdx, pKey, val) { state.teams.at(tIdx)[pKey].amount = Number(val) || 0; saveState(); renderCaisse(); }
+
+function renderCaisse() {
+  let encaisse = 0, attendu = 0, byMode = { CB: 0, Espèces: 0, Chèque: 0, Virement: 0 };
+  state.teams.slice(0, state.size).forEach(t => {
+    new Array(t.p1, t.p2).forEach(p => {
+      const mnt = Number(p.amount) || 0; attendu += mnt;
+      if (p.paid) { encaisse += mnt; byMode[p.mode || 'CB'] = (byMode[p.mode || 'CB'] || 0) + mnt; }
+    });
+  });
+  document.getElementById('tubesCount').textContent = state.tubes || 0;
+  document.getElementById('caisseKpis').innerHTML = `<div class="kpi-box"><div class="kpi-val" style="color:var(--success);">${encaisse} €</div><div class="kpi-lbl">Encaissé</div></div><div class="kpi-box"><div class="kpi-val" style="color:var(--danger);">${Math.max(0, attendu - encaisse)} €</div><div class="kpi-lbl">Reste dû</div></div><div class="kpi-box"><div class="kpi-val">${encaisse} / ${attendu} €</div><div class="kpi-lbl">CB:${byMode.CB}€ Esp:${byMode['Espèces']}€</div></div>`;
+  document.getElementById('caisseTeamsList').innerHTML = state.teams.slice(0, state.size).map((t, idx) => `<div class="card" style="padding:10px;"><div style="font-weight:700; font-size:0.86rem; margin-bottom:6px; color:var(--primary);">Paire #${idx + 1} : ${getTeamName(t)}</div>${new Array('p1', 'p2').map(k => { const p = t[k]; return `<div style="display:flex; align-items:center; justify-content:space-between; gap:5px; padding:5px 0; border-top:1px solid #f1f5f9; font-size:0.8rem;"><span style="flex:1;"><strong>${p.name || k.toUpperCase()}</strong> ${p.club ? '<span class="pill pill-live">Club</span>' : ''}</span><input type="number" value="${p.amount}" style="width:58px; padding:4px;" onchange="setPayAmount(${idx}, '${k}', this.value)"><select style="width:86px; padding:4px;" onchange="setPayMode(${idx}, '${k}', this.value)"><option value="CB" ${p.mode === 'CB' ? 'selected' : ''}>CB</option><option value="Espèces" ${p.mode === 'Espèces' ? 'selected' : ''}>Espèces</option><option value="Chèque" ${p.mode === 'Chèque' ? 'selected' : ''}>Chèque</option><option value="Virement" ${p.mode === 'Virement' ? 'selected' : ''}>Virement</option></select><button class="btn btn-sm ${p.paid ? 'btn-success' : 'btn-danger'}" onclick="togglePay(${idx}, '${k}')">${p.paid ? '✅ Payé' : '⏳ Impayé'}</button></div>`; }).join('')}</div>`).join('');
+}
+
+function buildCompactPairsPayload() {
+  return state.teams.slice(0, state.size).map(t => new Array(t.p1.name, t.p1.rank, t.p1.lic, t.p1.tel, t.p1.club ? '1' : '0', t.p1.minor ? '1' : '0', t.p1.repLegal, t.p2.name, t.p2.rank, t.p2.lic, t.p2.tel, t.p2.club ? '1' : '0', t.p2.minor ? '1' : '0', t.p2.repLegal).join('|')).join('\n');
+}
+function buildCompactBaremesPayload() {
+  const rows = new Array();
+  Object.keys(state.baremes).forEach(cat => {
+    const b = state.baremes[cat];
+    if (b.t4_7) rows.push(`${cat}|4-7|${b.t4_7.join(',')}`);
+    if (b.t8_15) rows.push(`${cat}|8-15|${b.t8_15.join(',')}`);
+    if (b.t16) rows.push(`${cat}|16|${b.t16.join(',')}`);
+    if (b.dames16) rows.push(`${cat}|D16|${b.dames16.join(',')}`);
+  });
+  return rows.join('\n');
+}
+
+
+function buildTransferQR(mode) {
+  document.getElementById('btnQrPairs').className = mode === 'PAIRS' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+  document.getElementById('btnQrBaremes').className = mode === 'BAREMES' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+  const raw = mode === 'PAIRS' ? buildCompactPairsPayload() : buildCompactBaremesPayload();
+  const prefix = mode === 'PAIRS' ? '#p=' : '#b=';
+  const fullUrl = `${window.location.origin}${window.location.pathname}${prefix}${btoa(unescape(encodeURIComponent(raw)))}`;
+  document.getElementById('qrCaption').textContent = mode === 'PAIRS' ? `Scannez avec le téléphone pour charger les ${state.size} paires (${fullUrl.length} car.).` : `Scannez avec le téléphone pour mettre à jour tous les barèmes FFT (${fullUrl.length} car.).`;
+  const box = document.getElementById('qrBox');
+  box.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'display:inline-block; padding:10px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.12);';
+  box.appendChild(wrap);
+  new QRCode(wrap, { text: fullUrl, width: 210, height: 210, correctLevel: QRCode.CorrectLevel.L });
+}
+
+function openTransferModal(defaultMode) { document.getElementById('transferCodeIn').value = ''; buildTransferQR(defaultMode || 'PAIRS'); document.getElementById('transferModal').classList.add('open'); }
+function getFullTransferCode() { return 'JAP-' + btoa(unescape(encodeURIComponent(JSON.stringify(state)))); }
+function copyTransferCode() { navigator.clipboard.writeText(getFullTransferCode()).then(() => alert('✅ Code complet du tournoi copié ! Collez-le sur votre PC dans "QR Code / Partage -> Charger".')); }
+function shareFullTournamentNative() {
+  const code = getFullTransferCode();
+  const file = new File([JSON.stringify(state, null, 2)], `Sauvegarde_${(state.name || 'Tournoi').replace(/\s+/g, '_')}.json`, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: new Array(file) })) {
+    navigator.share({ title: `Sauvegarde ${state.name}`, text: 'Sauvegarde intégrale du tournoi JAP Padel', files: new Array(file) }).catch(() => {});
+  } else if (navigator.share) {
+    navigator.share({ title: `Sauvegarde ${state.name}`, text: code }).catch(() => {});
+  } else { copyTransferCode(); }
+}
+function importTransferCode() {
+  let raw = (document.getElementById('transferCodeIn').value || '').trim();
+  if (raw.includes('#data=')) raw = raw.split('#data=').pop();
+  if (raw.startsWith('JAP-')) raw = raw.slice(4);
+  try {
+    const incoming = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (incoming && incoming.teams) { state = incoming; saveState(); document.getElementById('transferModal').classList.remove('open'); renderAll(); alert('✅ Tournoi complet chargé !'); }
+  } catch (e) { alert('❌ Code invalide.'); }
+}
+
+function toggleTvMode() { document.body.classList.toggle('tv-mode'); const isTv = document.body.classList.contains('tv-mode'); document.getElementById('btnTvToggle').textContent = isTv ? '📱 Quitter TV' : '📺 TV'; if (isTv) switchTab('direct', null); }
+function openPoolAdjustModal() { renderPoolAdjustList(); document.getElementById('poolAdjustModal').classList.add('open'); }
+function renderPoolAdjustList() {
+  const sorted = getSortedTeams();
+  document.getElementById('poolAdjustBody').innerHTML = sorted.map((t, idx) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px; border-bottom:1px solid #e2e8f0; font-size:0.82rem;"><span><strong>TS${idx + 1}</strong> : ${getTeamName(t)} (${getTeamWeight(t)})</span><div style="display:flex; gap:4px;"><button class="btn btn-outline btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveSeed(${idx}, -1)">▲</button><button class="btn btn-outline btn-sm" ${idx === sorted.length - 1 ? 'disabled' : ''} onclick="moveSeed(${idx}, 1)">▼</button></div></div>`).join('');
+}
+function moveSeed(idx, dir) { const list = getSortedTeams().map(t => t.id); const tmp = list.at(idx); list.splice(idx, 1); list.splice(idx + dir, 0, tmp); state.customSeedOrder = list; saveState(); renderPoolAdjustList(); renderAll(); }
+function resetCustomSeeds() { state.customSeedOrder = new Array(); saveState(); renderPoolAdjustList(); renderAll(); }
+
+function getArchives() { return JSON.parse(localStorage.getItem('jap_padel_archives') || '[]'); }
+function saveCurrentToArchive() { const list = getArchives(); list.unshift({ id: Date.now(), savedAt: new Date().toLocaleString('fr-FR'), name: state.name || 'Tournoi', date: state.date, size: state.size, cat: state.cat, data: JSON.parse(JSON.stringify(state)) }); localStorage.setItem('jap_padel_archives', JSON.stringify(list.slice(0, 10))); renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length; alert('✅ Tournoi archivé !'); }
+function loadArchive(id) { const item = getArchives().find(x => x.id === id); if (!item || !confirm(`Charger l'archive "${item.name}" ?`)) return; state = item.data; saveState(); document.getElementById('archivesModal').classList.remove('open'); renderAll(); }
+function deleteArchive(id) { localStorage.setItem('jap_padel_archives', JSON.stringify(getArchives().filter(x => x.id !== id))); renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length; }
+function renderArchivesList() { const list = getArchives(); document.getElementById('archivesList').innerHTML = list.length ? list.map(a => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0; font-size:0.8rem;"><div><strong>${a.name}</strong> (${a.size} éq. ${a.cat})<br><span style="color:var(--muted); font-size:0.72rem;">Archivé le ${a.savedAt}</span></div><div style="display:flex; gap:4px;"><button class="btn btn-primary btn-sm" onclick="loadArchive(${a.id})">Ouvrir</button><button class="btn btn-danger btn-sm" onclick="deleteArchive(${a.id})">🗑️</button></div></div>`).join('') : '<p style="font-size:0.82rem; color:var(--muted); text-align:center;">Aucune archive enregistrée.</p>'; }
+function openArchivesModal() { renderArchivesList(); document.getElementById('archivesModal').classList.add('open'); }
+function openPrintPopup(title, bodyHtml) {
+  const w = window.open('', '_blank');
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#1e293b;font-size:12px;}h1,h2{color:#0f4c81;margin:0 0 8px 0;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #94a3b8;padding:6px;text-align:left;}th{background:#f1f5f9;}.box{border:1.5px solid #0f4c81;border-radius:8px;padding:10px;margin-bottom:12px;}</style></head><body>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+  w.document.close();
+}
+
+function printJAPSummaryPDF() {
+  const dateFr = state.date ? state.date.split('-').reverse().join('/') : 'Non précisée';
+  const rows = getRankingData();
+  let enc = 0, att = 0; state.teams.slice(0, state.size).forEach(t => new Array(t.p1, t.p2).forEach(p => { att += Number(p.amount) || 0; if (p.paid) enc += Number(p.amount) || 0; }));
+  const doneMatches = Object.values(state.matches).filter(m => m.winner || m.wo !== 'NONE').length;
+  const html = `<h1>📊 SYNTHÈSE OFFICIELLE JAP - ${state.name || 'Tournoi Padel'}</h1>
+    <p><strong>Date :</strong> ${dateFr} • <strong>Catégorie :</strong> ${state.cat} (${state.genre}) • <strong>Tableau :</strong> ${state.size} paires • <strong>Terrains :</strong> ${state.courts.filter(c => c.active).map(c => c.name).join(', ')}</p>
+    <div class="box"><strong>Bilan Sportif & Financier :</strong> Matchs joués : ${doneMatches} • Tubes ouverts : ${state.tubes || 0} • Recettes encaissées : ${enc} € / ${att} €</div>
+    <table><thead><tr><th>Place</th><th>Paire (Poids)</th><th>Licences FFT</th><th>Parcours</th><th>Pts FFT</th></tr></thead><tbody>${rows.map(r => `<tr><td><strong>${r.place}e</strong></td><td>${r.name}</td><td>${r.licences}</td><td>${r.note}</td><td><strong>${r.pts}</strong></td></tr>`).join('')}</tbody></table>
+    <p style="margin-top:20px;"><strong>Visa & Signature du Juge-Arbitre (JAP) :</strong></p>`;
+  openPrintPopup('Synthèse JAP', html);
+}
+
+function printEmargementPDF() {
+  const dateFr = state.date ? state.date.split('-').reverse().join('/') : 'Non précisée';
+  const rows = getSortedTeams().map((t, idx) => `<tr><td><strong>TS${idx + 1}</strong> (${getTeamWeight(t)})</td><td>${t.p1.name}<br><small>Lic: ${t.p1.lic || '-'} | ${t.p1.tel || '-'}</small></td><td>${t.p1.paid ? '✅ ' + t.p1.amount + '€' : '⏳ ' + t.p1.amount + '€'}</td><td style="height:26px;"></td><td>${t.p2.name}<br><small>Lic: ${t.p2.lic || '-'} | ${t.p2.tel || '-'}</small></td><td>${t.p2.paid ? '✅ ' + t.p2.amount + '€' : '⏳ ' + t.p2.amount + '€'}</td><td style="height:26px;"></td></tr>`).join('');
+  openPrintPopup('Feuille Émargement', `<h1>📋 FEUILLE D'ÉMARGEMENT & CONTRÔLE FFT</h1><p><strong>${state.name}</strong> • Date : ${dateFr} • ${state.cat} ${state.genre}</p><table><thead><tr><th>TS</th><th>Joueur 1</th><th>Règl. J1</th><th>Sign. J1</th><th>Joueur 2</th><th>Règl. J2</th><th>Sign. J2</th></tr></thead><tbody>${rows}</tbody></table>`);
+}
+
+function printDerogationsPDF() {
+  const dateFr = state.date ? state.date.split('-').reverse().join('/') : '………………………..';
+  const catNum = (state.cat || '').replace(/^P/i, '') || '……..';
+  const cards = new Array();
+  state.teams.slice(0, state.size).forEach(t => {
+    new Array(t.p1, t.p2).forEach(p => {
+      const isMin = !!p.minor, isAdultCat = state.genre !== 'Jeunes';
+      cards.push(`<div style="page-break-after:always; padding:18px 26px; font-family:Arial,sans-serif; font-size:14px; line-height:1.65; color:#111;">
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:18px;">
+          <div style="border:2px solid #7dd3fc; color:#0284c7; padding:6px 10px; font-weight:900; font-size:11px; text-align:center; border-radius:4px;">🎾<br>PADEL</div>
+          <div style="background:#c2592b; color:#fff; padding:6px 10px; font-weight:900; font-size:12px; line-height:1.1; text-align:center; border-radius:4px;">TEN<br><span style="font-size:6px; font-weight:400;">FÉDÉRATION FRANÇAISE</span><br>NIS</div>
+        </div>
+        <div style="border:1.8px solid #111; padding:14px 16px; text-align:center; font-weight:bold; font-size:16px; letter-spacing:0.4px; margin-bottom:28px;">
+          FORMULAIRE DE DECHARGE DE RESPONSABILITE<br><br>POUR UN TOURNOI DE PADEL
+        </div>
+        <p>Je soussigné(e) M./ Mme &nbsp;<strong>${p.name || '………………………………………………………………………………'}</strong></p>
+        <p>Numéro de licence : &nbsp;<strong>${p.lic || '…………………………………'}</strong></p>
+        <p>Participant au tournoi de Padel : &nbsp;<strong>${state.name || '……………………………..………………………………………………….'}</strong></p>
+        <p style="padding-left:42px;">Catégorie P <strong>${catNum}</strong> &nbsp;/ Epreuve : &nbsp;<strong>${state.genre || '….................................'}</strong></p>
+        <p>En date du : &nbsp;<strong>${dateFr}</strong></p>
+        <p style="margin-top:22px;">Confirme ne pas souhaiter respecter le temps de repos règlementaire entre deux parties, recommandé par la FFT et proposé par le Juge-Arbitre de la Compétition.</p>
+        <p>Aussi, puisque le Juge-Arbitre en est d’accord, et puisque la programmation et la disponibilité des terrains le permettent, je confirme vouloir rejouer rapidement, sans respect de cette durée règlementaire.</p>
+        <p>Je décharge le Juge-Arbitre du Tournoi, ainsi que la FFT, de toute responsabilité en cas d’accident ou de problème de santé.</p>
+        ${isMin ? `<div style="margin-top:16px; padding:10px; border:1px dashed #64748b; font-size:13px;"><strong>Autorisation Joueur Mineur :</strong> Représenté par M./Mme <strong>${p.repLegal || '………………………………………'}</strong> (Représentant légal)${isAdultCat ? ` • Certificat médical / attestation FFT adulte : <strong>${p.medCert ? 'Présenté (OUI)' : 'À vérifier'}</strong>` : ''}.</div>` : ''}
+        <p style="margin-top:34px;">Fait à …………………………............... &nbsp;&nbsp;Le <strong>${dateFr}</strong> &nbsp;&nbsp;Heure : …………………..</p>
+        <p style="margin-top:26px;"><strong>Signature :</strong></p>
+      </div>`);
+    });
+  });
+  const last = cards.pop(); if (last) cards.push(last.replace('page-break-after:always;', ''));
+  openPrintPopup('Formulaire Décharge FFT Padel', cards.join(''));
+}
+
+function printPoolGridsPDF() {
+  const struct = finalizeSchedule();
+  if (!struct.pools.length) { alert('Ce format est un tableau à élimination directe (pas de poules). Utilisez "Bilan & Arbres PDF".'); return; }
+  const html = struct.pools.map(p => {
+    const names = p.members.map(code => resolveSeedToTeam(code) ? getTeamName(resolveSeedToTeam(code)) : code);
+    const head = `<tr><th>Paire</th>${names.map((_, j) => `<th>Éq. ${j + 1}</th>`).join('')}<th>Pts</th><th>Clt</th></tr>`;
+    const body = names.map((nm, i) => `<tr><td><strong>${i + 1}. ${nm}</strong></td>${names.map((_, j) => i === j ? '<td style="background:#cbd5e1;"></td>' : '<td style="height:28px;"></td>').join('')}<td></td><td></td></tr>`).join('');
+    return `<div class="box"><h2>${p.name} - ${state.name}</h2><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }).join('');
+  openPrintPopup('Grilles de Poules Murales', html);
+}
+
+function printFullReportPDF() { switchTab('ranking', document.querySelectorAll('nav.bottom-nav button').item(3)); setTimeout(() => window.print(), 250); }
+
+function downloadBlob(content, filename, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click(); }
+function splitCsvLine(l) { const sep = l.includes(';') ? ';' : (l.includes('\t') ? '\t' : ','); return l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()); }
+
+function downloadPairsTemplate() {
+  const header = 'J1_Nom;J1_Rang;J1_Lic;J1_Tel;J1_Club(Oui/Non);J1_Min(Oui/Non);J1_RepLegal;J2_Nom;J2_Rang;J2_Lic;J2_Tel;J2_Club(Oui/Non);J2_Min(Oui/Non);J2_RepLegal\n';
+  const rows = state.teams.slice(0, state.size).map(t => new Array(t.p1.name, t.p1.rank, t.p1.lic, t.p1.tel, t.p1.club ? 'Oui' : 'Non', t.p1.minor ? 'Oui' : 'Non', t.p1.repLegal, t.p2.name, t.p2.rank, t.p2.lic, t.p2.tel, t.p2.club ? 'Oui' : 'Non', t.p2.minor ? 'Oui' : 'Non', t.p2.repLegal).join(';')).join('\n');
+  downloadBlob('\uFEFF' + header + rows, 'Modele_Tournoi_Paires.csv', 'text/csv;charset=utf-8;');
+}
+
+function importPairsCSV(evt) {
+  const file = evt.target.files.item(0); if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() && !l.replace(/^"|"$/g, '').startsWith('J1_Nom'));
+    const compact = lines.map(l => {
+      const c = splitCsvLine(l);
+      if (!c.at(0) && !c.at(7)) return '';
+      return new Array(c.at(0) || 'J1', Number(c.at(1)) || 500, c.at(2) || '', c.at(3) || '', (c.at(4) || '').toLowerCase().startsWith('o') ? '1' : '0', (c.at(5) || '').toLowerCase().startsWith('o') ? '1' : '0', c.at(6) || '', c.at(7) || 'J2', Number(c.at(8)) || 500, c.at(9) || '', c.at(10) || '', (c.at(11) || '').toLowerCase().startsWith('o') ? '1' : '0', (c.at(12) || '').toLowerCase().startsWith('o') ? '1' : '0', c.at(13) || '').join('|');
+    }).filter(Boolean).join('\n');
+    if (applyCompactPairsText(compact)) { renderAll(); alert(`✅ ${state.size} paires importées depuis Calc ! Scannez le QR Code qui s'affiche pour les envoyer au téléphone.`); openTransferModal('PAIRS'); }
+    else { alert('❌ Le fichier doit contenir entre 5 et 16 paires remplies.'); }
+  };
+  reader.readAsText(file, 'UTF-8'); evt.target.value = '';
+}
+
+function downloadBaremesTemplate() {
+  const header = 'Categorie;Grille(4-7/8-15/16/D16);1er;2e;3e;4e;5e;6e;7e;8e;9e;10e;11e;12e;13e;14e;15e;16e\n';
+  const rows = new Array();
+  Object.keys(state.baremes).forEach(cat => {
+    const b = state.baremes[cat];
+    if (b.t4_7) rows.push(`${cat};4-7;${b.t4_7.join(';')}`);
+    if (b.t8_15) rows.push(`${cat};8-15;${b.t8_15.join(';')}`);
+    if (b.t16) rows.push(`${cat};16;${b.t16.join(';')}`);
+    if (b.dames16) rows.push(`${cat};D16;${b.dames16.join(';')}`);
+  });
+  downloadBlob('\uFEFF' + header + rows.join('\n'), 'Modele_Baremes_FFT.csv', 'text/csv;charset=utf-8;');
+}
+
+function importBaremesCSV(evt) {
+  const file = evt.target.files.item(0); if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() && !l.replace(/^"|"$/g, '').startsWith('Categorie'));
+    const compact = lines.map(l => {
+      const c = splitCsvLine(l);
+      if (!c.at(0) || !c.at(1)) return '';
+      const pts = c.slice(2).filter(v => v !== '').map(v => Number(v) || 0);
+      return `${c.at(0)}|${c.at(1)}|${pts.join(',')}`;
+    }).filter(Boolean).join('\n');
+    const nb = applyCompactBaremesText(compact);
+    if (nb > 0) { renderAll(); alert(`✅ ${nb} grille(s) de barèmes mises à jour ! Scannez le QR Code pour les envoyer au téléphone.`); openTransferModal('BAREMES'); }
+    else { alert('❌ Aucune ligne de barème valide trouvée.'); }
+  };
+  reader.readAsText(file, 'UTF-8'); evt.target.value = '';
+}
+
+function exportBackupJSON() { downloadBlob(JSON.stringify(state, null, 2), `JAP_${(state.name || 'Tournoi').replace(/\s+/g, '_')}.json`, 'application/json'); }
+function importBackupJSON(evt) {
+  const file = evt.target.files.item(0); if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => { try { const inc = JSON.parse(e.target.result); if (inc && inc.teams) { state = inc; saveState(); renderAll(); alert('✅ Sauvegarde restaurée !'); } } catch (err) { alert('❌ Fichier invalide.'); } };
+  reader.readAsText(file); evt.target.value = '';
+}
+function exportCSV() {
+  const rows = getRankingData();
+  const csv = '\uFEFFPlace;Paire;Licences;Parcours;Points FFT\n' + rows.map(r => `${r.place};"${r.name}";"${r.licences}";"${r.note}";${r.pts}`).join('\n');
+  downloadBlob(csv, `Classement_${(state.name || 'Tournoi').replace(/\s+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+}
+function exportCaisseCSV() {
+  const lines = new Array('\uFEFFPaire;Joueur;Club;Montant(EUR);Mode;Statut');
+  state.teams.slice(0, state.size).forEach((t, i) => new Array(t.p1, t.p2).forEach(p => lines.push(`"Paire ${i + 1}";"${p.name}";${p.club ? 'Oui' : 'Non'};${p.amount};${p.mode};${p.paid ? 'Paye' : 'Impaye'}`)));
+  downloadBlob(lines.join('\n'), `Caisse_${(state.name || 'Tournoi').replace(/\s+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+}
+
+
+function renderTeamsEditor() {
+  const rankMap = {}; getSortedTeams().forEach((t, idx) => { rankMap[t.id] = idx + 1; });
+  document.getElementById('teamsEditorList').innerHTML = state.teams.slice(0, state.size).map((t, idx) => `<div style="border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:9px; background:#f8fafc;"><div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700; color:var(--primary); margin-bottom:4px;"><span>Paire #${idx + 1} -> TS${rankMap[t.id]}</span><span>Poids : ${getTeamWeight(t)}</span></div>${new Array('p1', 'p2').map((k, ki) => `<div style="display:grid; grid-template-columns:1.5fr 0.7fr 1fr; gap:4px; margin-bottom:4px;"><input type="text" placeholder="Joueur ${ki + 1}" value="${t[k].name}" onchange="updatePlayerField(${idx},'${k}','name',this.value)"><input type="number" placeholder="Rang" value="${t[k].rank}" onchange="updatePlayerField(${idx},'${k}','rank',Number(this.value))"><input type="text" placeholder="Licence" value="${t[k].lic || ''}" onchange="updatePlayerField(${idx},'${k}','lic',this.value)"></div><div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.74rem; margin-bottom:6px;"><input type="tel" placeholder="Tél (06...)" value="${t[k].tel || ''}" style="width:110px; padding:4px;" onchange="updatePlayerField(${idx},'${k}','tel',this.value)"><label style="margin:0;"><input type="checkbox" ${t[k].club ? 'checked' : ''} onchange="updatePlayerField(${idx},'${k}','club',this.checked)"> Club</label><label style="margin:0;"><input type="checkbox" ${t[k].minor ? 'checked' : ''} onchange="updatePlayerField(${idx},'${k}','minor',this.checked)"> Mineur</label>${t[k].minor ? `<input type="text" placeholder="Représentant légal" value="${t[k].repLegal || ''}" style="width:135px; padding:4px;" onchange="updatePlayerField(${idx},'${k}','repLegal',this.value)">${state.genre !== 'Jeunes' ? `<label style="margin:0;"><input type="checkbox" ${t[k].medCert ? 'checked' : ''} onchange="updatePlayerField(${idx},'${k}','medCert',this.checked)"> Certif.</label>` : ''}` : ''}</div>`).join('')}</div>`).join('');
+
+  document.getElementById('reservesEditorList').innerHTML = state.reserves.map((r, rIdx) => `<div style="border:1px dashed var(--border); border-radius:8px; padding:8px; margin-bottom:8px; font-size:0.78rem;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"><strong>Remplaçant #${rIdx + 1} (${getTeamWeight(r)})</strong><div style="display:flex; gap:4px;"><select id="swapTarget_${rIdx}" style="padding:3px; font-size:0.74rem; width:auto;">${state.teams.slice(0, state.size).map((t, ti) => `<option value="${ti}">Remplacer Paire #${ti + 1}</option>`).join('')}</select><button class="btn btn-warning btn-sm" onclick="swapReserve(${rIdx})">🔄 Intégrer</button></div></div><div class="grid-2"><input type="text" placeholder="Remp J1" value="${r.p1.name}" onchange="state.reserves.at(${rIdx}).p1.name=this.value;saveState();"><input type="number" placeholder="Rang J1" value="${r.p1.rank}" onchange="state.reserves.at(${rIdx}).p1.rank=Number(this.value);saveState();renderTeamsEditor();"></div><div class="grid-2" style="margin-top:4px;"><input type="text" placeholder="Remp J2" value="${r.p2.name}" onchange="state.reserves.at(${rIdx}).p2.name=this.value;saveState();"><input type="number" placeholder="Rang J2" value="${r.p2.rank}" onchange="state.reserves.at(${rIdx}).p2.rank=Number(this.value);saveState();renderTeamsEditor();"></div></div>`).join('');
+
+  document.getElementById('formatsEditorList').innerHTML = Object.keys(state.formats).map(k => `<div style="display:grid; grid-template-columns:1.8fr 0.7fr 0.7fr; gap:5px; align-items:center; margin-bottom:5px; font-size:0.78rem;"><span>${state.formats[k].label}</span><input type="number" value="${state.formats[k].dur}" onchange="state.formats['${k}'].dur=Number(this.value);saveState();renderAll();"><input type="number" value="${state.formats[k].rest}" onchange="state.formats['${k}'].rest=Number(this.value);saveState();renderAll();"></div>`).join('');
+  document.getElementById('lblBaremeCat').textContent = state.cat;
+  const arr = getActiveBaremeArray();
+  document.getElementById('baremeEditorList').innerHTML = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">${arr.map((v, i) => `<div><label style="margin:0; font-size:0.7rem;">${i + 1}e</label><input type="number" value="${v}" style="padding:4px;" onchange="updateBaremeVal(${i}, this.value)"></div>`).join('')}</div>`;
+}
+
+function updatePlayerField(idx, pKey, field, val) {
+  const p = state.teams.at(idx)[pKey]; p[field] = val;
+  if (field === 'club' && !p.paid) p.amount = val ? state.feeClub : state.fee;
+  saveState(); renderAll();
+}
+function swapReserve(rIdx) {
+  const tIdx = Number(document.getElementById(`swapTarget_${rIdx}`).value);
+  if (!confirm(`Remplacer la Paire #${tIdx + 1} par le Remplaçant #${rIdx + 1} ?`)) return;
+  const tmp = state.teams.at(tIdx); state.teams.splice(tIdx, 1, state.reserves.at(rIdx)); state.reserves.splice(rIdx, 1, tmp);
+  saveState(); renderAll();
+}
+function updateBaremeVal(idx, val) {
+  const b = state.baremes[state.cat];
+  const key = state.size <= 7 ? 't4_7' : (state.size <= 15 ? 't8_15' : (state.cat === 'P500' && state.genre === 'Dames' && b.dames16 ? 'dames16' : 't16'));
+  b[key].splice(idx, 1, Number(val) || 0); saveState(); renderRanking();
+}
+function renderConfig() {
+  document.getElementById('cfgName').value = state.name; document.getElementById('cfgDate').value = state.date || '';
+  document.getElementById('cfgSize').value = String(state.size); document.getElementById('cfgCat').value = state.cat;
+  document.getElementById('cfgGenre').value = state.genre; document.getElementById('cfgFee').value = state.fee;
+  document.getElementById('cfgFeeClub').value = state.feeClub || 15; document.getElementById('cfgStart').value = state.startTime;
+  document.getElementById('archivesCount').textContent = getArchives().length;
+  const isPro = new Array('P500','P1000','P2000','P3000').includes(state.cat);
+  const alertBox = document.getElementById('fftAlertBox');
+  if (isPro) { alertBox.style.display = 'block'; alertBox.textContent = `⚠️ Règlement FFT ${state.cat} : formats C1, C2, D1, D2 interdits en tableau final (A1/B1/B2 obligatoires).`; }
+  else { alertBox.style.display = 'none'; }
+  const descs = { 5: 'Poule unique 5 équipes (10 matchs).', 6: '2 poules de 3 + Finales 1/2, 3/4, 5/6.', 7: 'Poules 4 & 3 + Finales 1/2, 3/4, 5/6.', 8: 'TMC Tableau 8 (3 matchs garantis/éq).', 9: '3 poules de 3 + 3 poules finales de 3.', 10: '2 poules de 5 + Finales 1/2 à 9/10.', 11: 'Poules 6 & 5 + Finales 1/2 à 9/10.', 12: 'TMC 12 : 4 TS en 1/4 + 4 Barrages.', 13: 'Poules 5, 4, 4 + 4 poules finales de 3.', 14: 'Hybride : Tour 1 (6 matchs) + 2 poules de 4 (haute) & 2 poules de 3 (basse) + Finales.', 15: '3 poules de 5 + 5 poules finales de 3.', 16: 'TMC Tableau 16 (4 matchs garantis/éq).' };
+  document.getElementById('formatDesc').textContent = descs[state.size] || '';
+  document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  document.getElementById('courtsList').innerHTML = state.courts.map((c, i) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #f1f5f9;"><label style="margin:0; flex:1;"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCourt(${i}, this.checked)"> <strong>${c.name}</strong></label><span style="font-size:0.75rem; color:var(--muted);">Dispo :</span><input type="time" value="${c.open}" style="width:105px; padding:4px;" onchange="setCourtOpen(${i}, this.value)"></div>`).join('');
+}
+
+function updateConfig() { state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
+function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; saveState(); renderAll(); }
+function toggleCourt(idx, val) { state.courts.at(idx).active = val; saveState(); renderAll(); }
+function setCourtOpen(idx, val) { state.courts.at(idx).open = val; saveState(); renderAll(); }
+function applyDefaultFormatToPending() { state.defaultFormat = document.getElementById('cfgDefaultFormat').value; Object.values(state.matches).forEach(m => { if (!m.start && !m.end && m.wo === 'NONE') m.format = state.defaultFormat; }); saveState(); renderAll(); }
+function resetTournoi() { if (!confirm('Effacer tous les scores et heures ?')) return; state.matches = {}; saveState(); renderAll(); }
+function resetAllTournoi() { if (!confirm('Réinitialiser tout (équipes + scores) ?')) return; localStorage.removeItem('jap_padel_v8'); location.reload(); }
+function switchTab(name, btn) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + name).classList.add('active'); if (btn) { document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); } renderAll(); }
+
+function renderAll() {
+  const dFr = state.date ? state.date.split('-').reverse().join('/') : '';
+  document.getElementById('headerTitle').textContent = `🎾 ${state.name || 'JAP Padel Pro'}`;
+  document.getElementById('headerSub').textContent = `${state.genre} ${dFr ? '• ' + dFr : ''}`;
+  document.getElementById('headerSummary').textContent = `${state.size} Éq. • ${state.cat}`;
+  document.getElementById('printTitle').textContent = `${state.name || 'Tournoi Padel'} (${state.cat} - ${state.genre})`;
+  document.getElementById('printSub').textContent = `Tableau ${state.size} équipes ${dFr ? '• Le ' + dFr : ''} • Début ${state.startTime}`;
+  renderConfig(); renderDirect(); renderWhere(); renderRanking(); renderCaisse(); renderTeamsEditor();
+}
+
+let audioCtx = null, audioEnabled = true, warned1Min = {}, warnedEnd = {};
+function playBeep(freq, durMs, count) {
+  if (!audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    for (let i = 0; i < (count || 1); i++) {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const t0 = audioCtx.currentTime + i * (durMs / 1000 + 0.14);
+      gain.gain.setValueAtTime(0.35, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + durMs / 1000);
+      osc.start(t0); osc.stop(t0 + durMs / 1000);
+    }
+  } catch (e) {}
+}
+function toggleAudioWarmup() {
+  audioEnabled = !audioEnabled;
+  document.getElementById('btnAudioToggle').textContent = audioEnabled ? '🔔 Son' : '🔕 Muet';
+  if (audioEnabled) playBeep(880, 220, 2);
+}
+const _origStartMatch = startMatch;
+startMatch = function(id) {
+  state.matches[id].startTs = Date.now();
+  warned1Min[id] = false; warnedEnd[id] = false;
+  playBeep(660, 180, 1);
+  _origStartMatch(id);
+};
+setInterval(() => {
+  const now = Date.now();
+  Object.values(state.matches).forEach(m => {
+    if (!m.start || m.winner || m.wo !== 'NONE' || !m.startTs) return;
+    const rem = Math.max(0, 300 - Math.floor((now - m.startTs) / 1000));
+    if (rem <= 60 && rem > 0 && !warned1Min[m.id]) { warned1Min[m.id] = true; playBeep(740, 250, 2); }
+    if (rem === 0 && !warnedEnd[m.id]) { warnedEnd[m.id] = true; playBeep(980, 400, 3); }
+  });
+  if (document.getElementById('tab-direct').classList.contains('active')) renderDirect();
+}, 1000);
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+renderAll();
+
+</script>
+<script src="extensions.js?v=72"></script>
+<script src="pro-features.js?v=11"></script>
+
+</body>
+</html>

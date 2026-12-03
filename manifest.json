@@ -1,0 +1,17 @@
+{
+  "name": "JAP Padel Pro",
+  "short_name": "JAP Padel",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102b46",
+  "theme_color": "#102b46",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
