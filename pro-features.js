@@ -111,20 +111,62 @@
       spStyle.textContent = `
         #pcSplitRightPane{display:none;}
         #padelCourtsView{display:none!important;}
+        /* Grand écran : vraie grille à deux colonnes, après la navigation latérale. */
         @media(min-width:1100px){
-          body:not(.tv-mode) .container{max-width:56%!important;margin-left:16px!important;margin-right:auto!important;}
-          #pcSplitRightPane{display:block!important;position:fixed;top:68px;right:16px;width:40%;bottom:66px;overflow-y:auto;background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.08);z-index:50;}
+          body:not(.tv-mode) .container{
+            box-sizing:border-box!important;
+            width:auto!important;
+            max-width:none!important;
+            margin-left:104px!important;
+            margin-right:calc(40% + 34px)!important;
+            padding-left:28px!important;
+            padding-right:22px!important;
+          }
+          body:not(.tv-mode) header{padding-left:124px!important;}
+          #pcSplitRightPane{
+            display:block!important;
+            position:absolute!important;
+            top:112px!important;
+            right:18px!important;
+            bottom:auto!important;
+            width:calc(40% - 18px)!important;
+            max-height:none!important;
+            height:auto!important;
+            overflow:visible!important;
+            box-sizing:border-box!important;
+            background:transparent!important;
+            border:0!important;
+            border-radius:0!important;
+            padding:0 10px 24px 0!important;
+            box-shadow:none!important;
+            z-index:2!important;
+          }
+          #pcSplitRightPane #pcSplitRightTitle{
+            position:relative!important;
+            padding:10px 12px!important;
+            margin:0 0 10px!important;
+            border:1px solid #294158!important;
+            border-radius:13px!important;
+            background:linear-gradient(145deg,#14263a,#0d1b2b)!important;
+            color:#9beefa!important;
+          }
         }
-        @media(max-width:1099px){#pcSplitRightPane{display:none!important;}}
-        #pcSplitRightPane .court-board-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;margin:0!important;}
-        #pcSplitRightPane .court-board{min-height:145px!important;aspect-ratio:2.55/1!important;border-radius:13px!important;}
-        #pcSplitRightPane .court-board-top{padding:7px 9px!important;}
+        @media(max-width:1099px){
+          #pcSplitRightPane{display:none!important;}
+          body:not(.tv-mode) .container{width:auto!important;margin-left:auto!important;margin-right:auto!important;}
+        }
+        #pcSplitRightPane .court-board-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin:0!important;}
+        #pcSplitRightPane .court-board{min-height:clamp(170px,19vw,245px)!important;aspect-ratio:2.15/1!important;border-radius:14px!important;}
+        #pcSplitRightPane .court-board-top{padding:8px 10px!important;}
         #pcSplitRightPane .court-board-clock{font-size:.76rem!important;padding:4px 9px!important;}
         #pcSplitRightPane .court-board-bottom{left:7px!important;right:7px!important;bottom:7px!important;gap:6px!important;}
         #pcSplitRightPane .court-board-match{padding:6px 7px!important;}
         #pcSplitRightPane .court-board-match-label{font-size:.58rem!important;margin-bottom:3px!important;}
         #pcSplitRightPane .court-board-teams{font-size:.69rem!important;}
         #pcSplitRightPane .court-board-sub{font-size:.58rem!important;}
+        /* Un seul défilement vertical : celui du document, jamais celui du panneau terrains. */
+        html,body{overflow-y:auto!important;}
+        #pcSplitRightPane{overflow:visible!important;overscroll-behavior:initial!important;}
       `;
       document.head.appendChild(spStyle);
       splitPane = document.createElement('aside');

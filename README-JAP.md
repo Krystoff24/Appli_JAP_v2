@@ -25,3 +25,11 @@ Les données du tournoi restent stockées localement dans le navigateur, comme d
 - Identifiants HTML vérifiés : aucun doublon détecté.
 
 Le test fonctionnel complet sur appareils réels (PC, Android et affichage TV) reste à effectuer après déploiement.
+
+
+## Correctif ergonomie PC — panneau terrains
+- La navigation latérale dispose maintenant de sa propre marge : le contenu ne passe plus dessous.
+- Le contenu principal et la colonne des terrains occupent deux zones distinctes.
+- Le panneau terrains est dans le flux vertical de la page (position absolue dans le document), sans ascenseur interne.
+- Le défilement vertical est donc celui de la page entière.
+- Le panneau photo reste réservé aux grands écrans et reste masqué sur téléphone / fenêtre réduite.
