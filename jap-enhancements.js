@@ -57,10 +57,20 @@
       </div>
       <div class="jap-ops-bottom">
         <div class="jap-ops-watch"><div class="jap-ops-label">À surveiller</div><div id="japOpsAlerts" class="jap-ops-alerts">Les alertes apparaîtront ici.</div></div>
-        <div class="jap-ops-team"><label for="japOpsTeamSelect">Une équipe veut savoir quand elle rejoue ?</label><select id="japOpsTeamSelect"><option value="">Choisir une équipe…</option></select><div id="japOpsTeamAnswer" class="jap-ops-answer">Choisis une équipe pour connaître son prochain match et sa fenêtre de repos.</div></div>
+        <div class="jap-ops-team">
+          <label for="japOpsTeamSelect">Une équipe veut savoir quand elle rejoue ?</label>
+          <select id="japOpsTeamSelect"><option value="">Choisir une équipe…</option></select>
+          <div id="japOpsTeamAnswer" class="jap-ops-answer">Choisis une équipe pour connaître son prochain match et sa fenêtre de repos.</div>
+          <div class="jap-ops-place-block">
+            <label for="japOpsPlaceSelect">Une équipe veut savoir quelle place elle joue ?</label>
+            <select id="japOpsPlaceSelect"><option value="">Choisir une équipe…</option></select>
+            <div id="japOpsPlaceAnswer" class="jap-ops-answer">Choisis une équipe pour connaître son prochain match de classement et la place en jeu.</div>
+          </div>
+        </div>
       </div>`;
     $('japDashboard').insertAdjacentElement('afterend',panel);
     $('japOpsTeamSelect').addEventListener('change',()=>updateOpsPanel());
+    $('japOpsPlaceSelect').addEventListener('change',()=>updateOpsPanel());
   }
   const escHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function updateOpsPanel(){
@@ -84,17 +94,20 @@
     if(!overdue.length&&!blocked.length&&pending.length) alerts.push(`<span class="jap-ops-alert good">✓ Aucun blocage détecté</span>`);
     if(!pending.length) alerts.push(`<span class="jap-ops-alert good">🏁 Tous les matchs sont terminés</span>`);
     $('japOpsAlerts').innerHTML=alerts.join(' ')||'Configure le tournoi pour afficher les alertes.';
-    const select=$('japOpsTeamSelect');
-    const selected=select.value;
     const teams=(state.teams||[]).slice(0,Number(state.size)||0);
     const signature=teams.map(t=>t.id+':'+(t.p1?.name||'')+':'+(t.p2?.name||'')).join('|');
-    if(select.dataset.signature!==signature){
-      select.innerHTML='<option value="">Choisir une équipe…</option>'+teams.map((t,i)=>`<option value="${escHtml(t.id)}">Paire ${i+1} · ${escHtml(getTeamName(t))}</option>`).join('');
-      select.dataset.signature=signature;
-      if(teams.some(t=>t.id===selected)) select.value=selected;
-    }
+    ['japOpsTeamSelect','japOpsPlaceSelect'].forEach(id=>{
+      const sel=$(id); if(!sel) return;
+      const selected=sel.value;
+      if(sel.dataset.signature!==signature){
+        sel.innerHTML='<option value="">Choisir une équipe…</option>'+teams.map((t,i)=>`<option value="${escHtml(t.id)}">Paire ${i+1} · ${escHtml(getTeamName(t))}</option>`).join('');
+        sel.dataset.signature=signature;
+        if(teams.some(t=>t.id===selected)) sel.value=selected;
+      }
+    });
+    const select=$('japOpsTeamSelect');
     const team=teams.find(t=>t.id===select.value);
-    if(!team){$('japOpsTeamAnswer').innerHTML='Choisis une équipe pour connaître son prochain match et sa fenêtre de repos.';return;}
+    if(!team){$('japOpsTeamAnswer').innerHTML='Choisis une équipe pour connaître son prochain match et sa fenêtre de repos.';updatePlaceAnswer(teams, rows, pending);return;}
     const teamRows=pending.filter(x=>{
       const a=resolveSeedToTeam(x.match.srcA),b=resolveSeedToTeam(x.match.srcB);
       return (a&&a.id===team.id)||(b&&b.id===team.id);
@@ -107,7 +120,41 @@
     const place=next.node.rankW&&next.node.rankL?`Places ${next.node.rankW} / ${next.node.rankL}`:(next.node.tour||'Prochaine rencontre');
     let pause=wait>=45?'<span class="jap-ops-pause good">🍺 Pause possible — tu as de la marge</span>':wait>=20?'<span class="jap-ops-pause warn">☕ Reste dans les parages</span>':'<span class="jap-ops-pause urgent">🎾 Prépare-toi, le match approche</span>';
     if(wait===0) pause='<span class="jap-ops-pause urgent">🎾 Match à appeler / à lancer</span>';
-    $('japOpsTeamAnswer').innerHTML=`<div class="jap-ops-next"><div><small>PROCHAIN MATCH ESTIMÉ</small><strong>${escHtml(when)}</strong></div><div class="jap-ops-court">${escHtml(m.courtName||'Terrain à confirmer')}</div></div><div class="jap-ops-matchinfo">${escHtml(place)} · ${escHtml(getLabelForCode(m.srcA))} <b>vs</b> ${escHtml(getLabelForCode(m.srcB))}</div><div class="jap-ops-wait">${wait>=60?`Environ ${Math.floor(wait/60)} h ${wait%60} min d’attente`:`Environ ${wait} min d’attente`}</div>${pause}<small class="jap-ops-disclaimer">Estimation indicative : elle évolue avec la durée réelle des matchs et les résultats enregistrés.</small>`;
+    const safeCodeLabel = code => {
+      const resolved=resolveSeedToTeam(code);
+      if(resolved) return `${escHtml(getTeamName(resolved))} <span class="jap-ops-weight">(${escHtml(getTeamWeight(resolved))})</span>`;
+      return escHtml(code && code.startsWith('W:')?'Vainqueur '+code.slice(2):code && code.startsWith('L:')?'Perdant '+code.slice(2):code && code.startsWith('P:')?`${code.split(':')[2]}e ${code.split(':')[1]}`:code||'À déterminer');
+    };
+    $('japOpsTeamAnswer').innerHTML=`<div class="jap-ops-next"><div><small>PROCHAIN MATCH ESTIMÉ</small><strong>${escHtml(when)}</strong></div><div class="jap-ops-court">${escHtml(m.courtName||'Terrain à confirmer')}</div></div><div class="jap-ops-matchinfo">${escHtml(place)} · ${safeCodeLabel(m.srcA)} <b>vs</b> ${safeCodeLabel(m.srcB)}</div><div class="jap-ops-wait">${wait>=60?`Environ ${Math.floor(wait/60)} h ${wait%60} min d’attente`:`Environ ${wait} min d’attente`}</div>${pause}<small class="jap-ops-disclaimer">Estimation indicative : elle évolue avec la durée réelle des matchs et les résultats enregistrés.</small>`;
+    updatePlaceAnswer(teams, rows, pending);
+  }
+  function updatePlaceAnswer(teams, rows, pending){
+    const sel=$('japOpsPlaceSelect'), out=$('japOpsPlaceAnswer');
+    if(!sel||!out) return;
+    const team=teams.find(t=>t.id===sel.value);
+    if(!team){out.textContent='Choisis une équipe pour connaître son prochain match de classement et la place en jeu.';return;}
+    const relevant=rows.filter(x=>{
+      const a=resolveSeedToTeam(x.match.srcA),b=resolveSeedToTeam(x.match.srcB);
+      return (a&&a.id===team.id)||(b&&b.id===team.id);
+    });
+    const upcoming=relevant.filter(x=>!x.match.winner&&(!x.match.wo||x.match.wo==='NONE'))
+      .sort((a,b)=>(a.match.estStartMin??9999)-(b.match.estStartMin??9999));
+    const rankMatch=upcoming.find(x=>x.node.rankW||x.node.rankL);
+    if(rankMatch){
+      const n=rankMatch.node;
+      const places=n.rankW&&n.rankL?`Places ${n.rankW} et ${n.rankL}`:n.rankW?`Place ${n.rankW} en cas de victoire`:`Place ${n.rankL} en cas de défaite`;
+      out.innerHTML=`<strong>${escHtml(places)}</strong><br>${escHtml(n.tour||'Match de classement')} · ${escHtml(rankMatch.match.estTime||'Horaire à déterminer')} · ${escHtml(rankMatch.match.courtName||'Terrain à confirmer')}`;
+      return;
+    }
+    const completed=relevant.filter(x=>x.match.winner||(x.match.wo&&x.match.wo!=='NONE')).sort((a,b)=>(b.match.estStartMin??0)-(a.match.estStartMin??0));
+    const last=completed.at(-1);
+    if(last&&last.node.rankW&&last.node.rankL){
+      const won=last.match.winner==='A'?resolveSeedToTeam(last.match.srcA):last.match.winner==='B'?resolveSeedToTeam(last.match.srcB):null;
+      const place=won&&won.id===team.id?last.node.rankW:last.node.rankL;
+      out.innerHTML=`<strong>Place ${escHtml(place)}</strong><br>Classement déterminé par ${escHtml(last.node.tour||'le dernier match')}.`;
+      return;
+    }
+    out.textContent='La place finale n’est pas encore déterminée. Le tableau actualisera cette information après les prochains résultats.';
   }
   function resolveReady(match){ return !!(resolveSeedToTeam(match.srcA)&&resolveSeedToTeam(match.srcB)); }
 

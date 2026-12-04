@@ -64,3 +64,14 @@ Les tests complets sur navigateur réel, plusieurs téléphones et un Worker Clo
 Dans l'onglet Configuration, le bouton « Dossier imprimable A3 / A4 » ouvre les exports individuels ou le dossier complet. Le planning est calculé à partir de la structure du tournoi, des durées/repos configurés et des terrains actifs. La pause déjeuner collective est paramétrable (heure et durée). Les feuilles de poules, le tableau des rencontres, la liste des équipes/poids et le classement final sont générés depuis les données courantes.
 
 Les exports utilisent la fonction d'impression du navigateur : choisir « Enregistrer au format PDF » dans la boîte d'impression. Le tableau A3 est présenté en colonnes de tours/matchs ; il s'agit d'une première mise en page imprimable, qui pourra être affinée après validation sur les formats de tournoi réels. Les horaires restent théoriques, en particulier lorsque les équipes qualifiées ne sont pas encore connues. Les tests de rendu papier sur imprimantes et navigateurs réels restent à effectuer.
+
+## Étape 2 — outils de pilotage
+
+Le module `jap-operations.js` ajoute à l'accueil trois commandes :
+- **Recherche** : recherche transversale dans les noms d'équipes/joueurs et les rencontres générées ; un résultat ouvre l'onglet correspondant.
+- **Historique / Annuler** : conserve sur l'appareil jusqu'à 20 états précédents du tournoi et permet de restaurer le dernier état après confirmation. L'historique est local à ce navigateur/appareil ; il ne remplace pas une sauvegarde JSON.
+- **Vérifier le tournoi** : contrôle de préparation (composition des paires, doublons de noms, terrains actifs, formats et heure de début). Il signale les points à vérifier sans modifier les données.
+
+Le cache PWA est passé en version v64 et inclut explicitement les deux modules de documents et d'opérations. Après publication, recharger l'application pour installer le nouveau cache.
+
+Limites connues de cette étape : l'historique utilise un libellé générique de modification et n'est pas synchronisé entre appareils. La gestion formelle des absences et la file de synchronisation hors ligne restent à développer. La recherche retrouve les équipes et les matchs connus du moteur, mais ne constitue pas encore une recherche dans la caisse ou les archives.
