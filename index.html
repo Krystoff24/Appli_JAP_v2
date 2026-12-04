@@ -319,6 +319,7 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
 </style>
 
 
+<style id="jap-mobile-fix">
 /* JAP — ergonomie téléphone portrait et lisibilité du tableau */
 @media (max-width: 650px) {
   #playerPortalModal { align-items: flex-end; padding: 8px; }
@@ -333,6 +334,52 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
 .bracket-box .b-row { color: #263d52; }
 .bracket-box .b-row span:last-child { color: #102b43; }
 .bracket-box .b-win { color: #075b49 !important; }
+</style>
+
+
+<style id="jap-final-readability-fix">
+/* Correctifs de contraste finaux : priorité à la lisibilité dans tous les panneaux */
+body, .tab-content { color:#243447; }
+.card, .modal, .match-card, .bracket-box, .bracket-match, .tv-col { color:#243447; }
+.card p, .card li, .card small, .card td, .card th,
+.modal p, .modal li, .modal small, .modal label,
+.match-card p, .match-card small { color:inherit; }
+/* Le tableau de bord est volontairement bleu ardoise : ses textes restent clairs. */
+.jap-dashboard, .jap-dashboard * { color:#f4f8fc; }
+.jap-dashboard .jap-eyebrow { color:#d5eaf5 !important; }
+.jap-dashboard .jap-dash-title { color:#ffffff !important; }
+.jap-dashboard .jap-dash-sub,
+.jap-dashboard .jap-dash-foot,
+.jap-dashboard .jap-dash-kpi span { color:#e0eaf2 !important; }
+.jap-dashboard .jap-dash-kpi strong { color:#c9f3fb !important; }
+.jap-dashboard .jap-progress>span { background:linear-gradient(90deg,#8be5f0,#8de4c8); }
+.jap-dashboard [style*="color:var(--primary)"],
+.jap-dashboard [style*="color: var(--primary)"] { color:#d7f5fb !important; }
+/* Les titres et libellés des cartes claires gardent un bleu suffisamment sombre. */
+.card-title, .modal h3, .score-entry-head, .score-entry-set,
+.score-entry-preview { color:#294b66; }
+.score-entry-hint { color:#536b80 !important; }
+/* Les éléments de formulaire ont toujours un texte sombre sur fond blanc. */
+input, select, textarea { color:#243447 !important; }
+input::placeholder, textarea::placeholder { color:#718397 !important; opacity:1; }
+/* Contraste renforcé sur les actions colorées. */
+.btn-success, .btn-warning, .btn-danger { color:#fff !important; }
+.btn-primary { color:#fff !important; }
+.btn-outline { color:#294f6c !important; }
+/* Scores, résultats et tableaux : chiffres lisibles quel que soit le statut. */
+table, table td, table th { color:#243447; }
+.match-card .match-teams, .match-card .match-teams strong { color:#243447 !important; }
+.match-card.status-live .match-teams { color:#17394b !important; }
+.match-card.status-rest .match-teams { color:#4b3717 !important; }
+.match-card.status-done .match-teams { color:#405365 !important; }
+.bracket-box, .bracket-box .b-row, .bracket-box .b-tour { color:#243447 !important; }
+.bracket-box .b-win { color:#075b49 !important; }
+/* L'espace joueurs reste lisible sur mobile et sur ordinateur. */
+#playerPortalModal .modal { color:#243447 !important; }
+#playerPortalModal .modal p, #playerPortalModal .modal .score-entry-hint { color:#536b80 !important; }
+#playerPortalModal .modal label { color:#405a70 !important; }
+#playerPortalModal #japMobileQr { background:#fff; border:1px solid #d6e0e9; border-radius:12px; min-height:54px; padding:10px; box-sizing:border-box; }
+</style>
 
 </head>
 <body>
@@ -1352,6 +1399,51 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
 .score-entry-preview{margin-top:9px;padding:9px 11px;background:#eaf1f6;border-radius:10px;color:#365a76;font-size:.78rem;font-weight:750}.app-credit{text-align:center;color:#8a9aaa;font-size:.68rem;line-height:1.55;padding:12px 0 18px}#extConfigBoxes>div{background:#f5f8fb!important;border-color:#d6e0e9!important}#extConfigBoxes label,#revMsg{color:#526a80!important}header>div:last-child{flex-wrap:wrap;justify-content:flex-end}#japExtBar select{min-height:32px!important;padding:4px 7px!important;font-size:.72rem!important}
 @media print{html,body{height:auto!important;overflow:visible!important}header{position:static!important}body .container{position:static!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;overflow:visible!important;margin:0!important;width:100%!important;max-width:100%!important}#pcSplitRightPane{display:none!important}}
 @media(max-width:560px){.score-entry-row{grid-template-columns:minmax(0,1.2fr) minmax(46px,.7fr) 14px minmax(46px,.7fr);gap:5px}.score-entry-row input{font-size:1.05rem!important}.score-entry-set{font-size:.68rem}}
+</style>
+
+
+<style id="jap-final-readability-fix">
+/* Correctifs de contraste finaux : priorité à la lisibilité dans tous les panneaux */
+body, .tab-content { color:#243447; }
+.card, .modal, .match-card, .bracket-box, .bracket-match, .tv-col { color:#243447; }
+.card p, .card li, .card small, .card td, .card th,
+.modal p, .modal li, .modal small, .modal label,
+.match-card p, .match-card small { color:inherit; }
+/* Le tableau de bord est volontairement bleu ardoise : ses textes restent clairs. */
+.jap-dashboard, .jap-dashboard * { color:#f4f8fc; }
+.jap-dashboard .jap-eyebrow { color:#d5eaf5 !important; }
+.jap-dashboard .jap-dash-title { color:#ffffff !important; }
+.jap-dashboard .jap-dash-sub,
+.jap-dashboard .jap-dash-foot,
+.jap-dashboard .jap-dash-kpi span { color:#e0eaf2 !important; }
+.jap-dashboard .jap-dash-kpi strong { color:#c9f3fb !important; }
+.jap-dashboard .jap-progress>span { background:linear-gradient(90deg,#8be5f0,#8de4c8); }
+.jap-dashboard [style*="color:var(--primary)"],
+.jap-dashboard [style*="color: var(--primary)"] { color:#d7f5fb !important; }
+/* Les titres et libellés des cartes claires gardent un bleu suffisamment sombre. */
+.card-title, .modal h3, .score-entry-head, .score-entry-set,
+.score-entry-preview { color:#294b66; }
+.score-entry-hint { color:#536b80 !important; }
+/* Les éléments de formulaire ont toujours un texte sombre sur fond blanc. */
+input, select, textarea { color:#243447 !important; }
+input::placeholder, textarea::placeholder { color:#718397 !important; opacity:1; }
+/* Contraste renforcé sur les actions colorées. */
+.btn-success, .btn-warning, .btn-danger { color:#fff !important; }
+.btn-primary { color:#fff !important; }
+.btn-outline { color:#294f6c !important; }
+/* Scores, résultats et tableaux : chiffres lisibles quel que soit le statut. */
+table, table td, table th { color:#243447; }
+.match-card .match-teams, .match-card .match-teams strong { color:#243447 !important; }
+.match-card.status-live .match-teams { color:#17394b !important; }
+.match-card.status-rest .match-teams { color:#4b3717 !important; }
+.match-card.status-done .match-teams { color:#405365 !important; }
+.bracket-box, .bracket-box .b-row, .bracket-box .b-tour { color:#243447 !important; }
+.bracket-box .b-win { color:#075b49 !important; }
+/* L'espace joueurs reste lisible sur mobile et sur ordinateur. */
+#playerPortalModal .modal { color:#243447 !important; }
+#playerPortalModal .modal p, #playerPortalModal .modal .score-entry-hint { color:#536b80 !important; }
+#playerPortalModal .modal label { color:#405a70 !important; }
+#playerPortalModal #japMobileQr { background:#fff; border:1px solid #d6e0e9; border-radius:12px; min-height:54px; padding:10px; box-sizing:border-box; }
 </style>
 
 </head><body>${bodyHtml}<script>window.onload=function(){window.print();};<\/script></body></html>`);
