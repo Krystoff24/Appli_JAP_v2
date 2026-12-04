@@ -7,7 +7,7 @@ Application de gestion de tournois de padel. Code et application : Christophe Co
 - `index.html` : application principale PC / tablette / téléphone.
 - `extensions.js` : fonctions complémentaires conservées (rétro-planning, tableaux multiples, progression, contrôles du match).
 - `pro-features.js` : pointage des équipes et disposition PC avec deux zones de défilement indépendantes.
-- `jap-enhancements.js` : tableau de bord, sauvegarde locale de sécurité et mode TV.
+- `jap-enhancements.js` : tableau de bord, assistant opérationnel (matchs restants, alertes et estimation du prochain match par équipe), sauvegarde locale de sécurité et mode TV.
 - `jap-mobile-sync.js` : publication de l'instantané public et génération du QR joueurs.
 - `joueurs.html` : portail mobile des participants, en lecture seule.
 - `cloudflare-worker.js` : relais de synchronisation pour GitHub Pages.
@@ -17,6 +17,8 @@ Application de gestion de tournois de padel. Code et application : Christophe Co
 ## Évolutions intégrées
 
 - Identité visuelle bleu ardoise claire, contrastée et lisible.
+- Assistant organisateur sur l’accueil : matchs à terminer, matchs en cours, rencontres prêtes ou en attente de qualifiés, détection des matchs qui dépassent leur durée prévue.
+- Recherche d’une équipe depuis l’accueil : prochain match estimé, terrain, enjeu/places disputées et indication de pause (marge confortable, rester à proximité ou retour au terrain). Les estimations évoluent avec l’état des matchs et ne constituent pas une heure garantie.
 - Sur grand écran : navigation latérale, colonne de terrains séparée et deux ascenseurs indépendants (contenu principal / terrains).
 - Sur téléphone et fenêtre réduite : interface compacte ; la colonne photo des terrains est masquée pour éviter les doublons.
 - Saisie des scores qui s'adapte aux formats A1, A2, B1, B2, C1, C2, D1, D2, E et F ; proposition automatique du vainqueur quand le score est complet.

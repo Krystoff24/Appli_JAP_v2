@@ -34,3 +34,8 @@ JAP étant publié sur GitHub Pages (site statique), le QR code ne peut pas à l
 Tu peux préparer les 16 paires sur PC avec le modèle CSV fourni par JAP, puis transférer ce fichier sur ton téléphone (câble USB, Drive, OneDrive, e-mail, etc.). Sur le téléphone, ouvre JAP, va dans **Équipes** puis **Importer Paires** et sélectionne le fichier CSV dans le sélecteur de fichiers Android. Il n’est pas nécessaire d’exécuter JAP sur le PC.
 
 Pour l’instant, l’import direct attend un fichier CSV UTF-8 (séparateur point-virgule recommandé), pas un classeur `.xlsx` ou `.ods` natif. Depuis Excel ou LibreOffice Calc, utilise **Enregistrer sous / Exporter** puis choisis CSV (texte séparé par des points-virgules). Le modèle de colonnes fourni par JAP doit être conservé.
+
+
+## Assistant organisateur
+
+L’accueil JAP affiche aussi le nombre de rencontres restant à terminer, les matchs en cours, les matchs prêts et ceux qui attendent des qualifiés. Il signale les rencontres qui dépassent sensiblement la durée paramétrée. Le sélecteur d’équipe indique la prochaine rencontre estimée, le terrain, l’enjeu de classement et une indication de pause. Ces horaires sont indicatifs et sont recalculés à partir des durées et repos paramétrés ainsi que des matchs enregistrés.

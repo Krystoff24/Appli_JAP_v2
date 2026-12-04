@@ -381,6 +381,12 @@ table, table td, table th { color:#243447; }
 #playerPortalModal #japMobileQr { background:#fff; border:1px solid #d6e0e9; border-radius:12px; min-height:54px; padding:10px; box-sizing:border-box; }
 </style>
 
+
+<style id="jap-ops-assistant-styles">
+.jap-ops-panel{background:#fff;border:1px solid #d6e0e9;border-radius:20px;padding:18px;margin:0 0 18px;box-shadow:0 8px 24px rgba(39,61,82,.07);color:#243447}
+.jap-ops-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.jap-ops-eyebrow,.jap-ops-label{font-size:.65rem;letter-spacing:.13em;text-transform:uppercase;font-weight:900;color:#54748e}.jap-ops-head h3{margin:4px 0;font-size:1.08rem;color:#20384d}.jap-ops-head p{margin:0;color:#62788b;font-size:.78rem;line-height:1.4}.jap-ops-live{white-space:nowrap;font-size:.67rem;color:#23745f;font-weight:800}.jap-ops-live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#20a77a;margin-right:5px}.jap-ops-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}.jap-ops-stats>div{background:#f2f6fa;border:1px solid #e1e9f0;border-radius:12px;padding:10px}.jap-ops-stats strong{display:block;font-size:1.35rem;color:#294c68}.jap-ops-stats span{font-size:.62rem;color:#62788b;font-weight:800;text-transform:uppercase;line-height:1.25}.jap-ops-bottom{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}.jap-ops-watch,.jap-ops-team{border:1px solid #e1e9f0;border-radius:13px;padding:12px;min-width:0}.jap-ops-alerts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}.jap-ops-alert,.jap-ops-pause{display:inline-flex;border-radius:9px;padding:7px 9px;font-size:.72rem;font-weight:800}.jap-ops-alert.good,.jap-ops-pause.good{background:#e5f5ee;color:#17664d}.jap-ops-alert.warn,.jap-ops-pause.warn{background:#fff3dc;color:#80520b}.jap-ops-alert.neutral{background:#edf3f8;color:#49647b}.jap-ops-pause.urgent{background:#fde9eb;color:#9e3341}.jap-ops-team label{display:block;font-size:.76rem;font-weight:850;color:#29445c;margin-bottom:7px}.jap-ops-team select{width:100%;min-height:40px;border:1px solid #cbd8e3;border-radius:9px;padding:8px;background:#fff;color:#243447}.jap-ops-answer{margin-top:9px;font-size:.78rem;color:#526a7f;line-height:1.45}.jap-ops-next{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#edf5fa;border-radius:10px;padding:10px}.jap-ops-next small{display:block;font-size:.58rem;font-weight:900;color:#54748e;letter-spacing:.08em}.jap-ops-next strong{display:block;font-size:1.45rem;color:#1c526f}.jap-ops-court{font-size:.72rem;font-weight:850;color:#315b78;text-align:right}.jap-ops-matchinfo{margin-top:8px;color:#29445c;font-weight:750}.jap-ops-matchinfo b{color:#8193a3;font-weight:500}.jap-ops-wait{margin:5px 0 8px;color:#526a7f;font-size:.72rem}.jap-ops-disclaimer{display:block;margin-top:7px;color:#8292a0;font-size:.62rem;line-height:1.35}
+@media(max-width:650px){.jap-ops-panel{padding:14px;border-radius:16px}.jap-ops-head{display:block}.jap-ops-live{display:inline-block;margin-top:7px}.jap-ops-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.jap-ops-bottom{grid-template-columns:1fr}.jap-ops-stats>div{padding:9px}.jap-ops-stats strong{font-size:1.2rem}}
+</style>
 </head>
 <body>
 
@@ -1699,7 +1705,7 @@ renderAll();
 </script>
 <script src="extensions.js?v=75"></script>
 <script src="pro-features.js?v=14"></script>
-<script src="jap-enhancements.js?v=2"></script>
+<script src="jap-enhancements.js?v=3"></script>
 <script src="jap-mobile-sync.js?v=2"></script>
 
 </body>
