@@ -9,6 +9,7 @@ Application de gestion de tournois de padel. Code et application : Christophe Co
 - `pro-features.js` : pointage des équipes et disposition PC avec deux zones de défilement indépendantes.
 - `jap-enhancements.js` : tableau de bord, assistant opérationnel (matchs restants, alertes et estimation du prochain match par équipe), sauvegarde locale de sécurité et mode TV.
 - `jap-mobile-sync.js` : publication de l'instantané public et génération du QR joueurs.
+- `jap-documents.js` : générateur de dossier imprimable A3/A4 (planning théorique, équipes/poids, poules, tableau, classement final), avec pause déjeuner configurable.
 - `joueurs.html` : portail mobile des participants, en lecture seule.
 - `cloudflare-worker.js` : relais de synchronisation pour GitHub Pages.
 - `README-JAP-Mobile.md` : procédure de mise en service du relais.
@@ -56,3 +57,10 @@ Les données principales restent enregistrées dans le stockage local du navigat
 - Relais Cloudflare testé localement : GET sans données, refus d'une écriture sans clé, écriture autorisée avec clé et relecture.
 
 Les tests complets sur navigateur réel, plusieurs téléphones et un Worker Cloudflare déployé restent à effectuer avant utilisation en tournoi.
+
+
+## Générateur de documents A3/A4 — première étape
+
+Dans l'onglet Configuration, le bouton « Dossier imprimable A3 / A4 » ouvre les exports individuels ou le dossier complet. Le planning est calculé à partir de la structure du tournoi, des durées/repos configurés et des terrains actifs. La pause déjeuner collective est paramétrable (heure et durée). Les feuilles de poules, le tableau des rencontres, la liste des équipes/poids et le classement final sont générés depuis les données courantes.
+
+Les exports utilisent la fonction d'impression du navigateur : choisir « Enregistrer au format PDF » dans la boîte d'impression. Le tableau A3 est présenté en colonnes de tours/matchs ; il s'agit d'une première mise en page imprimable, qui pourra être affinée après validation sur les formats de tournoi réels. Les horaires restent théoriques, en particulier lorsque les équipes qualifiées ne sont pas encore connues. Les tests de rendu papier sur imprimantes et navigateurs réels restent à effectuer.

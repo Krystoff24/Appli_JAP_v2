@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jap-padel-pro-v62';
+const CACHE_NAME = 'jap-padel-pro-v63';
 const ASSETS = [
   './','./index.html','./manifest.json','./icon.png',
   './extensions.js','./extensions.js?v=75','./pro-features.js','./pro-features.js?v=14','./jap-enhancements.js','./jap-enhancements.js?v=3','./jap-mobile-sync.js','./jap-mobile-sync.js?v=2','./joueurs.html','./manifest-joueurs.json',

@@ -1369,7 +1369,7 @@ function openArchivesModal() { renderArchivesList(); document.getElementById('ar
 function openPrintPopup(title, bodyHtml) {
   const w = window.open('', '_blank');
   w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial,sans-serif;padding:18px;color:#1e293b;font-size:12px;}h1,h2{color:#0f4c81;margin:0 0 8px 0;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th,td{border:1px solid #94a3b8;padding:6px;text-align:left;}th{background:#f1f5f9;}.box{border:1.5px solid #0f4c81;border-radius:8px;padding:10px;margin-bottom:12px;}</style>
-<style id="jap-slate-redesign">
+<style id="jap-slate-redesign-v2">
 :root{--primary:#426783;--primary-light:#5b86a4;--success:#21856f;--danger:#c04d5d;--warning:#c58a32;--bg:#edf2f7;--card:#fff;--text:#243447;--muted:#61758a;--border:#d6e0e9;--surface:#f7f9fc;--surface-2:#e8eef4;--shadow:0 8px 24px rgba(39,61,82,.08);--radius:16px}
 body{background:linear-gradient(180deg,#f3f6fa 0,#eaf0f6 100%);color:var(--text)}
 header{background:#263b50!important;color:#fff;box-shadow:0 4px 18px rgba(28,48,68,.16);border-bottom:1px solid #40576d}
@@ -1408,7 +1408,7 @@ table{color:#243447!important}th{background:#edf3f7!important;color:#3c5a73!impo
 </style>
 
 
-<style id="jap-final-readability-fix">
+<style id="jap-final-readability-fix-v2">
 /* Correctifs de contraste finaux : priorité à la lisibilité dans tous les panneaux */
 body, .tab-content { color:#243447; }
 .card, .modal, .match-card, .bracket-box, .bracket-match, .tv-col { color:#243447; }
@@ -1707,6 +1707,7 @@ renderAll();
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
 <script src="jap-mobile-sync.js?v=2"></script>
+<script src="jap-documents.js?v=1"></script>
 
 </body>
 </html>
