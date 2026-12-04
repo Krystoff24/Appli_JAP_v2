@@ -110,7 +110,7 @@
     </style></head><body>${docs.join('')}<script>window.onload=()=>setTimeout(()=>window.print(),500);<\/script></body></html>`);w.document.close();
   }
   function install(){
-    const cards=[...document.querySelectorAll('#tab-config .card')];
+    const cards=[...document.querySelectorAll('#tab-accueil .card')];
     const target=cards.find(c=>c.textContent.includes('Terrains & Documents Officiels PDF'));
     if(target&&!$('japDocLaunch')){const b=document.createElement('button');b.id='japDocLaunch';b.className='btn btn-primary';b.style.width='100%';b.style.marginTop='9px';b.textContent='📚 Dossier imprimable A3 / A4';b.onclick=openSettings;target.appendChild(b);}
   }
