@@ -7,7 +7,7 @@ L'espace joueurs est en lecture seule. Les téléphones ne reçoivent que les no
 JAP étant publié sur GitHub Pages (site statique), le QR code ne peut pas à lui seul transmettre les changements du PC aux téléphones. Le petit service fourni (`cloudflare-worker.js`) assure le relais.
 
 1. Créer un compte Cloudflare et un Worker nommé par exemple `jap-sync`.
-2. Créer un espace KV nommé `JAP_TOURNAMENTS`, puis le lier au Worker sous le même nom (`JAP_TOURNAMENTS`).
+2. Créer ou conserver l’espace KV existant et le lier au Worker avec le nom de variable `JAP_TOURNOIS` (respecter exactement cette orthographe).
 3. Coller le contenu de `cloudflare-worker.js` dans l'éditeur du Worker et déployer.
 4. Dans les paramètres du Worker, ajouter une variable secrète `ADMIN_SECRET` avec une longue clé aléatoire.
 5. Copier l'adresse du Worker (ex. `https://jap-sync.<ton-compte>.workers.dev`).
@@ -39,3 +39,19 @@ Pour l’instant, l’import direct attend un fichier CSV UTF-8 (séparateur poi
 ## Assistant organisateur
 
 L’accueil JAP affiche aussi le nombre de rencontres restant à terminer, les matchs en cours, les matchs prêts et ceux qui attendent des qualifiés. Il signale les rencontres qui dépassent sensiblement la durée paramétrée. Le sélecteur d’équipe indique la prochaine rencontre estimée, le terrain, l’enjeu de classement et une indication de pause. Ces horaires sont indicatifs et sont recalculés à partir des durées et repos paramétrés ainsi que des matchs enregistrés.
+
+
+## Synchronisation privée organisateur — préparation technique
+
+La synchronisation privée est séparée de l'espace joueurs :
+- `/api/room/:room` reste le canal public de consultation, stocké dans KV.
+- `/api/private/:room` est le canal organisateur, protégé par `ADMIN_SECRET` et stocké dans un Durable Object SQLite.
+- Le stockage privé conserve l'état complet du tournoi. Il n'est jamais lu par la route publique.
+- Chaque écriture privée doit fournir la révision précédemment lue. Le serveur compare et incrémente cette révision dans une transaction atomique. Une écriture concurrente ou obsolète reçoit HTTP 409 (`revision_conflict`) au lieu d'écraser les données récentes.
+- La taille maximale de l'état privé est de 5 Mo. Il est découpé en blocs avant stockage.
+
+### Configuration Cloudflare à prévoir
+
+Le code Worker de développement attend une liaison Durable Object nommée `JAP_PRIVATE_ROOMS`, associée à la classe `JAPPrivateRoom`, avec stockage SQLite. Le fichier `wrangler.example.toml` donne un exemple de configuration ; son identifiant KV est volontairement un marqueur à remplacer par l'ID réel de l'espace `JAP_TOURNOIS`.
+
+**Important :** cette préparation est uniquement sur la branche de développement. Elle n'est pas encore déployée et la synchronisation privée n'est pas encore activée dans l'interface JAP. Ne déploie pas le Worker de cette branche avant d'avoir configuré la liaison Durable Object et vérifié la configuration KV existante. La prochaine étape est l'intégration côté JAP : lecture de la révision, sauvegarde locale de sécurité, envoi conditionnel et récupération avec confirmation.
