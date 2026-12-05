@@ -1,0 +1,22 @@
+# Exemple de configuration Wrangler pour le Worker JAP.
+# Copier ce fichier en wrangler.toml et remplacer le KV namespace ID
+# par l'identifiant réel de JAP_TOURNOIS visible dans Cloudflare.
+name = "jap-tournoi-api"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-05"
+
+[[kv_namespaces]]
+binding = "JAP_TOURNOIS"
+id = "REMPLACER_PAR_ID_REEL_DU_KV"
+
+[vars]
+# Ne jamais placer ADMIN_SECRET ici : le définir comme secret dans Cloudflare.
+# ADMIN_SECRET = "NE_PAS_METTRE_LA_CLE_ICI"
+
+[[durable_objects.bindings]]
+name = "JAP_PRIVATE_ROOMS"
+class_name = "JAPPrivateRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["JAPPrivateRoom"]
