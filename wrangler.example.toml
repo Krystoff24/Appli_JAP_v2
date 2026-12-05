@@ -1,16 +1,13 @@
-# Configuration Wrangler d'exemple pour le Worker JAP.
-# Le fichier doit être renommé wrangler.toml après remplacement de l'ID KV.
-# Déclarer ce fichier comme source de configuration avant tout déploiement.
-name = "jap-tournoi-api"
+# Configuration ISOLÉE de test pour le Worker JAP.
+# Ne pas utiliser cette configuration pour le Worker de production.
+# Remplacer l'ID ci-dessous par celui d'un NOUVEAU KV de test (pas le KV joueurs actuel).
+name = "jap-tournoi-api-dev"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-12-05"
 
 [[kv_namespaces]]
 binding = "JAP_TOURNOIS"
-id = "REMPLACER_PAR_ID_REEL_DU_KV"
-
-[vars]
-# Ne jamais placer ADMIN_SECRET ici : le définir comme secret dans Cloudflare.
+id = "REMPLACER_PAR_ID_DU_KV_DE_TEST"
 
 [[durable_objects.bindings]]
 name = "JAP_PRIVATE_ROOMS"
@@ -19,3 +16,6 @@ class_name = "JAPPrivateRoom"
 [exports.JAPPrivateRoom]
 type = "durable-object"
 storage = "sqlite"
+
+# Définir ADMIN_SECRET avec : npx wrangler secret put ADMIN_SECRET
+# Ne jamais inscrire cette clé dans ce fichier ni dans le dépôt GitHub.
