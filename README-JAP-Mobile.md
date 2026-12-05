@@ -65,3 +65,17 @@ Le code Worker de développement attend une liaison Durable Object nommée `JAP_
 4. Pour passer la main à l'autre appareil, récupère d'abord la dernière version, effectue tes modifications, puis clique **Envoyer le tournoi**. Une réponse de conflit signifie qu'une autre version a été enregistrée entre-temps : l'envoi est bloqué et JAP télécharge automatiquement une copie de la version locale.
 
 Cette première version fonctionne volontairement par transfert manuel. Elle ne fusionne pas deux modifications simultanées et ne synchronise pas automatiquement chaque saisie. Ne travaille pas en parallèle sur les deux appareils sans récupérer la dernière version avant de commencer.
+
+
+### Déploiement de test — environnement isolé
+
+La configuration `wrangler.example.toml` vise volontairement un Worker séparé nommé `jap-tournoi-api-dev`. Elle ne doit pas être utilisée pour déployer le Worker de production `jap-tournoi-api`.
+
+Avant tout déploiement de test :
+1. Créer un nouveau namespace KV de test dans Cloudflare, distinct de `JAP_TOURNOIS` en production.
+2. Copier son ID dans `wrangler.example.toml`, puis renommer la copie locale en `wrangler.toml` (ne pas publier de secret dans GitHub).
+3. Déployer ce Worker de test avec Wrangler ; le premier déploiement provisionne automatiquement le namespace SQLite `JAPPrivateRoom` grâce à la déclaration `exports`.
+4. Définir un secret administrateur de test avec `npx wrangler secret put ADMIN_SECRET`.
+5. Tester uniquement avec un code de tournoi de test et l'URL `jap-tournoi-api-dev`.
+
+Le Worker de production, son KV joueurs et son secret ne doivent pas être modifiés pendant cette phase. Le fichier d'exemple n'est pas un fichier de déploiement prêt à l'emploi tant que l'ID du KV de test n'a pas été renseigné.
