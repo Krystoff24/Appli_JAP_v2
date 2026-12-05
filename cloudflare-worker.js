@@ -1,3 +1,130 @@
-/* JAP Sync Worker — Cloudflare Worker + KV. GET public, PUT protected by ADMIN_SECRET. */
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"GET,PUT,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization"};
-export default {async fetch(request,env){const url=new URL(request.url);if(request.method==='OPTIONS')return new Response(null,{headers:cors});const m=url.pathname.match(/^\/api\/room\/([A-Z0-9_-]{4,32})$/i);if(!m)return new Response('Not found',{status:404,headers:cors});const room=m[1].toUpperCase();if(request.method==='GET'){const raw=await env.JAP_TOURNOIS.get(room);if(!raw)return Response.json({error:'room_not_found'},{status:404,headers:cors});return new Response(raw,{headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});}if(request.method==='PUT'){const auth=request.headers.get('Authorization')||'';if(!env.ADMIN_SECRET||auth!=='Bearer '+env.ADMIN_SECRET)return Response.json({error:'unauthorized'},{status:401,headers:cors});let body;try{body=await request.json();}catch(e){return Response.json({error:'invalid_json'},{status:400,headers:cors});}if(!body||typeof body!=='object'||!Array.isArray(body.teams)||!Array.isArray(body.matches))return Response.json({error:'invalid_payload'},{status:400,headers:cors});const safe=JSON.stringify(body);if(safe.length>450000)return Response.json({error:'payload_too_large'},{status:413,headers:cors});await env.JAP_TOURNOIS.put(room,safe,{expirationTtl:60*60*24*10});return Response.json({ok:true,updatedAt:body.updatedAt},{headers:cors});}return new Response('Method not allowed',{status:405,headers:cors});}};
+/* JAP Sync Worker — espace joueurs public (KV) + sauvegarde organisateur privée (Durable Object). */
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type,Authorization",
+  "Access-Control-Max-Age": "86400"
+};
+const json = (data, status=200) => Response.json(data, {status, headers:{...cors,"Cache-Control":"no-store"}});
+const roomPattern = /^[A-Z0-9_-]{4,32}$/i;
+const MAX_PRIVATE_BYTES = 5 * 1024 * 1024;
+
+export class JAPPrivateRoom {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+  }
+
+  async fetch(request) {
+    if (new URL(request.url).pathname !== "/state") return new Response("Not found", {status:404});
+    if (request.method === "GET") {
+      const result = await this.ctx.storage.transaction(async txn => {
+        const meta = await txn.get("meta");
+        if (!meta) return null;
+        let raw = "";
+        for (let i=0; i<meta.chunks; i++) {
+          const part = await txn.get("chunk:"+i);
+          if (typeof part !== "string") throw new Error("private_state_incomplete");
+          raw += part;
+        }
+        return {revision:meta.revision, updatedAt:meta.updatedAt, deviceId:meta.deviceId, state:JSON.parse(raw)};
+      });
+      return result ? Response.json(result, {headers:{"Cache-Control":"no-store"}}) : Response.json({error:"private_state_not_found",revision:0},{status:404});
+    }
+
+    if (request.method !== "PUT") return new Response("Method not allowed", {status:405});
+    let body;
+    try { body = await request.json(); } catch { return Response.json({error:"invalid_json"},{status:400}); }
+    if (!body || !Number.isInteger(body.expectedRevision) || body.expectedRevision < 0 ||
+        !body.state || typeof body.state !== "object" || !Array.isArray(body.state.teams) ||
+        !body.state.matches || typeof body.state.matches !== "object") {
+      return Response.json({error:"invalid_payload"},{status:400});
+    }
+
+    const raw = JSON.stringify(body.state);
+    const byteLength = new TextEncoder().encode(raw).byteLength;
+    if (byteLength > MAX_PRIVATE_BYTES) return Response.json({error:"payload_too_large",maxBytes:MAX_PRIVATE_BYTES},{status:413});
+    const chunkSize = 24000;
+    const chunks = [];
+    for (let i=0; i<raw.length; i+=chunkSize) chunks.push(raw.slice(i,i+chunkSize));
+
+    const result = await this.ctx.storage.transaction(async txn => {
+      const previous = await txn.get("meta");
+      const currentRevision = previous ? previous.revision : 0;
+      if (body.expectedRevision !== currentRevision) {
+        return {conflict:true,revision:currentRevision,updatedAt:previous?.updatedAt||null};
+      }
+      for (let i=0; i<chunks.length; i++) await txn.put("chunk:"+i,chunks[i]);
+      if (previous) {
+        for (let i=chunks.length; i<previous.chunks; i++) await txn.delete("chunk:"+i);
+      }
+      const meta = {
+        revision:currentRevision+1,
+        updatedAt:Date.now(),
+        deviceId:typeof body.deviceId==="string" ? body.deviceId.slice(0,80) : "",
+        chunks:chunks.length,
+        bytes:byteLength
+      };
+      await txn.put("meta",meta);
+      return {conflict:false,...meta};
+    });
+
+    if (result.conflict) return Response.json({error:"revision_conflict",revision:result.revision,updatedAt:result.updatedAt},{status:409});
+    return Response.json({ok:true,revision:result.revision,updatedAt:result.updatedAt});
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null,{status:204,headers:cors});
+
+    const privateMatch = url.pathname.match(/^\/api\/private\/([A-Z0-9_-]{4,32})$/i);
+    if (privateMatch) {
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.ADMIN_SECRET || auth !== "Bearer "+env.ADMIN_SECRET) return json({error:"unauthorized"},401);
+      if (!env.JAP_PRIVATE_ROOMS) return json({error:"private_storage_not_configured"},503);
+      const room = privateMatch[1].toUpperCase();
+      if (request.method !== "GET" && request.method !== "PUT") return json({error:"method_not_allowed"},405);
+      let body;
+      if (request.method === "PUT") {
+        try { body = await request.text(); } catch { return json({error:"invalid_body"},400); }
+        if (new TextEncoder().encode(body).byteLength > MAX_PRIVATE_BYTES + 100000) return json({error:"payload_too_large"},413);
+      }
+      const id = env.JAP_PRIVATE_ROOMS.idFromName(room);
+      const stub = env.JAP_PRIVATE_ROOMS.get(id);
+      const internal = new Request("https://jap-private.internal/state",{
+        method:request.method,
+        headers:{"Content-Type":"application/json"},
+        ...(body !== undefined ? {body} : {})
+      });
+      const response = await stub.fetch(internal);
+      const headers = new Headers(response.headers);
+      for (const [key,value] of Object.entries(cors)) headers.set(key,value);
+      headers.set("Cache-Control","no-store");
+      return new Response(response.body,{status:response.status,headers});
+    }
+
+    const publicMatch = url.pathname.match(/^\/api\/room\/([A-Z0-9_-]{4,32})$/i);
+    if (!publicMatch) return new Response("Not found",{status:404,headers:cors});
+    const room = publicMatch[1].toUpperCase();
+
+    if (request.method === "GET") {
+      const raw = await env.JAP_TOURNOIS.get(room);
+      if (!raw) return json({error:"room_not_found"},404);
+      return new Response(raw,{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+    }
+    if (request.method === "PUT") {
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.ADMIN_SECRET || auth !== "Bearer "+env.ADMIN_SECRET) return json({error:"unauthorized"},401);
+      let body;
+      try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
+      if (!body || typeof body !== "object" || !Array.isArray(body.teams) || !Array.isArray(body.matches)) return json({error:"invalid_payload"},400);
+      const safe = JSON.stringify(body);
+      if (new TextEncoder().encode(safe).byteLength > 450000) return json({error:"payload_too_large"},413);
+      await env.JAP_TOURNOIS.put(room,safe,{expirationTtl:60*60*24*10});
+      return json({ok:true,updatedAt:body.updatedAt});
+    }
+    return json({error:"method_not_allowed"},405);
+  }
+};
