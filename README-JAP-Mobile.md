@@ -79,3 +79,5 @@ Avant tout déploiement de test :
 5. Tester uniquement avec un code de tournoi de test et l'URL `jap-tournoi-api-dev`.
 
 Le Worker de production, son KV joueurs et son secret ne doivent pas être modifiés pendant cette phase. Le fichier d'exemple n'est pas un fichier de déploiement prêt à l'emploi tant que l'ID du KV de test n'a pas été renseigné.
+
+Vérification du déploiement Cloudflare de développement.
