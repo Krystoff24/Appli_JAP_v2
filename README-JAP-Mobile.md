@@ -55,3 +55,13 @@ La synchronisation privée est séparée de l'espace joueurs :
 Le code Worker de développement attend une liaison Durable Object nommée `JAP_PRIVATE_ROOMS`, associée à la classe `JAPPrivateRoom`, avec stockage SQLite. Le fichier `wrangler.example.toml` donne un exemple de configuration ; son identifiant KV est volontairement un marqueur à remplacer par l'ID réel de l'espace `JAP_TOURNOIS`.
 
 **Important :** cette préparation est uniquement sur la branche de développement. Elle n'est pas encore déployée et la synchronisation privée n'est pas encore activée dans l'interface JAP. Ne déploie pas le Worker de cette branche avant d'avoir configuré la liaison Durable Object et vérifié la configuration KV existante. Dans cette branche de développement, l'interface JAP comporte maintenant deux commandes manuelles dans **Espace joueurs** : **Envoyer le tournoi** et **Récupérer le tournoi**. L'envoi utilise la dernière révision connue ; si elle est absente, JAP vérifie d'abord que le cloud est vide. En cas de conflit (HTTP 409), l'envoi est refusé. La récupération demande confirmation et télécharge une sauvegarde JSON locale avant de remplacer le tournoi ouvert. La synchronisation privée n'est pas automatique à chaque modification : ce premier palier volontairement manuel permet de valider les transferts et les conflits avant d'activer une synchronisation en arrière-plan.
+
+
+### Premier transfert entre téléphone et PC
+
+1. Sur l'appareil qui contient le tournoi à conserver, ouvre **Espace joueurs**, vérifie l'adresse du Worker, la clé et le code du tournoi, puis clique **Envoyer le tournoi**. Si le cloud est vide, JAP te demandera de confirmer la création de la première sauvegarde.
+2. Sur le second appareil, ouvre **Espace joueurs** et saisis exactement la même adresse, la même clé et le même code de tournoi. Enregistre la configuration.
+3. Clique **Récupérer le tournoi** et confirme. JAP télécharge d'abord une sauvegarde JSON de ce qui était ouvert sur ce second appareil, puis charge le tournoi distant.
+4. Pour passer la main à l'autre appareil, récupère d'abord la dernière version, effectue tes modifications, puis clique **Envoyer le tournoi**. Une réponse de conflit signifie qu'une autre version a été enregistrée entre-temps : l'envoi est bloqué et JAP télécharge automatiquement une copie de la version locale.
+
+Cette première version fonctionne volontairement par transfert manuel. Elle ne fusionne pas deux modifications simultanées et ne synchronise pas automatiquement chaque saisie. Ne travaille pas en parallèle sur les deux appareils sans récupérer la dernière version avant de commencer.
