@@ -1,13 +1,13 @@
 # Configuration ISOLÉE de test pour le Worker JAP.
 # Ne pas utiliser cette configuration pour le Worker de production.
-# Remplacer l'ID ci-dessous par celui d'un NOUVEAU KV de test (pas le KV joueurs actuel).
+# Namespace KV de test dédié : ne pas remplacer par le KV joueurs de production.
 name = "jap-tournoi-api-dev"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-12-05"
 
 [[kv_namespaces]]
 binding = "JAP_TOURNOIS"
-id = "REMPLACER_PAR_ID_DU_KV_DE_TEST"
+id = "d1c6a55f329f49f88567fd21a54b22a8"
 
 [[durable_objects.bindings]]
 name = "JAP_PRIVATE_ROOMS"
