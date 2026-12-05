@@ -1,0 +1,16 @@
+name = "jap-tournoi-api-dev"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-05"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "JAP_TOURNOIS"
+id = "d1c6a55f329f49f88567fd21a54b22a8"
+
+[[durable_objects.bindings]]
+name = "JAP_PRIVATE_ROOMS"
+class_name = "JAPPrivateRoom"
+
+[exports.JAPPrivateRoom]
+type = "durable-object"
+storage = "sqlite"
