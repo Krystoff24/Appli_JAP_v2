@@ -110,7 +110,7 @@
       if(!Number.isInteger(expectedRevision)||expectedRevision<0)throw new Error('Révision locale invalide. Récupère la sauvegarde cloud avant de continuer.');
       privateStatus('Envoi sécurisé du tournoi complet…');
       const result=await privateRequest(cfg,'PUT',{expectedRevision,deviceId:privateDeviceId(cfg.room),state});
-      if(result.response.status===409){privateStatus('Conflit détecté : une version plus récente existe sur le cloud.');alert('Une version plus récente du tournoi existe déjà dans le cloud. Ton envoi a été refusé pour protéger les données. Récupère la version cloud après avoir conservé ta version locale.');return;}
+      if(result.response.status===409){exportBackupJSON();privateStatus('Conflit détecté : copie locale téléchargée, version cloud inchangée.');alert('Une version plus récente du tournoi existe déjà dans le cloud. Ton envoi a été refusé pour protéger les données. Une copie JSON de ton tournoi local vient d’être téléchargée. Tu peux ensuite récupérer la version cloud sans perdre cette copie.');return;}
       if(!result.response.ok)throw new Error(result.data.error||('HTTP '+result.response.status));
       localStorage.setItem(privateRevisionKey(cfg.room),String(result.data.revision));
       privateStatus('Sauvegarde envoyée · révision '+result.data.revision+' · '+new Date(result.data.updatedAt).toLocaleTimeString('fr-FR'));
