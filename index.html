@@ -1268,6 +1268,12 @@ function renderBracketNodeHtml(id) {
 }
 
 function renderBracketsHtml() {
+  if (state.size === 6) {
+    const pools = getTournamentStructure(6).pools;
+    const poolHtml = pools.map(p => `<div class="bracket-col" style="min-width:0;"><div style="font-weight:800;text-align:center;padding:8px;background:var(--primary);color:white;border-radius:8px 8px 0 0;">${p.name}</div><div style="border:1px solid var(--border);border-radius:0 0 8px 8px;padding:8px;">${(p.liveRanking || []).map((r,i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);"><span><strong>${i+1}.</strong> ${getLabelForCode(r.code)}</span><strong>${r.pts} pts</strong></div>`).join('')}</div></div>`).join('');
+    const finalsHtml = new Array('F5','F3','F1').map(id => renderBracketNodeHtml(id)).join('');
+    return `<div class="card"><div class="card-title"><span>🌳 Parcours vers le classement final (6 équipes)</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:start;"><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Phase de poules</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">${poolHtml}</div></div><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Matchs de classement</div><div style="display:grid;gap:8px;">${finalsHtml}</div></div></div></div>`;
+  }
   if (!new Array(8, 12, 16).includes(state.size)) return '';
   let cols = new Array();
   if (state.size === 8) cols = new Array(new Array('Q1','Q2','Q3','Q4'), new Array('DF1','DF2','DC1','DC2'), new Array('F1','F3','F5','F7'));
