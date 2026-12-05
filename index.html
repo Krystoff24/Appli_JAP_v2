@@ -1578,7 +1578,7 @@ function importBaremesCSV(evt) {
   reader.readAsText(file, 'UTF-8'); evt.target.value = '';
 }
 
-function exportBackupJSON() { downloadBlob(JSON.stringify(state, null, 2), `JAP_${(state.name || 'Tournoi').replace(/\\s+/g, '_')}.json`, 'application/json'); }
+function exportBackupJSON() { downloadBlob(JSON.stringify(state, null, 2), `JAP_${(state.name || 'Tournoi').replace(/\s+/g, '_')}.json`, 'application/json'); }
 function importBackupJSON(evt) {
   const file = evt.target.files.item(0); if (!file) return;
   if (file.size > 5 * 1024 * 1024) { alert('❌ Fichier trop volumineux (maximum 5 Mo).'); evt.target.value = ''; return; }
@@ -1593,7 +1593,7 @@ function importBackupJSON(evt) {
         inc.teams.every(t => t && t.p1 && t.p2);
       if (!valid) { alert('❌ Cette sauvegarde ne correspond pas à un tournoi JAP valide. Aucune donnée n’a été modifiée.'); return; }
       const label = inc.name || 'Tournoi sans nom';
-      if (!confirm(`Restaurer « ${label} » (${inc.size} équipes) ?\\n\\nLe tournoi actuellement ouvert sera remplacé. Une sauvegarde de sécurité sera téléchargée avant le remplacement.`)) return;
+      if (!confirm(`Restaurer « ${label} » (${inc.size} équipes) ?\n\nLe tournoi actuellement ouvert sera remplacé. Une sauvegarde de sécurité sera téléchargée avant le remplacement.`)) return;
       exportBackupJSON();
       state = inc; saveState(); renderAll();
       alert('✅ Sauvegarde restaurée. Une copie de sécurité de l’ancien tournoi a été téléchargée.');
