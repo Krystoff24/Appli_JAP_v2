@@ -1152,6 +1152,12 @@ function renderDailyFormatCheck(struct) {
     }
   }
   box.replaceChildren();
+  const night=struct.nodes.map(n=>state.matches[n.id]).filter(m=>m&&!m.start&&!m.end&&m.wo==='NONE'&&Number.isFinite(m.estStartMin)&&(m.estStartMin%1440)<420);
+  if(night.length){
+    const warning=document.createElement('div');warning.style.color='var(--danger)';warning.style.fontWeight='700';warning.style.marginBottom='8px';
+    warning.textContent='⚠ FFT : '+night.length+' rencontre(s) prévue(s) entre minuit et 07h00 : '+night.map(m=>m.tour+' à '+minToTime(m.estStartMin)).join(' ; ')+'. Revoir le planning.';
+    box.append(warning);
+  }
   const heading=document.createElement('strong');heading.textContent='Contrôle FFT — hypothèse tournoi sur une journée';box.append(heading);
   let count=0;
   for(const t of byTeam.values()){
@@ -1219,6 +1225,8 @@ function actualMatchAvailability(m) {
 }
 function startMatch(id) {
   const m=state.matches[id]; if(!m||m.start||m.end||m.winner||m.wo!=='NONE')return;
+  const now=timeToMin(nowTimeStr());
+  if(now<420){alert('FFT : aucun lancement de rencontre avant 07h00.');return;}
   const a=actualMatchAvailability(m);
   if(a.unresolved||a.busy){alert('Rencontre impossible : paire non déterminée ou déjà en jeu.');return;}
   if(a.restUntil>timeToMin(nowTimeStr())&&!m.waiver){alert('Repos FFT obligatoire jusqu’à '+minToTime(a.restUntil)+'. Une dérogation est nécessaire.');return;}
