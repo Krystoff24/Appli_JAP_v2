@@ -1387,10 +1387,26 @@ function renderBracketNodeHtml(id) {
   return `<div class="bracket-box"><div class="b-tour">${m.tour} (${m.courtName || ''})</div><div class="b-row ${m.winner === 'A' ? 'b-win' : ''}"><span>${nA}</span><span>${m.scoreA || ''}</span></div><div class="b-row ${m.winner === 'B' ? 'b-win' : ''}"><span>${nB}</span><span>${m.scoreB || ''}</span></div></div>`;
 }
 
+function renderPoolMatchDetails(p) {
+  const matches=getTournamentStructure(state.size).nodes.filter(n=>n.poolId===p.id).map(n=>state.matches[n.id]).filter(Boolean);
+  const excluded=new Set((p.liveRanking||[]).filter(r=>r.excluded).map(r=>r.code));
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const name=c=>esc(resolveSeedToTeam(c)?getTeamName(resolveSeedToTeam(c)):c);
+  const score=(a,b)=>String(a||'').split('/').map((v,i)=>v+'-'+String(b||'').split('/')[i]).join(', ');
+  return '<div style="margin-top:12px;font-weight:700">Rencontres de la poule</div>'+matches.map(m=>{
+    const a=excluded.has(m.srcA),b=excluded.has(m.srcB),wo=/^WO(?:_GEN)?_[AB]$/.test(m.wo);
+    const effective=a!==b?{...m,wo:a?'WO_A':'WO_B'}:m;
+    const sc=/^WO(?:_GEN)?_[AB]$/.test(effective.wo)?getWOScore(effective):null;
+    const label=wo?(m.woJustification==='justified'?'WO justifié':m.woJustification==='unjustified'?'WO non justifié':'WO · décision à préciser'):'';
+    const original=m.winner&&!wo?'Joué : '+esc(score(m.scoreA,m.scoreB)):'';
+    const result=sc?'Retenu : '+esc(score(sc.a,sc.b))+(a!==b?' · WO non justifié':''):'';
+    return '<div style="padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere"><div>'+name(m.srcA)+' / '+name(m.srcB)+'</div><small style="display:block;color:var(--muted)">'+[original,label,result].filter(Boolean).join(' · ')+(!original&&!label&&!result?'À jouer':'')+'</small></div>';
+  }).join('');
+}
 function renderBracketsHtml() {
   if (state.size === 6) {
     const pools = finalizeSchedule().pools;
-    const poolHtml = pools.map(p => `<div class="bracket-col" style="min-width:0;"><div style="font-weight:800;text-align:center;padding:8px;background:var(--primary);color:white;border-radius:8px 8px 0 0;">${p.name}</div><div style="border:1px solid var(--border);border-radius:0 0 8px 8px;padding:8px;">${p.allDone && (p.liveRanking || []).some(r=>r.requiresDraw) ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:8px" onclick="drawPoolTies('${p.id}')">Tirage FFT requis</button>` : ''}${(p.liveRanking || []).map((r,i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);"><span><strong>${i+1}.</strong> ${getLabelForCode(r.code)}${r.excluded?' · WO non justifié':''}</span><span style="text-align:right;white-space:nowrap"><strong>${r.pts} pts</strong><small style="display:block;color:var(--muted)">Sets ${r.setsDiff>0?'+':''}${r.setsDiff} · Jeux ${r.gamesDiff>0?'+':''}${r.gamesDiff}</small>${p.allDone && r.requiresDraw ? '<small style="display:block;color:var(--muted)">À départager</small>' : ''}</span></div>`).join('')}</div></div>`).join('');
+    const poolHtml = pools.map(p => `<div class="bracket-col" style="min-width:0;"><div style="font-weight:800;text-align:center;padding:8px;background:var(--primary);color:white;border-radius:8px 8px 0 0;">${p.name}</div><div style="border:1px solid var(--border);border-radius:0 0 8px 8px;padding:8px;">${p.allDone && (p.liveRanking || []).some(r=>r.requiresDraw) ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:8px" onclick="drawPoolTies('${p.id}')">Tirage FFT requis</button>` : ''}${(p.liveRanking || []).map((r,i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);"><span><strong>${i+1}.</strong> ${getLabelForCode(r.code)}${r.excluded?' · WO non justifié':''}</span><span style="text-align:right;white-space:nowrap"><strong>${r.pts} pts</strong><small style="display:block;color:var(--muted)">Sets ${r.setsDiff>0?'+':''}${r.setsDiff} · Jeux ${r.gamesDiff>0?'+':''}${r.gamesDiff}</small>${p.allDone && r.requiresDraw ? '<small style="display:block;color:var(--muted)">À départager</small>' : ''}</span></div>`).join('')}${renderPoolMatchDetails(p)}</div></div>`).join('');
     const finalsHtml = new Array('F5','F3','F1').map(id => renderBracketNodeHtml(id)).join('');
     return `<div class="card"><div class="card-title"><span>🌳 Parcours vers le classement final (6 équipes)</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:start;"><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Phase de poules</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;">${poolHtml}</div></div><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Matchs de classement</div><div style="display:grid;gap:8px;">${finalsHtml}</div></div></div></div>`;
   }
