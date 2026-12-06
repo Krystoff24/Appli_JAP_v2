@@ -737,7 +737,7 @@ table, table td, table th { color:#243447; }
   } catch (e) { console.error(e); }
 })();
 const DEFAULT_FORMATS = {
-  'A1': { label: 'A1 (2 sets 6j + 3e set)', dur: 75, rest: 60 },
+  'A1': { label: 'A1 (2 sets 6j + 3e set)', dur: 75, rest: 90 },
   'B1': { label: 'B1 (2 sets 6j + SJD 10pts)', dur: 60, rest: 60 },
   'B2': { label: 'B2 (2 sets 6j pt déc. + SJD)', dur: 55, rest: 60 },
   'C1': { label: 'C1 (2 sets 4j + SJD 10pts)', dur: 45, rest: 30 },
@@ -1238,7 +1238,7 @@ function onModalFormatChange() {
 function openMatchModal(id) {
   const m = state.matches[id];
   document.getElementById('modalMatchId').value = id; document.getElementById('modalTitle').textContent = m.tour;
-  document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
   document.getElementById('scoreEntryRows').dataset.format=m.format;
   document.getElementById('modalCourt').value = m.forcedCourt || 'AUTO';
   const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
@@ -1856,7 +1856,7 @@ function renderTeamsEditor() {
 
   document.getElementById('reservesEditorList').innerHTML = state.reserves.map((r, rIdx) => `<div style="border:1px dashed var(--border); border-radius:8px; padding:8px; margin-bottom:8px; font-size:0.78rem;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;"><strong>Remplaçant #${rIdx + 1} (${getTeamWeight(r)})</strong><div style="display:flex; gap:4px;"><select id="swapTarget_${rIdx}" style="padding:3px; font-size:0.74rem; width:auto;">${state.teams.slice(0, state.size).map((t, ti) => `<option value="${ti}">Remplacer Paire #${ti + 1}</option>`).join('')}</select><button class="btn btn-warning btn-sm" onclick="swapReserve(${rIdx})">🔄 Intégrer</button></div></div><div class="grid-2"><input type="text" placeholder="Remp J1" value="${r.p1.name}" onchange="state.reserves.at(${rIdx}).p1.name=this.value;saveState();"><input type="number" placeholder="Rang J1" value="${r.p1.rank}" onchange="state.reserves.at(${rIdx}).p1.rank=Number(this.value);saveState();renderTeamsEditor();"></div><div class="grid-2" style="margin-top:4px;"><input type="text" placeholder="Remp J2" value="${r.p2.name}" onchange="state.reserves.at(${rIdx}).p2.name=this.value;saveState();"><input type="number" placeholder="Rang J2" value="${r.p2.rank}" onchange="state.reserves.at(${rIdx}).p2.rank=Number(this.value);saveState();renderTeamsEditor();"></div></div>`).join('');
 
-  document.getElementById('formatsEditorList').innerHTML = Object.keys(state.formats).map(k => `<div style="display:grid; grid-template-columns:1.8fr 0.7fr 0.7fr; gap:5px; align-items:center; margin-bottom:5px; font-size:0.78rem;"><span>${state.formats[k].label}</span><input type="number" value="${state.formats[k].dur}" onchange="state.formats['${k}'].dur=Number(this.value);saveState();renderAll();"><input type="number" value="${state.formats[k].rest}" onchange="state.formats['${k}'].rest=Number(this.value);saveState();renderAll();"></div>`).join('');
+  document.getElementById('formatsEditorList').innerHTML = Object.keys(state.formats).sort().map(k => `<div style="display:grid; grid-template-columns:1.8fr 0.7fr 0.7fr; gap:5px; align-items:center; margin-bottom:5px; font-size:0.78rem;"><span>${state.formats[k].label}</span><input type="number" value="${state.formats[k].dur}" onchange="state.formats['${k}'].dur=Number(this.value);saveState();renderAll();"><input type="number" value="${state.formats[k].rest}" onchange="state.formats['${k}'].rest=Math.max(Number(this.value)||0,({A1:90,A2:90,B1:60,B2:60,C1:30,C2:30,D1:30,D2:30,F:15})['${k}']||0);saveState();renderAll();"></div>`).join('');
   document.getElementById('lblBaremeCat').textContent = state.cat;
   const arr = getActiveBaremeArray();
   document.getElementById('baremeEditorList').innerHTML = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">${arr.map((v, i) => `<div><label style="margin:0; font-size:0.7rem;">${i + 1}e</label><input type="number" value="${v}" style="padding:4px;" onchange="updateBaremeVal(${i}, this.value)"></div>`).join('')}</div>`;
@@ -1891,7 +1891,7 @@ function renderConfig() {
   else { alertBox.style.display = 'none'; }
   const descs = { 5: 'Poule unique 5 équipes (10 matchs).', 6: '2 poules de 3 + Finales 1/2, 3/4, 5/6.', 7: 'Poules 4 & 3 + Finales 1/2, 3/4, 5/6.', 8: 'TMC Tableau 8 (3 matchs garantis/éq).', 9: '3 poules de 3 + 3 poules finales de 3.', 10: '2 poules de 5 + Finales 1/2 à 9/10.', 11: 'Poules 6 & 5 + Finales 1/2 à 9/10.', 12: 'TMC 12 : 4 TS en 1/4 + 4 Barrages.', 13: 'Poules 5, 4, 4 + 4 poules finales de 3.', 14: 'Hybride : Tour 1 (6 matchs) + 2 poules de 4 (haute) & 2 poules de 3 (basse) + Finales.', 15: '3 poules de 5 + 5 poules finales de 3.', 16: 'TMC Tableau 16 (4 matchs garantis/éq).' };
   document.getElementById('formatDesc').textContent = descs[state.size] || '';
-  document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
   document.getElementById('courtsList').innerHTML = state.courts.map((c, i) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #f1f5f9;"><label style="margin:0; flex:1;"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCourt(${i}, this.checked)"> <strong>${c.name}</strong></label><span style="font-size:0.75rem; color:var(--muted);">Dispo :</span><input type="time" value="${c.open}" style="width:105px; padding:4px;" onchange="setCourtOpen(${i}, this.value)"></div>`).join('');
 }
 
@@ -1905,6 +1905,9 @@ function resetAllTournoi() { if (!confirm('Réinitialiser tout (équipes + score
 function switchTab(name, btn) { document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + name).classList.add('active'); if (btn) { document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); } renderAll(); }
 
 function renderAll() {
+  for(const [k,min] of Object.entries({A1:90,A2:90,B1:60,B2:60,C1:30,C2:30,D1:30,D2:30,F:15})){
+    if(state.formats[k] && !(Number(state.formats[k].rest)>=min))state.formats[k].rest=min;
+  }
   const dFr = state.date ? state.date.split('-').reverse().join('/') : '';
   document.getElementById('headerTitle').textContent = `🎾 ${state.name || 'JAP Padel Pro'}`;
   document.getElementById('headerSub').textContent = `${state.genre} ${dFr ? '• ' + dFr : ''}`;
