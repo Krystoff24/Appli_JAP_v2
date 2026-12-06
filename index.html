@@ -1408,7 +1408,7 @@ function getRankingData() {
     const pts=s&&!excludedTeams.has(s.team.id)&&(!s.woGen||penalized)?(bareme.at(rank-1)||0):0;
     rows.push({ place: rank, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note+(penalized?' · WO non justifié : dernier rang':'') : '-', pts: s ? pts : '-' });
   }
-  return rows;
+  return rows.sort((a,b)=>a.place-b.place);
 }
 
 function renderBracketNodeHtml(id) {
