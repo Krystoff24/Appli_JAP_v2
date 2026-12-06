@@ -1400,7 +1400,10 @@ function renderPoolMatchDetails(p) {
     const label=wo?(m.woJustification==='justified'?'WO justifié':m.woJustification==='unjustified'?'WO non justifié':'WO · décision à préciser'):'';
     const original=m.winner&&!wo?'Joué : '+esc(score(m.scoreA,m.scoreB)):'';
     const result=sc?'Retenu : '+esc(score(sc.a,sc.b))+(a!==b?' · WO non justifié':''):'';
-    return '<div style="padding:8px 0;border-top:1px solid var(--border);overflow-wrap:anywhere"><div>'+name(m.srcA)+' / '+name(m.srcB)+'</div><small style="display:block;color:var(--muted)">'+[original,label,result].filter(Boolean).join(' · ')+(!original&&!label&&!result?'À jouer':'')+'</small></div>';
+    const shown=sc||{a:m.winner?m.scoreA:'',b:m.winner?m.scoreB:''};
+    const winner=sc?(/_A$/.test(effective.wo)?'B':'A'):m.winner;
+    const row=(side,code,points)=>'<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 8px;'+(side===winner?'font-weight:700;color:var(--primary);':'')+'"><span style="min-width:0;overflow-wrap:anywhere">'+(side===winner?'✓ ':'')+name(code)+'</span><span style="flex-shrink:0;font-variant-numeric:tabular-nums;white-space:nowrap">'+esc(String(points||'').split('/').join('　'))+'</span></div>';
+    return '<div style="margin-top:8px;border:1px solid var(--border);border-radius:8px;overflow:hidden"><small style="display:block;padding:5px 8px;color:var(--muted)">'+esc(label||(sc?'Résultat forfaitaire':m.winner?'Terminée':'À jouer'))+'</small>'+row('A',m.srcA,shown.a)+'<div style="border-top:1px solid var(--border)"></div>'+row('B',m.srcB,shown.b)+(sc?'<small style="display:block;padding:6px 8px;color:var(--muted)">'+[original,result].filter(Boolean).join(' · ')+'</small>':'')+'</div>';
   }).join('');
 }
 function renderBracketsHtml() {
