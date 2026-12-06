@@ -1065,8 +1065,22 @@ function finalizeSchedule() {
     const chosen = (m.forcedCourt && m.forcedCourt !== 'AUTO' && courts.find(c => String(c.id) === String(m.forcedCourt))) || courts.reduce((best, c) => courtFreeAt[c.id] < courtFreeAt[best.id] ? c : best, courts.at(0));
     const rA = tA ? (m.waiver ? (teamBusyUntil[tA.id] || 0) : (teamRestUntil[tA.id] || 0)) : 0;
     const rB = tB ? (m.waiver ? (teamBusyUntil[tB.id] || 0) : (teamRestUntil[tB.id] || 0)) : 0;
-    const startM = Math.max(courtFreeAt[chosen.id], rA, rB, nowM);
-    m.court = chosen.id; m.courtName = chosen.name; m.estStartMin = startM; m.estTime = minToTime(startM);
+    const resume=(state.extraCompetitionDays||[]).find(d=>d.date===state.resumeCompetitionDate);
+    const offset=resume?Math.max(0,Math.round((Date.parse(resume.date+'T00:00:00Z')-Date.parse(state.date+'T00:00:00Z'))/86400000))*1440:0;
+    const floor=resume?offset+timeToMin(resume.start):0;
+    let overnightFloor=0;
+    if(resume){
+      for(const q of Object.values(state.matches)){
+        if(!q.end||q.wo!=='NONE')continue;
+        if(![resolveSeedToTeam(q.srcA),resolveSeedToTeam(q.srcB)].some(t=>t&&(t.id===tA?.id||t.id===tB?.id)))continue;
+        const date=q.endTs?new Date(q.endTs):null;
+        const day=date?Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()):Date.parse(state.date+'T00:00:00Z');
+        const endOffset=Math.round((day-Date.parse(state.date+'T00:00:00Z'))/86400000)*1440;
+        if(endOffset<offset)overnightFloor=Math.max(overnightFloor,endOffset+timeToMin(q.end)+720);
+      }
+    }
+    const startM = Math.max(courtFreeAt[chosen.id], rA, rB, nowM, floor, overnightFloor);
+    m.court = chosen.id; m.courtName = chosen.name; m.estStartMin = startM; m.estTime = (startM>=1440?'J+'+Math.floor(startM/1440)+' · ':'')+minToTime(startM);
     m.restEndMin = Math.max(rA, rB); m.isResting = !!(tA && tB && !m.waiver && m.restEndMin > nowM);
     courtFreeAt[chosen.id] = startM + dur;
     if (tA) { teamBusyUntil[tA.id] = startM + dur; teamRestUntil[tA.id] = startM + dur + rest; }
@@ -1235,6 +1249,8 @@ function actualMatchAvailability(m) {
 function startMatch(id) {
   const m=state.matches[id]; if(!m||m.start||m.end||m.winner||m.wo!=='NONE')return;
   const now=timeToMin(nowTimeStr());
+  const resume=(state.extraCompetitionDays||[]).find(d=>d.date===state.resumeCompetitionDate);
+  if(resume){const d=new Date();const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(today<resume.date||(today===resume.date&&now<timeToMin(resume.start))){alert('Rencontre reportée : reprise le '+resume.date+' à '+resume.start+'.');return;}}
   if(now<420){alert('FFT : aucun lancement de rencontre avant 07h00.');return;}
   const a=actualMatchAvailability(m);
   if(a.unresolved||a.busy){alert('Rencontre impossible : paire non déterminée ou déjà en jeu.');return;}
@@ -1990,7 +2006,15 @@ function renderCompetitionDays(){
     const remove=document.createElement('button');remove.className='btn btn-outline btn-sm';remove.textContent='Retirer';remove.onclick=()=>{if(confirm('Retirer cette journée prévisionnelle ? Les résultats restent conservés.')){days.splice(i,1);saveState();renderAll();}};
     row.append(label,date,time,remove);box.append(row);
   });
-  const note=document.createElement('small');note.textContent='Configuration prévisionnelle : le report des matchs sera intégré dans une prochaine étape.';box.append(note);
+  if(days.length){
+    const select=document.createElement('select');select.style.marginTop='8px';
+    const initial=document.createElement('option');initial.value='';initial.textContent='Jour 1 — programmation initiale';select.append(initial);
+    days.forEach(day=>{const o=document.createElement('option');o.value=day.date;o.textContent='Reprise le '+day.date+' à '+day.start;select.append(o);});
+    select.value=state.resumeCompetitionDate||'';
+    select.onchange=()=>{if(!confirm('Reprogrammer les rencontres non commencées ? Les résultats restent inchangés.')){renderCompetitionDays();return;}state.resumeCompetitionDate=select.value;saveState();renderAll();};
+    const label=document.createElement('label');label.textContent='Reporter les rencontres restantes';box.append(label,select);
+  }
+  const note=document.createElement('small');note.textContent='Report prévisionnel manuel. Vérifier les repos et les horaires avant reprise.';box.append(note);
 }
 function addCompetitionDay(){
   if(!state.date){alert('Renseignez d’abord la date du tournoi.');return;}
