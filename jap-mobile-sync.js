@@ -16,7 +16,7 @@
     return {name:state.name||'Tournoi JAP',date:state.date||'',category:state.cat||'',genre:state.genre||'',updatedAt:Date.now(),teams,matches,ranking,standings,announcements:(state.japAnnouncements||[]).slice(-10)};
   }
   let publishTimer=null;
-  async function publish(){
+  async function publish(force=false){
     const cfg=load();if(!cfg.endpoint||!cfg.secret||!cfg.room)return;
     const data=snapshot();if(!data)return;
     const lastKey=LAST+'_'+cfg.room;
@@ -32,14 +32,16 @@
     data.events=events.slice(-30);
     const compact={...data};
     const fingerprint=JSON.stringify({...compact,updatedAt:0});
-    if(localStorage.getItem('jap_mobile_fingerprint_'+cfg.room)===fingerprint)return;
+    if(!force && localStorage.getItem('jap_mobile_fingerprint_'+cfg.room)===fingerprint)return;
+    if(force && $('japMobileSyncStatus')) $('japMobileSyncStatus').textContent='Publication en cours…';
     try{
       const res=await fetch(cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room),{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.secret},body:JSON.stringify(compact)});
       if(!res.ok)throw new Error('HTTP '+res.status);
       localStorage.setItem(lastKey,JSON.stringify({matches:Object.fromEntries(data.matches.map(m=>[m.id,{done:m.done}])),events:data.events}));
       localStorage.setItem('jap_mobile_fingerprint_'+cfg.room,fingerprint);
       if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Espace joueurs synchronisé · '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
-    }catch(e){if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Synchronisation indisponible · vérifier la configuration';console.warn('[JAP Mobile]',e);}
+          if(force){const check=await fetch(cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room),{cache:'no-store'});if(!check.ok)throw new Error('Lecture HTTP '+check.status);const remote=await check.json();const verified=remote.updatedAt===data.updatedAt;const message=verified?'Publication confirmée par lecture du serveur.':'Envoi accepté, mais le serveur renvoie une autre version. Réessayer après quelques instants.';if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent=message;alert(message);}
+    }catch(e){if(force)alert('Publication ou vérification impossible : '+e.message);if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Synchronisation indisponible · vérifier la configuration';console.warn('[JAP Mobile]',e);}
   }
   function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
   function openSetup(){
@@ -64,7 +66,7 @@
   window.regeneratePlayerRoom=function(){if($('japMobileRoom'))$('japMobileRoom').value=roomCode();};
   window.printPlayerPortalQR=function(){const host=$('japMobileQr');if(!host||!host.querySelector('canvas, img'))return alert('Enregistre d’abord la configuration pour créer le QR code.');const canvas=host.querySelector('canvas'),img=host.querySelector('img'),src=img?.src||(canvas?canvas.toDataURL('image/png'):'');const w=window.open('','_blank','width=600,height=700');if(!w)return;w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR JAP</title><body style="font-family:Arial,sans-serif;text-align:center;padding:35px;color:#263b50"><h1>'+esc(state.name||'Tournoi JAP')+'</h1><p>Scannez pour accéder à l’espace joueurs</p><img src="'+src+'" style="width:320px;height:320px"><p>Horaires · Terrains · Résultats · Classements</p></body></html>');w.document.close();w.focus();w.print();};
   window.savePlayerPortalSetup=function(){const cfg={endpoint:$('japMobileEndpoint').value.trim(),secret:$('japMobileSecret').value.trim(),room:$('japMobileRoom').value.trim().toUpperCase()};if(!cfg.endpoint||!cfg.secret||!cfg.room){alert('Renseigne l’adresse du service, la clé administrateur et le code du tournoi.');return;}try{new URL(cfg.endpoint)}catch(e){alert('Adresse du service invalide.');return;}save(cfg);drawQR();publish();};
-  window.publishPlayerPortalNow=publish;
+  window.publishPlayerPortalNow=()=>publish(true);
 
   // Synchronisation privée explicite : aucune donnée complète n'est envoyée automatiquement.
   const privateRevisionKey=room=>'jap_private_revision_v1_'+room;
