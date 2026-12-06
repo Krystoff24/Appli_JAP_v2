@@ -1147,7 +1147,7 @@ function renderDailyFormatCheck(struct) {
     const teams=[resolveSeedToTeam(m.srcA),resolveSeedToTeam(m.srcB)];
     if(teams.some(t=>!t))unresolved++;
     for(const t of teams.filter(Boolean)){
-      if(!byTeam.has(t.id))byTeam.set(t.id,{label:getLabelForCode(teams[0]===t?m.srcA:m.srcB),formats:[]});
+      if(!byTeam.has(t.id))byTeam.set(t.id,{label:getLabelForCode(teams[0]===t?m.srcA:m.srcB).replace(/<[^>]*>/g,''),formats:[]});
       byTeam.get(t.id).formats.push(m.format);
     }
   }
@@ -1156,7 +1156,7 @@ function renderDailyFormatCheck(struct) {
   let count=0;
   for(const t of byTeam.values()){
     const issue=dailyFormatIssue(t.formats);if(!issue)continue;
-    count++;const p=document.createElement('div');p.style.marginTop='6px';p.textContent=t.label+' : '+issue+' ('+t.formats.join(', ')+')';box.append(p);
+    count++;const p=document.createElement('div');p.style.marginTop='8px';p.style.color='var(--danger)';p.style.fontWeight='600';p.textContent='⚠ '+t.label+' : '+issue+' ('+t.formats.join(', ')+')';box.append(p);
   }
   const note=document.createElement('div');note.style.marginTop='6px';note.textContent=(count?count+' paire(s) à vérifier. ':'Aucune incompatibilité détectée parmi les rencontres attribuées. ')+(unresolved?unresolved+' rencontre(s) avec qualifiés inconnus : contrôle incomplet. ':'')+' Les forfaits sont exclus. Formats E/F conseillés à partir de 7 matchs.';box.append(note);
 }
