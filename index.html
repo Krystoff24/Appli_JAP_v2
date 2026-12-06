@@ -747,10 +747,10 @@ const DEFAULT_FORMATS = {
 };
 
 const DEFAULT_BAREMES = {
-  'P25':   { t4_7: new Array(25,18,12,8,5,3,2), t8_15: new Array(25,18,12,9,6,5,4,3,2,1,1,1,1,1,1), t16: new Array(25,18,12,9,6,5,4,3,2,2,1,1,1,1,1,1) },
-  'P50':   { t4_7: new Array(50,35,25,18,12,8,5), t8_15: new Array(50,35,25,18,14,11,9,7,5,4,3,2,2,1,1), t16: new Array(50,35,25,18,14,11,9,7,5,4,3,2,2,1,1,1) },
-  'P100':  { t4_7: new Array(100,80,70,60,50,40,30), t8_15: new Array(100,80,70,60,50,45,40,35,30,25,20,15,12,10,8), t16: new Array(100,80,70,60,50,45,40,35,30,25,20,18,15,12,10,8) },
-  'P250':  { t4_7: new Array(250,200,175,150,125,100,75), t8_15: new Array(250,200,175,150,125,110,95,80,65,55,45,35,25,20,15), t16: new Array(250,200,175,150,125,110,95,80,65,55,45,40,35,30,25,20) },
+  'P25': { t4_8: [25,20,15,9,6,4,2,1], t9_12: [25,20,16,14,10,8,7,6,4,3,2,1], t13_16: [25,20,17,15,14,13,12,11,8,7,6,5,4,3,2,1] },
+  'P50': { t4_8: [50,40,30,20,13,5,3,1], t9_12: [50,40,33,28,20,15,10,5,3,2,1,1], t13_16: [50,40,35,30,25,23,20,15,13,11,9,8,5,3,2,1] },
+  'P100': { t4_8: [100,80,60,40,25,10,5,1], t9_12: [100,80,65,55,40,30,20,10,5,3,2,1], t13_16: [100,80,70,60,50,45,40,30,25,21,18,15,10,5,3,1] },
+  'P250': { t4_8: [250,200,150,100,63,25,13,3], t9_12: [250,200,165,140,100,75,50,25,13,8,5,3], t13_16: [250,200,175,150,125,115,100,75,63,53,45,38,25,13,8,3] },
   'P500':  { t4_7: new Array(500,400,350,300,250,200,150), t8_15: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55), t16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45), dames16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45) },
   'P1000': { t4_7: new Array(1000,800,700,600,500,400,300), t8_15: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110), t16: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110,90) },
   'P2000': { t4_7: new Array(2000,1600,1400,1200,1000,800,600), t8_15: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220), t16: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220,180) },
@@ -807,7 +807,7 @@ function applyCompactBaremesText(rawTxt) {
     const nums = (f.at(2) || '').split(',').map(x => Number(x) || 0).filter((_, idx) => idx < 16);
     if (!cat || !nums.length) return;
     if (!state.baremes[cat]) state.baremes[cat] = { t4_7: new Array(), t8_15: new Array(), t16: new Array() };
-    const key = gr === '4-7' ? 't4_7' : (gr === '8-15' ? 't8_15' : (gr === 'D16' ? 'dames16' : 't16'));
+    const key = gr === '4-8' ? 't4_8' : gr === '9-12' ? 't9_12' : gr === '13-16' ? 't13_16' : gr === '4-7' ? 't4_7' : (gr === '8-15' ? 't8_15' : (gr === 'D16' ? 'dames16' : 't16'));
     state.baremes[cat][key] = nums; count++;
   });
   if (count > 0) saveState();
@@ -1268,6 +1268,10 @@ function renderWhere() {
 
 function getActiveBaremeArray() {
   const b = state.baremes[state.cat] || state.baremes['P100'];
+  if (DEFAULT_BAREMES[state.cat]?.t4_8) {
+    const key = state.size <= 8 ? 't4_8' : state.size <= 12 ? 't9_12' : 't13_16';
+    return b[key] || DEFAULT_BAREMES[state.cat][key];
+  }
   if (state.size <= 7) return b.t4_7;
   if (state.size <= 15) return b.t8_15;
   return (state.cat === 'P500' && state.genre === 'Dames' && b.dames16) ? b.dames16 : b.t16;
@@ -1354,6 +1358,10 @@ function buildCompactBaremesPayload() {
   const rows = new Array();
   Object.keys(state.baremes).forEach(cat => {
     const b = state.baremes[cat];
+    if (DEFAULT_BAREMES[cat]?.t4_8) {
+      for (const [key,label] of [['t4_8','4-8'],['t9_12','9-12'],['t13_16','13-16']]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join('|'));
+      return;
+    }
     if (b.t4_7) rows.push(`${cat}|4-7|${b.t4_7.join(',')}`);
     if (b.t8_15) rows.push(`${cat}|8-15|${b.t8_15.join(',')}`);
     if (b.t16) rows.push(`${cat}|16|${b.t16.join(',')}`);
@@ -1620,10 +1628,14 @@ function importPairsCSV(evt) {
 }
 
 function downloadBaremesTemplate() {
-  const header = 'Categorie;Grille(4-7/8-15/16/D16);1er;2e;3e;4e;5e;6e;7e;8e;9e;10e;11e;12e;13e;14e;15e;16e\n';
+  const header = 'Categorie;Grille(4-8/9-12/13-16 ou anciennes catégories);1er;2e;3e;4e;5e;6e;7e;8e;9e;10e;11e;12e;13e;14e;15e;16e\n';
   const rows = new Array();
   Object.keys(state.baremes).forEach(cat => {
     const b = state.baremes[cat];
+    if (DEFAULT_BAREMES[cat]?.t4_8) {
+      for (const [key,label] of [['t4_8','4-8'],['t9_12','9-12'],['t13_16','13-16']]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join(';'));
+      return;
+    }
     if (b.t4_7) rows.push(`${cat};4-7;${b.t4_7.join(';')}`);
     if (b.t8_15) rows.push(`${cat};8-15;${b.t8_15.join(';')}`);
     if (b.t16) rows.push(`${cat};16;${b.t16.join(';')}`);
@@ -1711,7 +1723,8 @@ function swapReserve(rIdx) {
 }
 function updateBaremeVal(idx, val) {
   const b = state.baremes[state.cat];
-  const key = state.size <= 7 ? 't4_7' : (state.size <= 15 ? 't8_15' : (state.cat === 'P500' && state.genre === 'Dames' && b.dames16 ? 'dames16' : 't16'));
+  const key = DEFAULT_BAREMES[state.cat]?.t4_8 ? (state.size <= 8 ? 't4_8' : state.size <= 12 ? 't9_12' : 't13_16') : state.size <= 7 ? 't4_7' : (state.size <= 15 ? 't8_15' : (state.cat === 'P500' && state.genre === 'Dames' && b.dames16 ? 'dames16' : 't16'));
+  if (!b[key]) b[key] = [...DEFAULT_BAREMES[state.cat][key]];
   b[key].splice(idx, 1, Number(val) || 0); saveState(); renderRanking();
 }
 function renderConfig() {
