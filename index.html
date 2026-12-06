@@ -882,8 +882,16 @@ function applyWOScore(m) {
   const score=getWOScore(m);if(score){m.scoreA=score.a;m.scoreB=score.b;}
 }
 function computePoolRanking(poolId, members, poolMatches) {
+  const excluded=new Set(poolMatches.filter(m=>m && m.woJustification==='unjustified' && /^WO(?:_GEN)?_[AB]$/.test(m.wo)).map(m=>/_A$/.test(m.wo)?m.srcA:m.srcB));
+  // Derived results only: preserve the original on-court scores.
+  poolMatches=poolMatches.map(m=>{
+    if(!m)return m;
+    const a=excluded.has(m.srcA),b=excluded.has(m.srcB);
+    if(a===b)return m;
+    return {...m,wo:a?'WO_A':'WO_B',winner:a?'B':'A',woJustification:'unjustified'};
+  });
   const stats = {};
-  members.forEach(m => { stats[m] = { code: m, pts: 0, setsDiff: 0, gamesDiff: 0, played: 0 }; });
+  members.forEach(m => { stats[m] = { code: m, pts: 0, setsDiff: 0, gamesDiff: 0, played: 0, excluded:excluded.has(m) }; });
   poolMatches.forEach(m => {
     if (!m || !m.winner) return;
     const sA = stats[m.srcA], sB = stats[m.srcB]; if (!sA || !sB) return;
@@ -902,7 +910,7 @@ function computePoolRanking(poolId, members, poolMatches) {
       sA.gamesDiff += (p.gamesA - p.gamesB); sB.gamesDiff += (p.gamesB - p.gamesA);
     }
   });
-  const cmp=(a,b)=>b.pts-a.pts || b.setsDiff-a.setsDiff || b.gamesDiff-a.gamesDiff;
+  const cmp=(a,b)=>Number(a.excluded)-Number(b.excluded) || b.pts-a.pts || b.setsDiff-a.setsDiff || b.gamesDiff-a.gamesDiff;
   const ordered=Object.values(stats).sort(cmp), result=[];
   for(let i=0;i<ordered.length;){
     let j=i+1; while(j<ordered.length && !cmp(ordered[i],ordered[j])) j++;
@@ -1363,9 +1371,10 @@ function getRankingData() {
     }
     if (state.size === 13 && p.id === 'PA') { const t5 = resolveSeedToTeam(p.liveRanking.at(4)?.code); if (t5) slots[13] = { team: t5, note: '5e Poule A' }; }
   });
+  const excludedTeams=new Set(struct.pools.flatMap(p=>(p.liveRanking||[]).filter(r=>r.excluded).map(r=>resolveSeedToTeam(r.code)?.id)).filter(id=>id!=null));
   const rows = new Array();
   for (let pos = 1; pos <= state.size; pos++) {
-    const s = slots[pos], pts = s && !s.woGen ? (bareme.at(pos - 1) || 0) : 0;
+    const s = slots[pos], pts = s && !s.woGen && !excludedTeams.has(s.team.id) ? (bareme.at(pos - 1) || 0) : 0;
     rows.push({ place: pos, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note : '-', pts: s ? pts : '-' });
   }
   return rows;
@@ -1381,7 +1390,7 @@ function renderBracketNodeHtml(id) {
 function renderBracketsHtml() {
   if (state.size === 6) {
     const pools = finalizeSchedule().pools;
-    const poolHtml = pools.map(p => `<div class="bracket-col" style="min-width:0;"><div style="font-weight:800;text-align:center;padding:8px;background:var(--primary);color:white;border-radius:8px 8px 0 0;">${p.name}</div><div style="border:1px solid var(--border);border-radius:0 0 8px 8px;padding:8px;">${p.allDone && (p.liveRanking || []).some(r=>r.requiresDraw) ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:8px" onclick="drawPoolTies('${p.id}')">Tirage FFT requis</button>` : ''}${(p.liveRanking || []).map((r,i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);"><span><strong>${i+1}.</strong> ${getLabelForCode(r.code)}</span><span style="text-align:right;white-space:nowrap"><strong>${r.pts} pts</strong><small style="display:block;color:var(--muted)">Sets ${r.setsDiff>0?'+':''}${r.setsDiff} · Jeux ${r.gamesDiff>0?'+':''}${r.gamesDiff}</small>${p.allDone && r.requiresDraw ? '<small style="display:block;color:var(--muted)">À départager</small>' : ''}</span></div>`).join('')}</div></div>`).join('');
+    const poolHtml = pools.map(p => `<div class="bracket-col" style="min-width:0;"><div style="font-weight:800;text-align:center;padding:8px;background:var(--primary);color:white;border-radius:8px 8px 0 0;">${p.name}</div><div style="border:1px solid var(--border);border-radius:0 0 8px 8px;padding:8px;">${p.allDone && (p.liveRanking || []).some(r=>r.requiresDraw) ? `<button class="btn btn-outline btn-sm" style="width:100%;margin-bottom:8px" onclick="drawPoolTies('${p.id}')">Tirage FFT requis</button>` : ''}${(p.liveRanking || []).map((r,i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 4px;border-bottom:1px solid var(--border);"><span><strong>${i+1}.</strong> ${getLabelForCode(r.code)}${r.excluded?' · WO non justifié':''}</span><span style="text-align:right;white-space:nowrap"><strong>${r.pts} pts</strong><small style="display:block;color:var(--muted)">Sets ${r.setsDiff>0?'+':''}${r.setsDiff} · Jeux ${r.gamesDiff>0?'+':''}${r.gamesDiff}</small>${p.allDone && r.requiresDraw ? '<small style="display:block;color:var(--muted)">À départager</small>' : ''}</span></div>`).join('')}</div></div>`).join('');
     const finalsHtml = new Array('F5','F3','F1').map(id => renderBracketNodeHtml(id)).join('');
     return `<div class="card"><div class="card-title"><span>🌳 Parcours vers le classement final (6 équipes)</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;align-items:start;"><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Phase de poules</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">${poolHtml}</div></div><div><div style="font-weight:800;text-align:center;margin:4px 0 8px;">Matchs de classement</div><div style="display:grid;gap:8px;">${finalsHtml}</div></div></div></div>`;
   }
