@@ -2017,6 +2017,15 @@ function renderConfig() {
     const min=courtMinimums[state.cat];
     if(count<min)warnings.push('Pistes actives : '+count+' / '+min+' minimum — '+(min-count)+' piste(s) manquante(s).');
   }
+  const maxDays={P25:1,P50:3,P100:3,P250:3,P500:3,P1000:3,P2000:2.5,P3000:2.5}[state.cat];
+  const dates=[state.date,...(Array.isArray(state.extraCompetitionDays)?state.extraCompetitionDays.map(d=>d.date):[])].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort();
+  if(maxDays&&['Dames','Messieurs','Mixte'].includes(state.genre)&&dates.length){
+    const span=1+Math.round((Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000);
+    if(span>Math.ceil(maxDays)){
+      const excess=span-Math.ceil(maxDays);
+      warnings.push('Durée prévue : '+span+' jours calendaires / '+String(maxDays).replace('.',',')+' maximum. '+(excess>2?'Dépassement supérieur à deux journées : vérifier la situation avec la Ligue.':'En cas de mauvais temps, prolongation de deux journées maximum ; contacter la Ligue pour toute demande de report.'));
+    }else if(maxDays===2.5&&span===3)warnings.push('Durée prévue sur trois dates : vérifier la limite de 2,5 jours (horaires de fin non renseignés).');
+  }
   const invalid=getTournamentStructure(state.size).nodes.filter(n=>{const m=state.matches[n.id];return m&&!(m.wo&&m.wo!=='NONE')&&!seniorAllowedFormats(n).includes(m.format);});
   if(invalid.length)warnings.push('Formats incompatibles : '+invalid.map(n=>n.tour+' ('+state.matches[n.id].format+' ; autorisés : '+seniorAllowedFormats(n).join('/')+')').join(' ; '));
   alertBox.style.display=warnings.length?'block':'none';
