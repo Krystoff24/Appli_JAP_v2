@@ -1206,6 +1206,11 @@ function saveMatchModal() {
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
   if ((m.winner || m.wo !== 'NONE') && !m.end) m.end = nowTimeStr();
+  if (!m.autoGeneralWO) {
+    const t = m.wo === 'WO_GEN_A' ? resolveSeedToTeam(m.srcA) : m.wo === 'WO_GEN_B' ? resolveSeedToTeam(m.srcB) : null;
+    if (t) m.generalWOTeamId = t.id;
+    else delete m.generalWOTeamId;
+  }
   propagateGeneralWO();
   saveState(); closeModal(); renderAll();
 }
@@ -1216,7 +1221,15 @@ function propagateGeneralWO() {
     const m = state.matches[n.id];
     if (!m || m.autoGeneralWO || !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
     const t = resolveSeedToTeam(m.wo === 'WO_GEN_A' ? m.srcA : m.srcB);
-    if (t) withdrawn.add(t.id);
+    if (!m.generalWOTeamId && t) m.generalWOTeamId = t.id;
+    if (m.generalWOTeamId) withdrawn.add(m.generalWOTeamId);
+  }
+  // Rebuild only automatically generated results, never manually entered results.
+  for (const n of nodes) {
+    const m = state.matches[n.id];
+    if (!m || !m.autoGeneralWO) continue;
+    Object.assign(m, {wo:'NONE', winner:'', end:'', autoGeneralWO:false});
+    delete m.generalWOTeamId;
   }
   for (const n of nodes) {
     const m = state.matches[n.id];
@@ -1229,6 +1242,7 @@ function propagateGeneralWO() {
     m.winner = wa ? 'B' : 'A';
     m.end = nowTimeStr();
     m.autoGeneralWO = true;
+    m.generalWOTeamId = wa ? a.id : b.id;
   }
 }
 function renderWhere() {
