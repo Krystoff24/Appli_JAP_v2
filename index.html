@@ -1250,7 +1250,7 @@ function startMatch(id) {
   const m=state.matches[id]; if(!m||m.start||m.end||m.winner||m.wo!=='NONE')return;
   const now=timeToMin(nowTimeStr());
   const resume=(state.extraCompetitionDays||[]).find(d=>d.date===state.resumeCompetitionDate);
-  if(resume){const d=new Date();const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(today<resume.date||(today===resume.date&&now<timeToMin(resume.start))){alert('Rencontre reportée : reprise le '+resume.date+' à '+resume.start+'.');return;}}
+  if(resume){const d=new Date();const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(today<resume.date||(today===resume.date&&now<timeToMin(resume.start))){alert('Rencontre reportée : reprise le '+competitionDateLabel(resume.date)+' à '+resume.start+'.');return;}}
   if(now<420){alert('FFT : aucun lancement de rencontre avant 07h00.');return;}
   const a=actualMatchAvailability(m);
   if(a.unresolved||a.busy){alert('Rencontre impossible : paire non déterminée ou déjà en jeu.');return;}
@@ -1991,11 +1991,12 @@ function renderConfig() {
   document.getElementById('courtsList').innerHTML = state.courts.map((c, i) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #f1f5f9;"><label style="margin:0; flex:1;"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCourt(${i}, this.checked)"> <strong>${c.name}</strong></label><span style="font-size:0.75rem; color:var(--muted);">Dispo :</span><input type="time" value="${c.open}" style="width:105px; padding:4px;" onchange="setCourtOpen(${i}, this.value)"></div>`).join('');
 }
 
+function competitionDateLabel(value){return /^\d{4}-\d{2}-\d{2}$/.test(value||'')?value.split('-').reverse().join('/'):value;}
 function renderCompetitionDays(){
   const box=document.getElementById('competitionDaysEditor');if(!box)return;
   box.replaceChildren();
   const days=Array.isArray(state.extraCompetitionDays)?state.extraCompetitionDays:[];
-  const first=document.createElement('div');first.textContent='Jour 1 : '+(state.date||'date du tournoi')+' — '+state.startTime;box.append(first);
+  const first=document.createElement('div');first.textContent='Jour 1 : '+(competitionDateLabel(state.date)||'date du tournoi')+' — '+state.startTime;box.append(first);
   days.forEach((day,i)=>{
     const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0';
     const label=document.createElement('strong');label.textContent='Jour '+(i+2);
@@ -2009,7 +2010,7 @@ function renderCompetitionDays(){
   if(days.length){
     const select=document.createElement('select');select.style.marginTop='8px';
     const initial=document.createElement('option');initial.value='';initial.textContent='Jour 1 — programmation initiale';select.append(initial);
-    days.forEach(day=>{const o=document.createElement('option');o.value=day.date;o.textContent='Reprise le '+day.date+' à '+day.start;select.append(o);});
+    days.forEach(day=>{const o=document.createElement('option');o.value=day.date;o.textContent='Reprise le '+competitionDateLabel(day.date)+' à '+day.start;select.append(o);});
     select.value=state.resumeCompetitionDate||'';
     select.onchange=()=>{if(!confirm('Reprogrammer les rencontres non commencées ? Les résultats restent inchangés.')){renderCompetitionDays();return;}state.resumeCompetitionDate=select.value;saveState();renderAll();};
     const label=document.createElement('label');label.textContent='Reporter les rencontres restantes';box.append(label,select);
