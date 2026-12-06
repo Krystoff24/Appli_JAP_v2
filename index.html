@@ -508,6 +508,7 @@ table, table td, table th { color:#243447; }
   </div>
   <!-- ONGLET 2 : DIRECT & TERRAINS -->
   <div id="tab-direct" class="tab-content">
+    <div id="dailyFormatCheck" class="card" style="padding:12px;font-size:0.85rem;"></div>
     <div id="courtBoards" class="court-board-grid" aria-live="polite"></div>
     <div id="poolsStandingsBox"></div>
     <div style="display:flex; gap:6px; margin-bottom:10px;" class="no-tv no-print">
@@ -1129,8 +1130,39 @@ function renderCourtBoards(struct) {
   }).join('');
 }
 
+function dailyFormatIssue(formats) {
+  const n=formats.length,a=formats.filter(f=>/^A[12]$/.test(f)).length,b=formats.filter(f=>/^B[12]$/.test(f)).length,c=formats.filter(f=>/^[CD][12]$/.test(f)).length,e=formats.filter(f=>/^[EF]$/.test(f)).length;
+  if(n===3&&(e||a>2))return '3 matchs : aucun E/F et maximum 2 A';
+  if(n===4&&(e||a>2||c<1))return '4 matchs : aucun E/F, maximum 2 A et minimum 1 C/D';
+  if(n===5&&(a||e||b>2||c<3))return '5 matchs : aucun A/E/F, maximum 2 B et minimum 3 C/D';
+  if(n===6&&c!==6)return '6 matchs : exclusivement C/D';
+  if(n>=7&&c>2)return '7 matchs ou plus : maximum 2 C/D';
+  return '';
+}
+function renderDailyFormatCheck(struct) {
+  const box=document.getElementById('dailyFormatCheck');if(!box)return;
+  const byTeam=new Map();let unresolved=0;
+  for(const n of struct.nodes){
+    const m=state.matches[n.id];if(!m||(m.wo&&m.wo!=='NONE'))continue;
+    const teams=[resolveSeedToTeam(m.srcA),resolveSeedToTeam(m.srcB)];
+    if(teams.some(t=>!t))unresolved++;
+    for(const t of teams.filter(Boolean)){
+      if(!byTeam.has(t.id))byTeam.set(t.id,{label:getLabelForCode(teams[0]===t?m.srcA:m.srcB),formats:[]});
+      byTeam.get(t.id).formats.push(m.format);
+    }
+  }
+  box.replaceChildren();
+  const heading=document.createElement('strong');heading.textContent='Contrôle FFT — hypothèse tournoi sur une journée';box.append(heading);
+  let count=0;
+  for(const t of byTeam.values()){
+    const issue=dailyFormatIssue(t.formats);if(!issue)continue;
+    count++;const p=document.createElement('div');p.style.marginTop='6px';p.textContent=t.label+' : '+issue+' ('+t.formats.join(', ')+')';box.append(p);
+  }
+  const note=document.createElement('div');note.style.marginTop='6px';note.textContent=(count?count+' paire(s) à vérifier. ':'Aucune incompatibilité détectée parmi les rencontres attribuées. ')+(unresolved?unresolved+' rencontre(s) avec qualifiés inconnus : contrôle incomplet. ':'')+' Les forfaits sont exclus. Formats E/F conseillés à partir de 7 matchs.';box.append(note);
+}
 function renderDirect() {
   const struct = finalizeSchedule();
+  renderDailyFormatCheck(struct);
   renderCourtBoards(struct);
   const fStat = document.getElementById('filterDirect').value, fCourt = document.getElementById('filterCourt').value;
   const nowM = timeToMin(nowTimeStr());
