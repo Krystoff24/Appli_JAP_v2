@@ -751,10 +751,10 @@ const DEFAULT_BAREMES = {
   'P50': { t4_8: [50,40,30,20,13,5,3,1], t9_12: [50,40,33,28,20,15,10,5,3,2,1,1], t13_16: [50,40,35,30,25,23,20,15,13,11,9,8,5,3,2,1] },
   'P100': { t4_8: [100,80,60,40,25,10,5,1], t9_12: [100,80,65,55,40,30,20,10,5,3,2,1], t13_16: [100,80,70,60,50,45,40,30,25,21,18,15,10,5,3,1] },
   'P250': { t4_8: [250,200,150,100,63,25,13,3], t9_12: [250,200,165,140,100,75,50,25,13,8,5,3], t13_16: [250,200,175,150,125,115,100,75,63,53,45,38,25,13,8,3] },
-  'P500':  { t4_7: new Array(500,400,350,300,250,200,150), t8_15: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55), t16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45), dames16: new Array(500,400,350,300,250,220,200,180,150,130,110,90,75,65,55,45) },
-  'P1000': { t4_7: new Array(1000,800,700,600,500,400,300), t8_15: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110), t16: new Array(1000,800,700,600,500,440,400,360,300,260,220,180,150,130,110,90) },
-  'P2000': { t4_7: new Array(2000,1600,1400,1200,1000,800,600), t8_15: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220), t16: new Array(2000,1600,1400,1200,1000,880,800,720,600,520,440,360,300,260,220,180) },
-  'P3000': { t4_7: new Array(3000,2400,2100,1800,1500,1200,900), t8_15: new Array(3000,2400,2100,1800,1500,1320,1200,1080,900,780,660,540,450,390,330), t16: new Array(3000,2400,2100,1800,1500,1320,1200,1080,900,780,660,540,450,390,330,270) }
+  'P500': {"fftM":[500,425,375,350,300,290,280,270,225,215,205,195,185,175,165,155],"fftD":[500,425,375,350,300,275,250,225,190,180,170,160,150,140,130,120]},
+  'P1000': {"fftM":[1000,850,750,700,600,580,560,540,450,430,410,390,370,350,330,310],"fftD":[1000,850,750,700,600,550,500,450,380,360,340,320,300,280,260,240]},
+  'P2000': {"fftM":[2000,1700,1500,1400,1200,1160,1120,1080,900,860,820,780,740,700,660,620]},
+  'P3000': {"fftM":[3000,2550,2250,2100,1800,1740,1680,1620,1350,1290,1230,1170,1110,1050,990,930]}
 };
 
 function makeEmptyPlayer(label, rank) { return { name: label, rank: rank, lic: '', tel: '', club: false, minor: false, repLegal: '', medCert: false, paid: false, amount: 20, mode: 'CB' }; }
@@ -807,7 +807,7 @@ function applyCompactBaremesText(rawTxt) {
     const nums = (f.at(2) || '').split(',').map(x => Number(x) || 0).filter((_, idx) => idx < 16);
     if (!cat || !nums.length) return;
     if (!state.baremes[cat]) state.baremes[cat] = { t4_7: new Array(), t8_15: new Array(), t16: new Array() };
-    const key = gr === '4-8' ? 't4_8' : gr === '9-12' ? 't9_12' : gr === '13-16' ? 't13_16' : gr === '4-7' ? 't4_7' : (gr === '8-15' ? 't8_15' : (gr === 'D16' ? 'dames16' : 't16'));
+    const key = gr === 'FFT-M' ? 'fftM' : gr === 'FFT-D' ? 'fftD' : gr === '4-8' ? 't4_8' : gr === '9-12' ? 't9_12' : gr === '13-16' ? 't13_16' : gr === '4-7' ? 't4_7' : (gr === '8-15' ? 't8_15' : (gr === 'D16' ? 'dames16' : 't16'));
     state.baremes[cat][key] = nums; count++;
   });
   if (count > 0) saveState();
@@ -1272,6 +1272,10 @@ function getActiveBaremeArray() {
     const key = state.size <= 8 ? 't4_8' : state.size <= 12 ? 't9_12' : 't13_16';
     return b[key] || DEFAULT_BAREMES[state.cat][key];
   }
+  if (DEFAULT_BAREMES[state.cat]?.fftM) {
+    const key = state.genre === 'Dames' && DEFAULT_BAREMES[state.cat].fftD ? 'fftD' : 'fftM';
+    return b[key] || DEFAULT_BAREMES[state.cat][key];
+  }
   if (state.size <= 7) return b.t4_7;
   if (state.size <= 15) return b.t8_15;
   return (state.cat === 'P500' && state.genre === 'Dames' && b.dames16) ? b.dames16 : b.t16;
@@ -1360,6 +1364,10 @@ function buildCompactBaremesPayload() {
     const b = state.baremes[cat];
     if (DEFAULT_BAREMES[cat]?.t4_8) {
       for (const [key,label] of [['t4_8','4-8'],['t9_12','9-12'],['t13_16','13-16']]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join('|'));
+      return;
+    }
+    if (DEFAULT_BAREMES[cat]?.fftM) {
+      for (const [key,label] of [['fftM','FFT-M'],['fftD','FFT-D']]) if (DEFAULT_BAREMES[cat][key]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join('|'));
       return;
     }
     if (b.t4_7) rows.push(`${cat}|4-7|${b.t4_7.join(',')}`);
@@ -1628,12 +1636,16 @@ function importPairsCSV(evt) {
 }
 
 function downloadBaremesTemplate() {
-  const header = 'Categorie;Grille(4-8/9-12/13-16 ou anciennes catégories);1er;2e;3e;4e;5e;6e;7e;8e;9e;10e;11e;12e;13e;14e;15e;16e\n';
+  const header = 'Categorie;Grille(4-8/9-12/13-16/FFT-M/FFT-D);1er;2e;3e;4e;5e;6e;7e;8e;9e;10e;11e;12e;13e;14e;15e;16e\n';
   const rows = new Array();
   Object.keys(state.baremes).forEach(cat => {
     const b = state.baremes[cat];
     if (DEFAULT_BAREMES[cat]?.t4_8) {
       for (const [key,label] of [['t4_8','4-8'],['t9_12','9-12'],['t13_16','13-16']]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join(';'));
+      return;
+    }
+    if (DEFAULT_BAREMES[cat]?.fftM) {
+      for (const [key,label] of [['fftM','FFT-M'],['fftD','FFT-D']]) if (DEFAULT_BAREMES[cat][key]) rows.push([cat,label,...(b[key] || DEFAULT_BAREMES[cat][key])].join(';'));
       return;
     }
     if (b.t4_7) rows.push(`${cat};4-7;${b.t4_7.join(';')}`);
@@ -1723,7 +1735,7 @@ function swapReserve(rIdx) {
 }
 function updateBaremeVal(idx, val) {
   const b = state.baremes[state.cat];
-  const key = DEFAULT_BAREMES[state.cat]?.t4_8 ? (state.size <= 8 ? 't4_8' : state.size <= 12 ? 't9_12' : 't13_16') : state.size <= 7 ? 't4_7' : (state.size <= 15 ? 't8_15' : (state.cat === 'P500' && state.genre === 'Dames' && b.dames16 ? 'dames16' : 't16'));
+  const key = DEFAULT_BAREMES[state.cat]?.fftM ? (state.genre === 'Dames' && DEFAULT_BAREMES[state.cat].fftD ? 'fftD' : 'fftM') : DEFAULT_BAREMES[state.cat]?.t4_8 ? (state.size <= 8 ? 't4_8' : state.size <= 12 ? 't9_12' : 't13_16') : state.size <= 7 ? 't4_7' : (state.size <= 15 ? 't8_15' : (state.cat === 'P500' && state.genre === 'Dames' && b.dames16 ? 'dames16' : 't16'));
   if (!b[key]) b[key] = [...DEFAULT_BAREMES[state.cat][key]];
   b[key].splice(idx, 1, Number(val) || 0); saveState(); renderRanking();
 }
