@@ -877,8 +877,8 @@ function computePoolRanking(poolId, members, poolMatches) {
     if (!m || !m.winner) return;
     const sA = stats[m.srcA], sB = stats[m.srcB]; if (!sA || !sB) return;
     sA.played++; sB.played++;
-    if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') { sB.pts += 2; sB.setsDiff += 2; sA.setsDiff -= 2; sB.gamesDiff += 12; sA.gamesDiff -= 12; }
-    else if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') { sA.pts += 2; sA.setsDiff += 2; sB.setsDiff -= 2; sA.gamesDiff += 12; sB.gamesDiff -= 12; }
+    if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') { sB.pts += 2; sA.pts -= 2; sB.setsDiff += 2; sA.setsDiff -= 2; sB.gamesDiff += 12; sA.gamesDiff -= 12; }
+    else if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') { sA.pts += 2; sB.pts -= 2; sA.setsDiff += 2; sB.setsDiff -= 2; sA.gamesDiff += 12; sB.gamesDiff -= 12; }
     else {
       const p = parseScoreSets(m.scoreA, m.scoreB, m.format);
       if (m.winner === 'A') { sA.pts += 2; sB.pts += 1; } else { sB.pts += 2; sA.pts += 1; }
@@ -1266,7 +1266,7 @@ function getRankingData() {
     if (n.rankW && n.rankL) {
       const wT = resolveSeedToTeam(m.winner === 'A' ? m.srcA : m.srcB), lT = resolveSeedToTeam(m.winner === 'A' ? m.srcB : m.srcA);
       const scTxt = m.wo !== 'NONE' ? m.wo : `${m.scoreA}/${m.scoreB}`;
-      if (wT) slots[n.rankW] = { team: wT, note: `${n.tour} (${scTxt})`, woGen: m.wo.startsWith('WO_GEN') };
+      if (wT) slots[n.rankW] = { team: wT, note: `${n.tour} (${scTxt})`, woGen: false };
       if (lT) slots[n.rankL] = { team: lT, note: `${n.tour} (${scTxt})`, woGen: (m.wo === 'WO_GEN_A' && m.winner === 'B') || (m.wo === 'WO_GEN_B' && m.winner === 'A') };
     }
   });
