@@ -480,6 +480,7 @@ table, table td, table th { color:#243447; }
       <div class="grid-2" style="margin-top:6px;">
         <div><label>Catégorie</label><select id="cfgCat" onchange="updateConfig()"><option value="P25">P25</option><option value="P50">P50</option><option value="P100" selected>P100</option><option value="P250">P250</option><option value="P500">P500</option><option value="P1000">P1000</option><option value="P2000">P2000</option><option value="P3000">P3000</option></select></div>
         <div><label>Épreuve</label><select id="cfgGenre" onchange="updateConfig()"><option value="Messieurs">Messieurs</option><option value="Dames">Dames</option><option value="Mixte">Mixte</option><option value="Jeunes">Jeunes</option></select></div>
+        <div id="femaleParticipationConfig" style="display:none"><label><input type="checkbox" id="cfgFemaleParticipation" onchange="setFemaleParticipation(this.checked)"> Participation féminine autorisée (ADOC)</label></div>
       </div>
       <div class="grid-3" style="margin-top:6px;">
         <div><label>Tarif Ext. (€)</label><input type="number" id="cfgFee" value="20" onchange="updateConfig()"></div>
@@ -2028,16 +2029,28 @@ function femaleEquivalentLabel(p){
   const eq=femaleEquivalentRank(p);
   return eq===null?'Équivalence Messieurs non calculée : vérifier le rang NC dans MOJA. Poids provisoire sur rang saisi.':'Équivalence Messieurs : '+eq.toLocaleString('fr-FR')+(Number(p.rank)>=11&&Number(p.rank)<=30?' (tableau FFT provisoire)':'');
 }
+function femaleParticipationCategory(){return ['P25','P50','P100','P250','P500','P1000'].includes(state.cat);}
+function setFemaleParticipation(value){
+  if(sportingEntriesLocked()){alert('Tournoi commencé : autorisation féminine verrouillée.');renderConfig();return;}
+  state.femaleParticipationAuthorized=!!value;saveState();renderAll();
+}
 function playerCutWarning(p){
   const cuts={P25:{H:30000,F:3000},P50:{H:10000,F:1000},P100:{H:5000,F:500},P250:{H:1000,F:100}};
-  if(!cuts[state.cat]||state.genre==='Jeunes'||(state.genre==='Mixte'&&state.cat==='P250'))return '';
+  if(state.genre==='Jeunes')return '';
   const sex=normalizePlayerSex(p.sex);
-  if(!sex)return 'CUT FFT : sexe non renseigné, contrôle impossible.';
-  if(state.genre==='Messieurs'&&sex==='F')return 'CUT FFT : participation féminine en épreuve Messieurs à vérifier (équivalence non intégrée).';
-  if(state.genre==='Dames'&&sex==='H')return 'FFT : joueur masculin en épreuve Dames, inscription à vérifier.';
-  const rank=Number(p.rank),limit=cuts[state.cat][sex];
+  if(!sex)return 'FFT : sexe non renseigné, contrôle impossible.';
+  if(state.genre==='Dames'&&sex==='H')return 'FFT : joueur masculin en épreuve Dames.';
+  let rank=Number(p.rank),cutSex=sex;
+  if(state.genre==='Messieurs'&&sex==='F'){
+    if(!femaleParticipationCategory())return 'FFT : participation féminine non autorisée dans cette catégorie.';
+    if(!state.femaleParticipationAuthorized)return 'FFT : confirmer l’autorisation féminine dans Configuration (ADOC).';
+    rank=femaleEquivalentRank(p);cutSex='H';
+    if(rank===null)return 'FFT : équivalence à vérifier dans MOJA.';
+  }
+  if(!cuts[state.cat]||(state.genre==='Mixte'&&state.cat==='P250'))return '';
+  const limit=cuts[state.cat][cutSex];
   if(!Number.isInteger(rank)||rank<=0)return 'CUT FFT : classement individuel à vérifier.';
-  return rank<=limit?'CUT FFT : rang '+rank.toLocaleString('fr-FR')+' interdit en '+state.cat+' (Top '+limit.toLocaleString('fr-FR')+' inclus).':'';
+  return rank<=limit?'CUT '+(sex!==cutSex?'JAP (équivalence masculine)':'FFT')+' : rang '+rank.toLocaleString('fr-FR')+' interdit en '+state.cat+' (Top '+limit.toLocaleString('fr-FR')+' inclus).':'';
 }
 function renderTeamsEditor() {
   const rankMap = {}; getSortedTeams().forEach((t, idx) => { rankMap[t.id] = idx + 1; });
@@ -2072,6 +2085,9 @@ function updateBaremeVal(idx, val) {
   b[key].splice(idx, 1, Number(val) || 0); saveState(); renderRanking();
 }
 function renderConfig() {
+  document.getElementById('femaleParticipationConfig').style.display=state.genre==='Messieurs'&&femaleParticipationCategory()?'':'none';
+  document.getElementById('cfgFemaleParticipation').checked=!!state.femaleParticipationAuthorized;
+  document.getElementById('cfgFemaleParticipation').disabled=sportingEntriesLocked();
   document.getElementById('cfgName').value = state.name; document.getElementById('cfgDate').value = state.date || '';
   document.getElementById('cfgSize').value = String(state.size); document.getElementById('cfgCat').value = state.cat;
   document.getElementById('cfgGenre').value = state.genre; document.getElementById('cfgFee').value = state.fee;
