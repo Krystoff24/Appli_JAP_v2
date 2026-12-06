@@ -2007,9 +2007,9 @@ function renderCompetitionDays(){
     const label=document.createElement('strong');label.textContent='Jour '+(i+2);
     const date=document.createElement('input');date.type='date';date.value=day.date;date.style.width='auto';
     const time=document.createElement('input');time.type='time';time.value=day.start;time.min='07:00';time.style.width='auto';
-    date.onchange=()=>{if(!date.value||date.value<= (i?days[i-1].date:state.date)||(days[i+1]&&date.value>=days[i+1].date)){alert('Choisissez une date dans l’ordre des journées.');renderCompetitionDays();return;}day.date=date.value;saveState();renderAll();};
+    date.onchange=()=>{if(!date.value||date.value<= (i?days[i-1].date:state.date)||(days[i+1]&&date.value>=days[i+1].date)){alert('Choisissez une date dans l’ordre des journées.');renderCompetitionDays();return;}if(state.resumeCompetitionDate===day.date){if(!confirm('Modifier la date de reprise des rencontres restantes ?')){renderCompetitionDays();return;}state.resumeCompetitionDate=date.value;}day.date=date.value;saveState();renderAll();};
     time.onchange=()=>{if(!time.value||time.value<'07:00'){alert('Début au plus tôt à 07h00.');renderCompetitionDays();return;}day.start=time.value;saveState();renderAll();};
-    const remove=document.createElement('button');remove.className='btn btn-outline btn-sm';remove.textContent='Retirer';remove.onclick=()=>{if(confirm('Retirer cette journée prévisionnelle ? Les résultats restent conservés.')){days.splice(i,1);saveState();renderAll();}};
+    const remove=document.createElement('button');remove.className='btn btn-outline btn-sm';remove.textContent='Retirer';remove.onclick=()=>{if(state.resumeCompetitionDate===day.date){alert('Cette journée est sélectionnée pour la reprise. Choisissez d’abord une autre journée de reprise ou la programmation initiale.');return;}if(confirm('Retirer cette journée prévisionnelle ? Les résultats restent conservés.')){days.splice(i,1);saveState();renderAll();}};
     row.append(label,date,time,remove);box.append(row);
   });
   if(days.length){
