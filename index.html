@@ -1153,6 +1153,20 @@ function dailyFormatIssue(formats) {
   if(n>=7&&c>2)return '7 matchs ou plus : maximum 2 C/D';
   return '';
 }
+function seniorAllowedFormats(n){
+  const standard=['A1','A2','B1','B2','C1','C2','D1','D2'],long=standard.slice(0,4);
+  const final=n.rankW===1||n.id==='F1',semi=/^DF\d+$/.test(n.id),quarter=/^Q\d+$/.test(n.id),eighth=/^H\d+$/.test(n.id);
+  const placement=(!final&&!!n.rankW)||/^D(?!F)/.test(n.id);
+  switch(state.cat){
+    case 'P25':return ['C1','C2','D1','D2','E','F'];
+    case 'P50':case 'P100':return standard;
+    case 'P250':return final?long:standard;
+    case 'P500':return final||semi?long:standard;
+    case 'P1000':return placement?standard:final||semi||quarter||eighth?['A1','A2']:long;
+    case 'P2000':case 'P3000':return !placement&&(final||semi||quarter||eighth)?['A1']:['B1'];
+    default:return [...standard,'E','F'];
+  }
+}
 function renderDailyFormatCheck(struct) {
   const box=document.getElementById('dailyFormatCheck');if(!box)return;
   const byTeam=new Map();let unresolved=0;
@@ -1986,10 +2000,10 @@ function renderConfig() {
   document.getElementById('cfgGenre').value = state.genre; document.getElementById('cfgFee').value = state.fee;
   document.getElementById('cfgFeeClub').value = state.feeClub || 15; document.getElementById('cfgStart').value = state.startTime; renderCompetitionDays();
   document.getElementById('archivesCount').textContent = getArchives().length;
-  const isPro = new Array('P500','P1000','P2000','P3000').includes(state.cat);
   const alertBox = document.getElementById('fftAlertBox');
-  if (isPro) { alertBox.style.display = 'block'; alertBox.textContent = `⚠️ Règlement FFT ${state.cat} : formats C1, C2, D1, D2 interdits en tableau final (A1/B1/B2 obligatoires).`; }
-  else { alertBox.style.display = 'none'; }
+  const invalid=buildStructure(state.size).nodes.filter(n=>{const m=state.matches[n.id];return m&&!(m.wo&&m.wo!=='NONE')&&!seniorAllowedFormats(n).includes(m.format);});
+  alertBox.style.display=invalid.length?'block':'none';
+  alertBox.textContent=invalid.length?'⚠ FFT '+state.cat+' — formats incompatibles : '+invalid.map(n=>n.tour+' ('+state.matches[n.id].format+' ; autorisés : '+seniorAllowedFormats(n).join('/')+')').join(' ; '):'';
   const descs = { 5: 'Poule unique 5 équipes (10 matchs).', 6: '2 poules de 3 + Finales 1/2, 3/4, 5/6.', 7: 'Poules 4 & 3 + Finales 1/2, 3/4, 5/6.', 8: 'TMC Tableau 8 (3 matchs garantis/éq).', 9: '3 poules de 3 + 3 poules finales de 3.', 10: '2 poules de 5 + Finales 1/2 à 9/10.', 11: 'Poules 6 & 5 + Finales 1/2 à 9/10.', 12: 'TMC 12 : 4 TS en 1/4 + 4 Barrages.', 13: 'Poules 5, 4, 4 + 4 poules finales de 3.', 14: 'Hybride : Tour 1 (6 matchs) + 2 poules de 4 (haute) & 2 poules de 3 (basse) + Finales.', 15: '3 poules de 5 + 5 poules finales de 3.', 16: 'TMC Tableau 16 (4 matchs garantis/éq).' };
   document.getElementById('formatDesc').textContent = descs[state.size] || '';
   document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
