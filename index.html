@@ -1299,8 +1299,10 @@ function propagateGeneralWO() {
   const withdrawn = new Map();
   for (const n of nodes) {
     const m = state.matches[n.id];
-    if (!m || m.autoGeneralWO || !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
-    const t = resolveSeedToTeam(m.wo === 'WO_GEN_A' ? m.srcA : m.srcB);
+    if (!m || m.autoGeneralWO) continue;
+    const poolExclusion=n.poolId && m.woJustification==='unjustified' && /^WO(?:_GEN)?_[AB]$/.test(m.wo);
+    if (!poolExclusion && !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
+    const t = resolveSeedToTeam(/_A$/.test(m.wo) ? m.srcA : m.srcB);
     if (!m.generalWOTeamId && t) m.generalWOTeamId = t.id;
     if (m.generalWOTeamId) withdrawn.set(m.generalWOTeamId,m.woJustification || '');
   }
