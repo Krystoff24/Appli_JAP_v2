@@ -1022,7 +1022,7 @@ function resolveSeedToTeam(code) {
 
 function getLabelForCode(code) {
   const t = resolveSeedToTeam(code);
-  if (t) return `${getTeamName(t)} <span style="color:var(--muted);font-weight:400;font-size:0.78rem;">(${getTeamWeight(t)})</span>`;
+  if (t) return getTeamName(t);
   if (code.startsWith('W:')) return `Vainqueur ${code.slice(2)}`;
   if (code.startsWith('L:')) return `Perdant ${code.slice(2)}`;
   if (code.startsWith('P:')) { const p = code.split(':'); return `${p.at(2)}e ${p.at(1)}`; }
@@ -1401,7 +1401,7 @@ function renderWhere() {
   const q = (document.getElementById('searchWhere').value || '').toLowerCase();
   const struct = finalizeSchedule(), nowM = timeToMin(nowTimeStr());
   document.getElementById('whereList').innerHTML = getSortedTeams().map((t, idx) => {
-    const label = `${getTeamName(t)} (TS${idx + 1} • Poids ${getTeamWeight(t)})`;
+    const label = getTeamName(t);
     const lics = `${t.p1.lic || ''} ${t.p2.lic || ''}`.toLowerCase();
     if (q && !label.toLowerCase().includes(q) && !lics.includes(q)) return '';
     const tMatches = struct.nodes.map(n => state.matches[n.id]).filter(m => resolveSeedToTeam(m.srcA)?.id === t.id || resolveSeedToTeam(m.srcB)?.id === t.id);
@@ -1483,12 +1483,12 @@ function getRankingData() {
   for (let pos = 1; pos <= state.size; pos++) {
     const s=slots[pos], drawPenalty=s&&drawPenalties.get(s.team.id), penalized=s&&placementPenalties.has(s.team.id), rank=drawPenalty?drawPenalty.rank:penalized?state.size:pos;
     const pts=s&&!excludedTeams.has(s.team.id)?(bareme.at(rank-1)||0):0;
-    rows.push({ place: rank, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note+(penalized?' · WO non justifié : dernier rang':'') : '-', pts: s ? pts : '-' });
+    rows.push({ place: rank, name: s ? getTeamName(s.team) : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note+(penalized?' · WO non justifié : dernier rang':'') : '-', pts: s ? pts : '-' });
   }
   for(const {team,rank} of drawPenalties.values()){
     if(Object.values(slots).some(s=>s.team.id===team.id))continue;
     const pending=rows.findIndex(r=>r.place===rank&&r.name==='En attente...');
-    const row={place:rank,name:`${getTeamName(team)} (${getTeamWeight(team)})`,licences:`${team.p1.lic||'-'} / ${team.p2.lic||'-'}`,note:'WO non justifié en tableau',pts:bareme.at(rank-1)||0};
+    const row={place:rank,name:getTeamName(team),licences:`${team.p1.lic||'-'} / ${team.p2.lic||'-'}`,note:'WO non justifié en tableau',pts:bareme.at(rank-1)||0};
     if(pending>=0)rows[pending]=row;else rows.push(row);
   }
   return rows.sort((a,b)=>a.place-b.place);
