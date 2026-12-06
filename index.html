@@ -789,7 +789,7 @@ function getSortedTeams() {
 }
 
 function normalizePlayerSex(value){const v=String(value||'').trim().toUpperCase();return ['H','F'].includes(v)?v:'';}
-function applyCompactPairsText(rawTxt) {
+function applyCompactPairsText(rawTxt) { if(sportingEntriesLocked()){alert('Tournoi commencé : modification sportive verrouillée pour protéger les résultats.');renderAll();return;}
   const lines = rawTxt.split('\n').filter(Boolean);
   if (lines.length < 5 || lines.length > 16) return false;
   state.size = lines.length;
@@ -1685,8 +1685,8 @@ function renderPoolAdjustList() {
   const sorted = getSortedTeams();
   document.getElementById('poolAdjustBody').innerHTML = sorted.map((t, idx) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px; border-bottom:1px solid #e2e8f0; font-size:0.82rem;"><span><strong>TS${idx + 1}</strong> : ${getTeamName(t)} (${getTeamWeight(t)})</span><div style="display:flex; gap:4px;"><button class="btn btn-outline btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveSeed(${idx}, -1)">▲</button><button class="btn btn-outline btn-sm" ${idx === sorted.length - 1 ? 'disabled' : ''} onclick="moveSeed(${idx}, 1)">▼</button></div></div>`).join('');
 }
-function moveSeed(idx, dir) { const list = getSortedTeams().map(t => t.id); const tmp = list.at(idx); list.splice(idx, 1); list.splice(idx + dir, 0, tmp); state.customSeedOrder = list; saveState(); renderPoolAdjustList(); renderAll(); }
-function resetCustomSeeds() { state.customSeedOrder = new Array(); saveState(); renderPoolAdjustList(); renderAll(); }
+function moveSeed(idx, dir) { if(sportingEntriesLocked()){alert('Tournoi commencé : modification sportive verrouillée pour protéger les résultats.');renderAll();return;} const list = getSortedTeams().map(t => t.id); const tmp = list.at(idx); list.splice(idx, 1); list.splice(idx + dir, 0, tmp); state.customSeedOrder = list; saveState(); renderPoolAdjustList(); renderAll(); }
+function resetCustomSeeds() { if(sportingEntriesLocked()){alert('Tournoi commencé : modification sportive verrouillée pour protéger les résultats.');renderAll();return;} state.customSeedOrder = new Array(); saveState(); renderPoolAdjustList(); renderAll(); }
 
 function getArchives() { return JSON.parse(localStorage.getItem('jap_padel_archives') || '[]'); }
 function saveCurrentToArchive() {
@@ -2148,7 +2148,7 @@ function addCompetitionDay(){
   state.extraCompetitionDays.push({date,start:'09:00'});saveState();renderAll();
 }
 function updateConfig() { if(sportingEntriesLocked()&&(document.getElementById('cfgCat').value!==state.cat||document.getElementById('cfgGenre').value!==state.genre)){alert('Tournoi commencé : catégorie et épreuve verrouillées pour protéger les résultats.');renderConfig();return;} state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
-function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; state.poolDraws = {}; saveState(); renderAll(); }
+function setTournoiSize(sz) { if(sportingEntriesLocked()){alert('Tournoi commencé : modification sportive verrouillée pour protéger les résultats.');renderAll();return;} if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; state.poolDraws = {}; saveState(); renderAll(); }
 function toggleCourt(idx, val) { state.courts.at(idx).active = val; saveState(); renderAll(); }
 function setCourtOpen(idx, val) { state.courts.at(idx).open = val; saveState(); renderAll(); }
 function applyDefaultFormatToPending() { state.defaultFormat = document.getElementById('cfgDefaultFormat').value; Object.values(state.matches).forEach(m => { if (!m.start && !m.end && m.wo === 'NONE') m.format = state.defaultFormat; }); saveState(); renderAll(); }
