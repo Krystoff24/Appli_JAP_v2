@@ -1294,6 +1294,9 @@ function saveMatchModal() {
   propagateGeneralWO();
   saveState(); closeModal(); renderAll();
 }
+function isMainDrawWO(n,m) {
+  return n && m && !n.poolId && !m.autoGeneralWO && m.woJustification==='unjustified' && /^WO(?:_GEN)?_[AB]$/.test(m.wo) && /^(H[0-9]+|Q[0-9]+|DF[0-9]+|F1)$/.test(n.id);
+}
 function propagateGeneralWO() {
   const nodes = getTournamentStructure(state.size).nodes;
   const withdrawn = new Map();
@@ -1301,7 +1304,7 @@ function propagateGeneralWO() {
     const m = state.matches[n.id];
     if (!m || m.autoGeneralWO) continue;
     const poolExclusion=n.poolId && m.woJustification==='unjustified' && /^WO(?:_GEN)?_[AB]$/.test(m.wo);
-    if (!poolExclusion && !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
+    if (!poolExclusion && !isMainDrawWO(n,m) && !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
     const t = resolveSeedToTeam(/_A$/.test(m.wo) ? m.srcA : m.srcB);
     if (!m.generalWOTeamId && t) m.generalWOTeamId = t.id;
     if (m.generalWOTeamId) withdrawn.set(m.generalWOTeamId,m.woJustification || '');
@@ -1405,11 +1408,26 @@ function getRankingData() {
       if(played<3)placementPenalties.add(t.id);
     }
   }
+  const drawPenalties=new Map();
+  for(const n of struct.nodes){
+    const m=state.matches[n.id];
+    if(!isMainDrawWO(n,m))continue;
+    const t=resolveSeedToTeam(/_A$/.test(m.wo)?m.srcA:m.srcB);
+    if(!t)continue;
+    const rank=Math.min(state.size,/^H/.test(n.id)?32:/^Q/.test(n.id)?16:/^DF/.test(n.id)?8:4);
+    drawPenalties.set(t.id,{team:t,rank});
+  }
   const rows = new Array();
   for (let pos = 1; pos <= state.size; pos++) {
-    const s=slots[pos], penalized=s&&placementPenalties.has(s.team.id), rank=penalized?state.size:pos;
-    const pts=s&&!excludedTeams.has(s.team.id)&&(!s.woGen||penalized)?(bareme.at(rank-1)||0):0;
+    const s=slots[pos], drawPenalty=s&&drawPenalties.get(s.team.id), penalized=s&&placementPenalties.has(s.team.id), rank=drawPenalty?drawPenalty.rank:penalized?state.size:pos;
+    const pts=s&&!excludedTeams.has(s.team.id)&&(!s.woGen||penalized||drawPenalty)?(bareme.at(rank-1)||0):0;
     rows.push({ place: rank, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note+(penalized?' · WO non justifié : dernier rang':'') : '-', pts: s ? pts : '-' });
+  }
+  for(const {team,rank} of drawPenalties.values()){
+    if(Object.values(slots).some(s=>s.team.id===team.id))continue;
+    const pending=rows.findIndex(r=>r.place===rank&&r.name==='En attente...');
+    const row={place:rank,name:`${getTeamName(team)} (${getTeamWeight(team)})`,licences:`${team.p1.lic||'-'} / ${team.p2.lic||'-'}`,note:'WO non justifié en tableau',pts:bareme.at(rank-1)||0};
+    if(pending>=0)rows[pending]=row;else rows.push(row);
   }
   return rows.sort((a,b)=>a.place-b.place);
 }
