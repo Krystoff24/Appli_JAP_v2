@@ -483,7 +483,7 @@ table, table td, table th { color:#243447; }
       <div class="grid-3" style="margin-top:6px;">
         <div><label>Tarif Ext. (€)</label><input type="number" id="cfgFee" value="20" onchange="updateConfig()"></div>
         <div><label>Tarif Club (€)</label><input type="number" id="cfgFeeClub" value="15" onchange="updateConfig()"></div>
-        <div><label>Début 1ers matchs</label><input type="time" id="cfgStart" value="09:00" onchange="updateConfig()"></div>
+        <div><label>Début 1ers matchs</label><input type="time" id="cfgStart" value="09:00" onchange="updateConfig()"></div><div style="grid-column:1/-1"><label>Journées de compétition</label><div id="competitionDaysEditor"></div><button class="btn btn-outline btn-sm" onclick="addCompetitionDay()">+ Ajouter une journée</button></div>
       </div>
       <label>Format de jeu par défaut</label>
       <select id="cfgDefaultFormat" onchange="applyDefaultFormatToPending()"></select>
@@ -1963,7 +1963,7 @@ function renderConfig() {
   document.getElementById('cfgName').value = state.name; document.getElementById('cfgDate').value = state.date || '';
   document.getElementById('cfgSize').value = String(state.size); document.getElementById('cfgCat').value = state.cat;
   document.getElementById('cfgGenre').value = state.genre; document.getElementById('cfgFee').value = state.fee;
-  document.getElementById('cfgFeeClub').value = state.feeClub || 15; document.getElementById('cfgStart').value = state.startTime;
+  document.getElementById('cfgFeeClub').value = state.feeClub || 15; document.getElementById('cfgStart').value = state.startTime; renderCompetitionDays();
   document.getElementById('archivesCount').textContent = getArchives().length;
   const isPro = new Array('P500','P1000','P2000','P3000').includes(state.cat);
   const alertBox = document.getElementById('fftAlertBox');
@@ -1975,6 +1975,31 @@ function renderConfig() {
   document.getElementById('courtsList').innerHTML = state.courts.map((c, i) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 0; border-bottom:1px solid #f1f5f9;"><label style="margin:0; flex:1;"><input type="checkbox" ${c.active ? 'checked' : ''} onchange="toggleCourt(${i}, this.checked)"> <strong>${c.name}</strong></label><span style="font-size:0.75rem; color:var(--muted);">Dispo :</span><input type="time" value="${c.open}" style="width:105px; padding:4px;" onchange="setCourtOpen(${i}, this.value)"></div>`).join('');
 }
 
+function renderCompetitionDays(){
+  const box=document.getElementById('competitionDaysEditor');if(!box)return;
+  box.replaceChildren();
+  const days=Array.isArray(state.extraCompetitionDays)?state.extraCompetitionDays:[];
+  const first=document.createElement('div');first.textContent='Jour 1 : '+(state.date||'date du tournoi')+' — '+state.startTime;box.append(first);
+  days.forEach((day,i)=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0';
+    const label=document.createElement('strong');label.textContent='Jour '+(i+2);
+    const date=document.createElement('input');date.type='date';date.value=day.date;date.style.width='auto';
+    const time=document.createElement('input');time.type='time';time.value=day.start;time.min='07:00';time.style.width='auto';
+    date.onchange=()=>{if(!date.value||date.value<= (i?days[i-1].date:state.date)||(days[i+1]&&date.value>=days[i+1].date)){alert('Choisissez une date dans l’ordre des journées.');renderCompetitionDays();return;}day.date=date.value;saveState();renderAll();};
+    time.onchange=()=>{if(!time.value||time.value<'07:00'){alert('Début au plus tôt à 07h00.');renderCompetitionDays();return;}day.start=time.value;saveState();renderAll();};
+    const remove=document.createElement('button');remove.className='btn btn-outline btn-sm';remove.textContent='Retirer';remove.onclick=()=>{if(confirm('Retirer cette journée prévisionnelle ? Les résultats restent conservés.')){days.splice(i,1);saveState();renderAll();}};
+    row.append(label,date,time,remove);box.append(row);
+  });
+  const note=document.createElement('small');note.textContent='Configuration prévisionnelle : le report des matchs sera intégré dans une prochaine étape.';box.append(note);
+}
+function addCompetitionDay(){
+  if(!state.date){alert('Renseignez d’abord la date du tournoi.');return;}
+  if(!Array.isArray(state.extraCompetitionDays))state.extraCompetitionDays=[];
+  const last=state.extraCompetitionDays.at(-1)?.date||state.date;
+  const d=new Date(last+'T12:00:00');d.setDate(d.getDate()+1);
+  const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  state.extraCompetitionDays.push({date,start:'09:00'});saveState();renderAll();
+}
 function updateConfig() { state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
 function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; state.poolDraws = {}; saveState(); renderAll(); }
 function toggleCourt(idx, val) { state.courts.at(idx).active = val; saveState(); renderAll(); }
