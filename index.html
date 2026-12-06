@@ -1160,7 +1160,12 @@ const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
       badge = `<span class="pill pill-live">🔴 En cours (${m.start})</span>`;
       chronoHtml = `<div style="font-size:0.76rem; font-weight:700; color:${elapsed > fmt.dur ? 'var(--danger)' : 'var(--primary)'}; margin-top:4px;">⏱️ Chrono : ${elapsed} min / ${fmt.dur} min${warmTxt}${overTxt}</div>`;
     } else if (!ready) { cls = ''; badge = `<span class="pill pill-done">Attente qualifiés (${m.estTime})</span>`; }
-    else if (m.isResting) { cls = 'status-rest'; badge = `<span class="pill pill-rest">Repos FFT -> ${minToTime(m.restEndMin)}</span>`; }
+    else {
+      const availability=actualMatchAvailability(m);
+      if(availability.busy){cls='status-rest';badge='<span class="pill pill-rest">Paire déjà en jeu</span>';}
+      else if(!m.waiver && availability.restUntil>nowM){cls='status-rest';badge=`<span class="pill pill-rest">Repos FFT → ${minToTime(availability.restUntil)}</span>`;}
+      else if(m.isResting){badge=`<span class="pill pill-ready">Prévision → ${m.estTime}</span>`;}
+    }
     const sc = m.wo !== 'NONE' ? `<span style="color:var(--danger);font-size:0.78rem;">[${m.wo}]</span>` : (m.scoreA || m.scoreB ? `<span style="color:var(--primary);">[${m.scoreA} / ${m.scoreB}]</span>` : '');
     return `<div class="match-card ${cls}"><div class="match-header"><span>${m.tour} • <strong>${m.courtName}</strong> (${m.format})</span>${badge}</div><div class="match-teams">${getLabelForCode(m.srcA)} <span style="color:var(--muted);font-weight:400;">vs</span> ${getLabelForCode(m.srcB)} ${sc}</div>${chronoHtml}<div class="match-actions no-print">${!done && !live && ready ? `<button class="btn btn-success btn-sm" onclick="startMatch('${m.id}')">▶ Lancer</button>` : ''}${!done && ready ? `<button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'WA')">💬 WA</button><button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'SMS')">📩 SMS</button>` : ''}${!done && !live && ready && m.isResting ? `<button class="btn btn-warning btn-sm" onclick="toggleWaiver('${m.id}')">⚡ Dérogation</button>` : ''}${m.waiver ? `<span class="pill pill-rest">Dérogation signée</span>` : ''}<button class="btn btn-primary btn-sm" onclick="openMatchModal('${m.id}')">✏️ Score / Forfait</button></div></div>`;
   }).join('') || '<div class="card" style="text-align:center;color:var(--muted);">Aucun match dans ce filtre.</div>';
