@@ -1192,6 +1192,12 @@ function openMatchModal(id) {
 function closeModal() { document.getElementById('matchModal').classList.remove('open'); }
 function saveMatchModal() {
   const m = state.matches[document.getElementById('modalMatchId').value];
+  const requestedWO = document.getElementById('modalWO').value;
+  if (requestedWO.startsWith('WO_GEN') && requestedWO !== m.wo) {
+    const team = resolveSeedToTeam(requestedWO === 'WO_GEN_A' ? m.srcA : m.srcB);
+    if (!team) { alert('Équipe non déterminée.'); return; }
+    if (!confirm('Confirmer le forfait général de ' + getTeamName(team) + ' ? Les matchs restants dont les deux équipes sont connues seront traités automatiquement.')) return;
+  }
   m.format = document.getElementById('modalFormat').value; m.forcedCourt = document.getElementById('modalCourt').value;
   const scoreValues = scoreEntryRead();
   m.scoreA = scoreValues.a; m.scoreB = scoreValues.b;
@@ -1200,7 +1206,30 @@ function saveMatchModal() {
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
   if ((m.winner || m.wo !== 'NONE') && !m.end) m.end = nowTimeStr();
+  propagateGeneralWO();
   saveState(); closeModal(); renderAll();
+}
+function propagateGeneralWO() {
+  const nodes = getTournamentStructure(state.size).nodes;
+  const withdrawn = new Set();
+  for (const n of nodes) {
+    const m = state.matches[n.id];
+    if (!m || m.autoGeneralWO || !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
+    const t = resolveSeedToTeam(m.wo === 'WO_GEN_A' ? m.srcA : m.srcB);
+    if (t) withdrawn.add(t.id);
+  }
+  for (const n of nodes) {
+    const m = state.matches[n.id];
+    if (!m || m.winner || m.end || m.wo !== 'NONE' || m.start) continue;
+    const a = resolveSeedToTeam(m.srcA), b = resolveSeedToTeam(m.srcB);
+    if (!a || !b) continue;
+    const wa = withdrawn.has(a.id), wb = withdrawn.has(b.id);
+    if (wa === wb) continue;
+    m.wo = wa ? 'WO_GEN_A' : 'WO_GEN_B';
+    m.winner = wa ? 'B' : 'A';
+    m.end = nowTimeStr();
+    m.autoGeneralWO = true;
+  }
 }
 function renderWhere() {
   const q = (document.getElementById('searchWhere').value || '').toLowerCase();
