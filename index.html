@@ -1353,7 +1353,9 @@ function onModalFormatChange() {
 function openMatchModal(id) {
   const m = state.matches[id];
   document.getElementById('modalMatchId').value = id; document.getElementById('modalTitle').textContent = m.tour;
-  document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
+  const node=getTournamentStructure(state.size).nodes.find(n=>n.id===id);
+  const allowed=node?seniorAllowedFormats(node):Object.keys(state.formats);
+  document.getElementById('modalFormat').innerHTML = Object.keys(state.formats).sort().filter(k=>allowed.includes(k)||k===m.format).map(k => `<option value="${k}" ${k === m.format ? 'selected' : ''}>${state.formats[k].label}${allowed.includes(k)?'':' — hors règlement FFT (format actuel)'}</option>`).join('');
   document.getElementById('scoreEntryRows').dataset.format=m.format;
   document.getElementById('modalCourt').value = m.forcedCourt || 'AUTO';
   const tA = resolveSeedToTeam(m.srcA), tB = resolveSeedToTeam(m.srcB);
