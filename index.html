@@ -1410,9 +1410,32 @@ function moveSeed(idx, dir) { const list = getSortedTeams().map(t => t.id); cons
 function resetCustomSeeds() { state.customSeedOrder = new Array(); saveState(); renderPoolAdjustList(); renderAll(); }
 
 function getArchives() { return JSON.parse(localStorage.getItem('jap_padel_archives') || '[]'); }
-function saveCurrentToArchive() { const list = getArchives(); list.unshift({ id: Date.now(), savedAt: new Date().toLocaleString('fr-FR'), name: state.name || 'Tournoi', date: state.date, size: state.size, cat: state.cat, data: JSON.parse(JSON.stringify(state)) }); localStorage.setItem('jap_padel_archives', JSON.stringify(list.slice(0, 10))); renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length; alert('✅ Tournoi archivé !'); }
-function loadArchive(id) { const item = getArchives().find(x => x.id === id); if (!item || !confirm(`Charger l'archive "${item.name}" ?`)) return; state = item.data; saveState(); document.getElementById('archivesModal').classList.remove('open'); renderAll(); }
-function deleteArchive(id) { localStorage.setItem('jap_padel_archives', JSON.stringify(getArchives().filter(x => x.id !== id))); renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length; }
+function saveCurrentToArchive() {
+  const list = getArchives();
+  if (!confirm('Archiver « ' + (state.name || 'Tournoi') + ' » ?' + (list.length >= 10 ? '\nLa plus ancienne archive sera retirée (limite de 10).' : ''))) return;
+  list.unshift({ id: Date.now(), savedAt: new Date().toLocaleString('fr-FR'), name: state.name || 'Tournoi', date: state.date, size: state.size, cat: state.cat, data: JSON.parse(JSON.stringify(state)) });
+  try { localStorage.setItem('jap_padel_archives', JSON.stringify(list.slice(0, 10))); } catch(e) { alert('Archivage impossible : espace de stockage indisponible.'); return; }
+  renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length; alert('Tournoi archivé !');
+}
+function loadArchive(id) {
+  const item = getArchives().find(x => x.id === id);
+  if (!item || !item.data) return;
+  if (!confirm('Restaurer « ' + item.name + ' » ?\nLe tournoi actuel « ' + (state.name || 'Tournoi') + ' » sera remplacé. Une copie JSON de sécurité sera proposée au téléchargement.')) return;
+  try {
+    const backup = JSON.stringify(state);
+    localStorage.setItem('jap_before_archive_restore', backup);
+    downloadBlob(backup, 'JAP_securite_' + Date.now() + '.json', 'application/json');
+    const restored = JSON.parse(JSON.stringify(item.data));
+    localStorage.setItem('jap_padel_v8', JSON.stringify(restored));
+    state = restored;
+  } catch(e) { alert('Restauration impossible. Vérifiez le stockage.'); return; }
+  saveState(); document.getElementById('archivesModal').classList.remove('open'); renderAll();
+}
+function deleteArchive(id) {
+  const item = getArchives().find(x => x.id === id);
+  if (!item || !confirm('Supprimer définitivement cette archive : « ' + item.name + ' » ?')) return;
+  localStorage.setItem('jap_padel_archives', JSON.stringify(getArchives().filter(x => x.id !== id))); renderArchivesList(); document.getElementById('archivesCount').textContent = getArchives().length;
+}
 function renderArchivesList() { const list = getArchives(); document.getElementById('archivesList').innerHTML = list.length ? list.map(a => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0; font-size:0.8rem;"><div><strong>${a.name}</strong> (${a.size} éq. ${a.cat})<br><span style="color:var(--muted); font-size:0.72rem;">Archivé le ${a.savedAt}</span></div><div style="display:flex; gap:4px;"><button class="btn btn-primary btn-sm" onclick="loadArchive(${a.id})">Ouvrir</button><button class="btn btn-danger btn-sm" onclick="deleteArchive(${a.id})">🗑️</button></div></div>`).join('') : '<p style="font-size:0.82rem; color:var(--muted); text-align:center;">Aucune archive enregistrée.</p>'; }
 function openArchivesModal() { renderArchivesList(); document.getElementById('archivesModal').classList.add('open'); }
 function openPrintPopup(title, bodyHtml) {
