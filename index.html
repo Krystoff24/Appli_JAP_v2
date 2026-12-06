@@ -1161,8 +1161,13 @@ function renderDailyFormatCheck(struct) {
     const teams=[resolveSeedToTeam(m.srcA),resolveSeedToTeam(m.srcB)];
     if(teams.some(t=>!t))unresolved++;
     for(const t of teams.filter(Boolean)){
-      if(!byTeam.has(t.id))byTeam.set(t.id,{label:getLabelForCode(teams[0]===t?m.srcA:m.srcB).replace(/<[^>]*>/g,''),formats:[]});
-      byTeam.get(t.id).formats.push(m.format);
+      const ts=m.startTs||m.endTs;
+      let day=state.date;
+      if((m.start||m.end||m.winner)&&ts){const d=new Date(ts);day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      else if(!m.start&&!m.end&&!m.winner&&Number.isFinite(m.estStartMin)){const d=new Date(state.date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+Math.floor(m.estStartMin/1440));if(Number.isFinite(d.getTime()))day=d.toISOString().slice(0,10);}
+      const key=t.id+'|'+day;
+      if(!byTeam.has(key))byTeam.set(key,{label:getLabelForCode(teams[0]===t?m.srcA:m.srcB).replace(/<[^>]*>/g,''),day,formats:[]});
+      byTeam.get(key).formats.push(m.format);
     }
   }
   box.replaceChildren();
@@ -1172,13 +1177,13 @@ function renderDailyFormatCheck(struct) {
     warning.textContent='⚠ FFT : '+night.length+' rencontre(s) prévue(s) entre minuit et 07h00 : '+night.map(m=>m.tour+' à '+minToTime(m.estStartMin)).join(' ; ')+'. Revoir le planning.';
     box.append(warning);
   }
-  const heading=document.createElement('strong');heading.textContent='Contrôle FFT — hypothèse tournoi sur une journée';box.append(heading);
+  const heading=document.createElement('strong');heading.textContent='Contrôle FFT — formats par journée';box.append(heading);
   let count=0;
   for(const t of byTeam.values()){
     const issue=dailyFormatIssue(t.formats);if(!issue)continue;
-    count++;const p=document.createElement('div');p.style.marginTop='8px';p.style.color='var(--danger)';p.style.fontWeight='600';p.textContent='⚠ '+t.label+' : '+issue+' ('+t.formats.join(', ')+')';box.append(p);
+    count++;const p=document.createElement('div');p.style.marginTop='8px';p.style.color='var(--danger)';p.style.fontWeight='600';p.textContent='⚠ '+competitionDateLabel(t.day)+' — '+t.label+' : '+issue+' ('+t.formats.join(', ')+')';box.append(p);
   }
-  const note=document.createElement('div');note.style.marginTop='6px';note.textContent=(count?count+' paire(s) à vérifier. ':'Aucune incompatibilité détectée parmi les rencontres attribuées. ')+(unresolved?unresolved+' rencontre(s) avec qualifiés inconnus : contrôle incomplet. ':'')+' Les forfaits sont exclus. Formats E/F conseillés à partir de 7 matchs.';box.append(note);
+  const note=document.createElement('div');note.style.marginTop='6px';note.textContent=(count?count+' paire(s)/journée(s) à vérifier. ':'Aucune incompatibilité détectée parmi les rencontres attribuées. ')+(unresolved?unresolved+' rencontre(s) avec qualifiés inconnus : contrôle incomplet. ':'')+' Les forfaits sont exclus. Les anciens résultats sans date sont attribués au jour 1. Formats E/F conseillés à partir de 7 matchs.';box.append(note);
 }
 function renderDirect() {
   const struct = finalizeSchedule();
