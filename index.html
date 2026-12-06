@@ -886,15 +886,51 @@ function computePoolRanking(poolId, members, poolMatches) {
       sA.gamesDiff += (p.gamesA - p.gamesB); sB.gamesDiff += (p.gamesB - p.gamesA);
     }
   });
-  return Object.values(stats).sort((a, b) => {
-    if (b.pts !== a.pts) return b.pts - a.pts;
-    const h2h = poolMatches.find(m => m && m.winner && ((m.srcA === a.code && m.srcB === b.code) || (m.srcA === b.code && m.srcB === a.code)));
-    if (h2h) return ((h2h.winner === 'A' ? h2h.srcA : h2h.srcB) === a.code) ? -1 : 1;
-    if (b.setsDiff !== a.setsDiff) return b.setsDiff - a.setsDiff;
-    return b.gamesDiff - a.gamesDiff;
-  });
+  const cmp=(a,b)=>b.pts-a.pts || b.setsDiff-a.setsDiff || b.gamesDiff-a.gamesDiff;
+  const ordered=Object.values(stats).sort(cmp), result=[];
+  for(let i=0;i<ordered.length;){
+    let j=i+1; while(j<ordered.length && !cmp(ordered[i],ordered[j])) j++;
+    const group=ordered.slice(i,j), mini={};
+    group.forEach(r=>mini[r.code]={sets:0,games:0});
+    poolMatches.forEach(m=>{
+      if(!m || !m.winner || !mini[m.srcA] || !mini[m.srcB]) return;
+      const p=/^WO(?:_GEN)?_A$/.test(m.wo)?{setsA:0,setsB:2,gamesA:0,gamesB:12}:/^WO(?:_GEN)?_B$/.test(m.wo)?{setsA:2,setsB:0,gamesA:12,gamesB:0}:parseScoreSets(m.scoreA,m.scoreB,m.format);
+      mini[m.srcA].sets+=p.setsA-p.setsB; mini[m.srcB].sets+=p.setsB-p.setsA;
+      mini[m.srcA].games+=p.gamesA-p.gamesB; mini[m.srcB].games+=p.gamesB-p.gamesA;
+    });
+    const mc=(a,b)=>mini[b.code].sets-mini[a.code].sets || mini[b.code].games-mini[a.code].games;
+    group.sort(mc);
+    for(let k=0;k<group.length;){
+      let l=k+1; while(l<group.length && !mc(group[k],group[l])) l++;
+      if(l-k>1){
+        const tied=group.slice(k,l);
+        const key=JSON.stringify([poolId,tied.map(r=>r.code).sort(),poolMatches.map(m=>m&&[m.srcA,m.srcB,m.winner,m.scoreA,m.scoreB,m.wo,m.format])]);
+        const draw=state.poolDraws?.[key];
+        if(Array.isArray(draw)&&draw.length===tied.length&&tied.every(r=>draw.includes(r.code))) group.splice(k,l-k,...tied.sort((a,b)=>draw.indexOf(a.code)-draw.indexOf(b.code)));
+        else tied.forEach(r=>{r.requiresDraw=true;r.drawKey=key;});
+      }
+      k=l;
+    }
+    result.push(...group);i=j;
+  }
+  return result;
 }
 
+function drawPoolTies(poolId) {
+  const struct=getTournamentStructure(state.size), pool=struct.pools.find(p=>p.id===poolId);
+  if(!pool) return;
+  const matches=struct.nodes.filter(n=>n.poolId===poolId).map(n=>state.matches[n.id]);
+  if(!matches.length||!matches.every(m=>m&&m.winner)) return;
+  const ranking=computePoolRanking(poolId,pool.members,matches);
+  if(!ranking.some(r=>r.requiresDraw)||!confirm('Effectuer et enregistrer le tirage au sort FFT des paires encore à égalité ?')) return;
+  state.poolDraws=state.poolDraws||{};
+  for(const key of new Set(ranking.filter(r=>r.requiresDraw).map(r=>r.drawKey))){
+    const codes=ranking.filter(r=>r.drawKey===key).map(r=>r.code);
+    for(let i=codes.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[codes[i],codes[j]]=[codes[j],codes[i]];}
+    state.poolDraws[key]=codes;
+  }
+  saveState();renderAll();
+}
 function buildStructure(sz) {
   const nodes = new Array(), pools = new Array();
   const addPool = (id, name, members) => pools.push({ id, name, members });
@@ -953,7 +989,7 @@ function resolveSeedToTeam(code) {
     const pMatches = struct.nodes.filter(n => n.poolId === pId).map(n => state.matches[n.id]);
     if (!pMatches.length || !pMatches.every(m => m && (m.winner || m.wo !== 'NONE'))) return null;
     const rk = computePoolRanking(pId, poolObj.members, pMatches);
-    return rk.at(pos) ? resolveSeedToTeam(rk.at(pos).code) : null;
+    return rk.at(pos) && !rk.at(pos).requiresDraw ? resolveSeedToTeam(rk.at(pos).code) : null;
   }
   return null;
 }
@@ -1073,7 +1109,7 @@ function renderDirect() {
   renderCourtBoards(struct);
   const fStat = document.getElementById('filterDirect').value, fCourt = document.getElementById('filterCourt').value;
   const nowM = timeToMin(nowTimeStr());
-  document.getElementById('poolsStandingsBox').innerHTML = struct.pools.map(p => `<div class="card" style="padding:10px;"><div class="card-title" style="margin-bottom:6px; font-size:0.88rem;"><span>📊 ${p.name}</span><span class="pill ${p.allDone ? 'pill-done' : 'pill-live'}">${p.allDone ? 'Terminée' : 'En cours'}</span></div><table><thead><tr><th>#</th><th>Paire</th><th>J</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr></thead><tbody>${p.liveRanking.map((r, i) => `<tr><td><strong>${i + 1}</strong></td><td>${getLabelForCode(r.code)}</td><td>${r.played}</td><td><strong>${r.pts}</strong></td><td>${r.setsDiff > 0 ? '+' : ''}${r.setsDiff}</td><td>${r.gamesDiff > 0 ? '+' : ''}${r.gamesDiff}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  document.getElementById('poolsStandingsBox').innerHTML = struct.pools.map(p => `<div class="card" style="padding:10px;"><div class="card-title" style="margin-bottom:6px; font-size:0.88rem;"><span>📊 ${p.name}</span>${p.allDone && p.liveRanking.some(r=>r.requiresDraw) ? `<button class="btn btn-outline btn-sm" onclick="drawPoolTies('${p.id}')">Tirage FFT requis</button>` : ''}<span class="pill ${p.allDone ? 'pill-done' : 'pill-live'}">${p.allDone ? 'Terminée' : 'En cours'}</span></div><table><thead><tr><th>#</th><th>Paire</th><th>J</th><th>Pts</th><th>Sets</th><th>Jeux</th></tr></thead><tbody>${p.liveRanking.map((r, i) => `<tr><td><strong>${i + 1}</strong></td><td>${getLabelForCode(r.code)}</td><td>${r.played}</td><td><strong>${r.pts}</strong></td><td>${r.setsDiff > 0 ? '+' : ''}${r.setsDiff}</td><td>${r.gamesDiff > 0 ? '+' : ''}${r.gamesDiff}</td></tr>`).join('')}</tbody></table></div>`).join('');
 
   const visible = struct.nodes.map(n => state.matches[n.id]).filter(m => {
     const done = !!(m.winner || m.wo !== 'NONE');
@@ -1293,7 +1329,7 @@ function getRankingData() {
     }
   });
   struct.pools.forEach(p => {
-    if (!p.allDone) return;
+    if (!p.allDone || p.liveRanking.some(r=>r.requiresDraw)) return;
     if (state.size === 5 && p.id === 'PA') p.liveRanking.forEach((r, i) => { const t = resolveSeedToTeam(r.code); if (t) slots[i + 1] = { team: t, note: `Poule (${r.pts} pts)` }; });
     if (state.size === 7 && p.id === 'PA') { const t4 = resolveSeedToTeam(p.liveRanking.at(3)?.code); if (t4) slots[7] = { team: t4, note: '4e Poule A' }; }
     if (state.size === 11 && p.id === 'PA') { const t6 = resolveSeedToTeam(p.liveRanking.at(5)?.code); if (t6) slots[11] = { team: t6, note: '6e Poule A' }; }
@@ -1756,7 +1792,7 @@ function renderConfig() {
 }
 
 function updateConfig() { state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
-function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; saveState(); renderAll(); }
+function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; state.poolDraws = {}; saveState(); renderAll(); }
 function toggleCourt(idx, val) { state.courts.at(idx).active = val; saveState(); renderAll(); }
 function setCourtOpen(idx, val) { state.courts.at(idx).open = val; saveState(); renderAll(); }
 function applyDefaultFormatToPending() { state.defaultFormat = document.getElementById('cfgDefaultFormat').value; Object.values(state.matches).forEach(m => { if (!m.start && !m.end && m.wo === 'NONE') m.format = state.defaultFormat; }); saveState(); renderAll(); }
