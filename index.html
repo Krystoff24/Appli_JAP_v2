@@ -774,7 +774,10 @@ let state = JSON.parse(localStorage.getItem('jap_padel_v8') || 'null') || {
 };
 
 function saveState() { localStorage.setItem('jap_padel_v8', JSON.stringify(state)); }
-function getTeamWeight(t) { return (Number(t.p1.rank) || 0) + (Number(t.p2.rank) || 0); }
+function getTeamWeight(t) {
+  const weight=p=>state.genre==='Messieurs'&&normalizePlayerSex(p.sex)==='F'?(femaleEquivalentRank(p)??(Number(p.rank)||0)):(Number(p.rank)||0);
+  return weight(t.p1)+weight(t.p2);
+}
 function getTeamName(t) { return `${t.p1.name || 'J1'} / ${t.p2.name || 'J2'}`; }
 function getSortedTeams() {
   const active = state.teams.slice(0, state.size);
@@ -2023,7 +2026,7 @@ function femaleEquivalentRank(p){
 function femaleEquivalentLabel(p){
   if(state.genre!=='Messieurs'||normalizePlayerSex(p.sex)!=='F')return '';
   const eq=femaleEquivalentRank(p);
-  return eq===null?'Équivalence Messieurs : rang NC ou classement à vérifier dans MOJA.':'Équivalence Messieurs : '+eq.toLocaleString('fr-FR')+(Number(p.rank)>=11&&Number(p.rank)<=30?' (tableau FFT provisoire)':'');
+  return eq===null?'Équivalence Messieurs non calculée : vérifier le rang NC dans MOJA. Poids provisoire sur rang saisi.':'Équivalence Messieurs : '+eq.toLocaleString('fr-FR')+(Number(p.rank)>=11&&Number(p.rank)<=30?' (tableau FFT provisoire)':'');
 }
 function playerCutWarning(p){
   const cuts={P25:{H:30000,F:3000},P50:{H:10000,F:1000},P100:{H:5000,F:500},P250:{H:1000,F:100}};
