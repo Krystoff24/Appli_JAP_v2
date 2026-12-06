@@ -1201,7 +1201,7 @@ const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
     else {
       const availability=actualMatchAvailability(m);
       if(availability.busy){cls='status-rest';badge='<span class="pill pill-rest">Paire déjà en jeu</span>';}
-      else if(!m.waiver && availability.restUntil>nowM){cls='status-rest';badge=`<span class="pill pill-rest">Repos FFT → ${minToTime(availability.restUntil)}</span>`;}
+      else if(availability.overnightUntil>nowM || (!m.waiver && availability.restUntil>nowM)){cls='status-rest';badge=`<span class="pill pill-rest">Repos FFT → ${minToTime(availability.restUntil)}</span>`;}
       else if(m.isResting){badge=`<span class="pill pill-ready">Prévision → ${m.estTime}</span>`;}
     }
     const sc = m.wo !== 'NONE' ? `<span style="color:var(--danger);font-size:0.78rem;">[${m.wo}]</span>` : (m.scoreA || m.scoreB ? `<span style="color:var(--primary);">[${m.scoreA} / ${m.scoreB}]</span>` : '');
@@ -1213,15 +1213,24 @@ function actualMatchAvailability(m) {
   const teams=[resolveSeedToTeam(m.srcA),resolveSeedToTeam(m.srcB)];
   if(teams.some(t=>!t))return {unresolved:true};
   const ids=new Set(teams.map(t=>t.id));
-  let restUntil=0,busy=false;
+  let restUntil=0,busy=false,overnightUntil=0;
   for(const q of Object.values(state.matches)){
     if(q.id===m.id || (q.wo && q.wo!=='NONE'))continue;
     const involved=[resolveSeedToTeam(q.srcA),resolveSeedToTeam(q.srcB)].some(t=>t&&ids.has(t.id));
     if(!involved)continue;
     if(q.start&&!q.end&&!q.winner)busy=true;
-    if(q.end)restUntil=Math.max(restUntil,timeToMin(q.end)+Math.max(Number(state.formats[q.format]?.rest)||0,({A1:90,A2:90,B1:60,B2:60,C1:30,C2:30,D1:30,D2:30,F:15})[q.format]||0));
+    if(q.end){
+      const rest=Math.max(Number(state.formats[q.format]?.rest)||0,({A1:90,A2:90,B1:60,B2:60,C1:30,C2:30,D1:30,D2:30,F:15})[q.format]||0);
+      if(Number.isFinite(q.endTs)&&q.endTs>0){
+        const today=new Date();today.setHours(0,0,0,0);
+        const previousDay=new Date(q.startTs||q.endTs).toDateString()!==new Date().toDateString();
+        const until=q.endTs+rest*60000;
+        restUntil=Math.max(restUntil,(until-today.getTime())/60000);
+        if(previousDay)overnightUntil=Math.max(overnightUntil,(q.endTs+720*60000-today.getTime())/60000);
+      }else restUntil=Math.max(restUntil,timeToMin(q.end)+rest);
+    }
   }
-  return {busy,restUntil};
+  return {busy,restUntil:Math.max(restUntil,overnightUntil),overnightUntil};
 }
 function startMatch(id) {
   const m=state.matches[id]; if(!m||m.start||m.end||m.winner||m.wo!=='NONE')return;
@@ -1229,8 +1238,9 @@ function startMatch(id) {
   if(now<420){alert('FFT : aucun lancement de rencontre avant 07h00.');return;}
   const a=actualMatchAvailability(m);
   if(a.unresolved||a.busy){alert('Rencontre impossible : paire non déterminée ou déjà en jeu.');return;}
+  if(a.overnightUntil>now){alert('FFT : repos de 12 heures entre deux journées, jusqu’à '+minToTime(a.overnightUntil)+'.');return;}
   if(a.restUntil>timeToMin(nowTimeStr())&&!m.waiver){alert('Repos FFT obligatoire jusqu’à '+minToTime(a.restUntil)+'. Une dérogation est nécessaire.');return;}
-  m.start=nowTimeStr();saveState();renderAll();
+  m.start=nowTimeStr();m.startTs=Date.now();delete m.endTs;saveState();renderAll();
 }
 function toggleWaiver(id) {
   const m=state.matches[id];if(!m||m.start||m.end)return;
@@ -1355,7 +1365,7 @@ function saveMatchModal() {
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
   applyWOScore(m);
-  if ((m.winner || m.wo !== 'NONE') && !m.end) m.end = nowTimeStr();
+  if ((m.winner || m.wo !== 'NONE') && !m.end) {m.end = nowTimeStr();m.endTs=Date.now();}
   if (!m.autoGeneralWO) {
     const t = m.wo === 'WO_GEN_A' ? resolveSeedToTeam(m.srcA) : m.wo === 'WO_GEN_B' ? resolveSeedToTeam(m.srcB) : null;
     if (t) m.generalWOTeamId = t.id;
@@ -2011,10 +2021,9 @@ function toggleAudioWarmup() {
 }
 const _origStartMatch = startMatch;
 startMatch = function(id) {
-  state.matches[id].startTs = Date.now();
-  warned1Min[id] = false; warnedEnd[id] = false;
-  playBeep(660, 180, 1);
+  const wasStarted=!!state.matches[id]?.start;
   _origStartMatch(id);
+  if(!wasStarted&&state.matches[id]?.start){warned1Min[id]=false;warnedEnd[id]=false;playBeep(660,180,1);}
 };
 setInterval(() => {
   const now = Date.now();
