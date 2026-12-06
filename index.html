@@ -2003,9 +2003,20 @@ function renderConfig() {
   document.getElementById('cfgFeeClub').value = state.feeClub || 15; document.getElementById('cfgStart').value = state.startTime; renderCompetitionDays();
   document.getElementById('archivesCount').textContent = getArchives().length;
   const alertBox = document.getElementById('fftAlertBox');
+  const warnings=[];
+  const minimums={P25:[4,4],P50:[4,4],P100:[4,8],P250:[4,12],P500:[8,16],P1000:[16,24],P2000:[36,36],P3000:[36,36]};
+  const limits=minimums[state.cat];
+  if(state.genre==='Mixte'&&['P500','P1000','P2000','P3000'].includes(state.cat))warnings.push('Épreuve mixte non prévue dans cette catégorie senior.');
+  else if(limits&&['Dames','Messieurs','Mixte'].includes(state.genre)){
+    const min=limits[state.genre==='Dames'?0:1];
+    if(Number(state.size)<min)warnings.push('Effectif prévu : '+state.size+' paires / '+min+' minimum — '+(min-state.size)+' paire(s) manquante(s). '+(['P2000','P3000'].includes(state.cat)?'Vérifier le cahier des charges avec la FFT.':'Contacter la Ligue si cet effectif est confirmé pour vérifier la catégorie homologuée.'));
+  }
   const invalid=getTournamentStructure(state.size).nodes.filter(n=>{const m=state.matches[n.id];return m&&!(m.wo&&m.wo!=='NONE')&&!seniorAllowedFormats(n).includes(m.format);});
-  alertBox.style.display=invalid.length?'block':'none';
-  alertBox.textContent=invalid.length?'⚠ FFT '+state.cat+' — formats incompatibles : '+invalid.map(n=>n.tour+' ('+state.matches[n.id].format+' ; autorisés : '+seniorAllowedFormats(n).join('/')+')').join(' ; '):'';
+  if(invalid.length)warnings.push('Formats incompatibles : '+invalid.map(n=>n.tour+' ('+state.matches[n.id].format+' ; autorisés : '+seniorAllowedFormats(n).join('/')+')').join(' ; '));
+  alertBox.style.display=warnings.length?'block':'none';
+  alertBox.style.whiteSpace='pre-line';
+  alertBox.textContent=warnings.length?'⚠ FFT '+state.cat+' — '+warnings.join('\n'):'';
+
   const descs = { 5: 'Poule unique 5 équipes (10 matchs).', 6: '2 poules de 3 + Finales 1/2, 3/4, 5/6.', 7: 'Poules 4 & 3 + Finales 1/2, 3/4, 5/6.', 8: 'TMC Tableau 8 (3 matchs garantis/éq).', 9: '3 poules de 3 + 3 poules finales de 3.', 10: '2 poules de 5 + Finales 1/2 à 9/10.', 11: 'Poules 6 & 5 + Finales 1/2 à 9/10.', 12: 'TMC 12 : 4 TS en 1/4 + 4 Barrages.', 13: 'Poules 5, 4, 4 + 4 poules finales de 3.', 14: 'Hybride : Tour 1 (6 matchs) + 2 poules de 4 (haute) & 2 poules de 3 (basse) + Finales.', 15: '3 poules de 5 + 5 poules finales de 3.', 16: 'TMC Tableau 16 (4 matchs garantis/éq).' };
   document.getElementById('formatDesc').textContent = descs[state.size] || '';
   document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
