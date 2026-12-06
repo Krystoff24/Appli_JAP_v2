@@ -1167,7 +1167,7 @@ const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
       else if(m.isResting){badge=`<span class="pill pill-ready">Prévision → ${m.estTime}</span>`;}
     }
     const sc = m.wo !== 'NONE' ? `<span style="color:var(--danger);font-size:0.78rem;">[${m.wo}]</span>` : (m.scoreA || m.scoreB ? `<span style="color:var(--primary);">[${m.scoreA} / ${m.scoreB}]</span>` : '');
-    return `<div class="match-card ${cls}"><div class="match-header"><span>${m.tour} • <strong>${m.courtName}</strong> (${m.format})</span>${badge}</div><div class="match-teams">${getLabelForCode(m.srcA)} <span style="color:var(--muted);font-weight:400;">vs</span> ${getLabelForCode(m.srcB)} ${sc}</div>${chronoHtml}<div class="match-actions no-print">${!done && !live && ready ? `<button class="btn btn-success btn-sm" onclick="startMatch('${m.id}')">▶ Lancer</button>` : ''}${!done && ready ? `<button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'WA')">💬 WA</button><button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'SMS')">📩 SMS</button>` : ''}${!done && !live && ready && m.isResting ? `<button class="btn btn-warning btn-sm" onclick="toggleWaiver('${m.id}')">⚡ Dérogation</button>` : ''}${m.waiver ? `<span class="pill pill-rest">Dérogation signée</span>` : ''}<button class="btn btn-primary btn-sm" onclick="openMatchModal('${m.id}')">✏️ Score / Forfait</button></div></div>`;
+    return `<div class="match-card ${cls}"><div class="match-header"><span>${m.tour} • <strong>${m.courtName}</strong> (${m.format})</span>${badge}</div><div class="match-teams">${getLabelForCode(m.srcA)} <span style="color:var(--muted);font-weight:400;">vs</span> ${getLabelForCode(m.srcB)} ${sc}</div>${chronoHtml}<div class="match-actions no-print">${!done && !live && ready ? `<button class="btn btn-success btn-sm" onclick="startMatch('${m.id}')">▶ Lancer</button>` : ''}${!done && ready ? `<button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'WA')">💬 WA</button><button class="btn btn-outline btn-sm" onclick="notifyTeamMatch('${m.id}', 'SMS')">📩 SMS</button>` : ''}${!done && !live && ready && m.isResting ? `<button class="btn btn-warning btn-sm" onclick="toggleWaiver('${m.id}')">⚡ Dérogation</button>` : ''}${m.waiver ? (!done && !live ? `<button class="btn btn-warning btn-sm" onclick="toggleWaiver('${m.id}')">Annuler la dérogation</button>` : `<span class="pill pill-rest">Dérogation autorisée</span>`) : ''}<button class="btn btn-primary btn-sm" onclick="openMatchModal('${m.id}')">✏️ Score / Forfait</button></div></div>`;
   }).join('') || '<div class="card" style="text-align:center;color:var(--muted);">Aucun match dans ce filtre.</div>';
 }
 
@@ -1194,6 +1194,7 @@ function startMatch(id) {
 }
 function toggleWaiver(id) {
   const m=state.matches[id];if(!m||m.start||m.end)return;
+  if(m.waiver&&!confirm('Annuler cette dérogation et rétablir le repos réglementaire ?'))return;
   if(!m.waiver&&!confirm('Confirmez-vous avoir obtenu l’accord écrit des quatre joueurs et autoriser cette dérogation en tant que juge-arbitre ?'))return;
   m.waiver=!m.waiver;saveState();renderAll();
 }
