@@ -2051,12 +2051,15 @@ function renderTeamsEditor() {
   document.getElementById('baremeEditorList').innerHTML = `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">${arr.map((v, i) => `<div><label style="margin:0; font-size:0.7rem;">${i + 1}e</label><input type="number" value="${v}" style="padding:4px;" onchange="updateBaremeVal(${i}, this.value)"></div>`).join('')}</div>`;
 }
 
+function sportingEntriesLocked(){return Object.values(state.matches||{}).some(m=>m&&(m.start||m.end||m.winner||m.startTs||m.endTs||(m.wo&&m.wo!=='NONE')));}
 function updatePlayerField(idx, pKey, field, val) {
+  if(sportingEntriesLocked()&&['name','rank','sex'].includes(field)){alert('Tournoi commencé : identité, classement et sexe verrouillés pour protéger les résultats.');renderAll();return;}
   const p = state.teams.at(idx)[pKey]; p[field] = val;
   if (field === 'club' && !p.paid) p.amount = val ? state.feeClub : state.fee;
   saveState(); renderAll();
 }
 function swapReserve(rIdx) {
+  if(sportingEntriesLocked()){alert('Tournoi commencé : remplacement verrouillé pour protéger les résultats.');return;}
   const tIdx = Number(document.getElementById(`swapTarget_${rIdx}`).value);
   if (!confirm(`Remplacer la Paire #${tIdx + 1} par le Remplaçant #${rIdx + 1} ?`)) return;
   const tmp = state.teams.at(tIdx); state.teams.splice(tIdx, 1, state.reserves.at(rIdx)); state.reserves.splice(rIdx, 1, tmp);
@@ -2144,7 +2147,7 @@ function addCompetitionDay(){
   const date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   state.extraCompetitionDays.push({date,start:'09:00'});saveState();renderAll();
 }
-function updateConfig() { state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
+function updateConfig() { if(sportingEntriesLocked()&&(document.getElementById('cfgCat').value!==state.cat||document.getElementById('cfgGenre').value!==state.genre)){alert('Tournoi commencé : catégorie et épreuve verrouillées pour protéger les résultats.');renderConfig();return;} state.name = document.getElementById('cfgName').value; state.date = document.getElementById('cfgDate').value; state.cat = document.getElementById('cfgCat').value; state.genre = document.getElementById('cfgGenre').value; state.fee = Number(document.getElementById('cfgFee').value) || 0; state.feeClub = Number(document.getElementById('cfgFeeClub').value) || 0; state.startTime = document.getElementById('cfgStart').value; saveState(); renderAll(); }
 function setTournoiSize(sz) { if (!confirm(`Passer le tournoi à ${sz} équipes ?`)) { document.getElementById('cfgSize').value = String(state.size); return; } state.size = sz; state.customSeedOrder = new Array(); state.matches = {}; state.poolDraws = {}; saveState(); renderAll(); }
 function toggleCourt(idx, val) { state.courts.at(idx).active = val; saveState(); renderAll(); }
 function setCourtOpen(idx, val) { state.courts.at(idx).open = val; saveState(); renderAll(); }
