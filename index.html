@@ -20,6 +20,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="JAP Padel">
   <script src="qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
 <style>
   :root {
@@ -580,6 +581,7 @@ table, table td, table th { color:#243447; }
       <div class="card-title"><span>🗂️ LibreOffice Calc : Paires & Barèmes FFT</span></div>
       <p style="font-size:0.78rem; color:var(--muted); margin-top:0;"><strong>Onglet 1 (Paires) :</strong> 1 ligne = 1 paire (remplissez 5 à 16 lignes : la taille du tournoi s'ajuste toute seule !).<br><strong>Onglet 2 (Barèmes) :</strong> mettez à jour vos grilles FFT et poussez-les par QR Code vers le téléphone.</p>
       <div class="grid-2">
+        <button class="btn btn-outline btn-sm" onclick="downloadPairsExcel()">📥 Modèle Paires (.xlsx)</button>
         <button class="btn btn-outline btn-sm" onclick="downloadPairsTemplate()">📥 Modèle Paires (.csv)</button>
         <button class="btn btn-primary btn-sm" onclick="document.getElementById('importPairsFile').click()">📂 Importer Paires</button>
       </div>
@@ -587,7 +589,7 @@ table, table td, table th { color:#243447; }
         <button class="btn btn-outline btn-sm" onclick="downloadBaremesTemplate()">📥 Modèle Barèmes (.csv)</button>
         <button class="btn btn-success btn-sm" onclick="document.getElementById('importBaremesFile').click()">📂 Importer Barèmes</button>
       </div>
-      <input type="file" id="importPairsFile" accept=".csv,.txt,text/csv,text/plain" style="display:none" onchange="importPairsCSV(event)">
+      <input type="file" id="importPairsFile" accept=".xlsx,.csv,.txt,text/csv,text/plain" style="display:none" onchange="importPairsSpreadsheet(event)">
       <input type="file" id="importBaremesFile" accept="*/*" style="display:none" onchange="importBaremesCSV(event)">
     </div>
 
@@ -1871,6 +1873,49 @@ function printFullReportPDF() { switchTab('ranking', document.querySelectorAll('
 function downloadBlob(content, filename, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click(); }
 function splitCsvLine(l) { const sep = l.includes(';') ? ';' : (l.includes('\t') ? '\t' : ','); return l.split(sep).map(x => x.replace(/^"|"$/g, '').trim()); }
 
+async function downloadPairsExcel(){
+  try{
+    if(!window.ExcelJS)throw Error('Module Excel indisponible. Vérifiez la connexion Internet.');
+    const wb=new ExcelJS.Workbook(), ws=wb.addWorksheet('Paires',{views:[{state:'frozen',ySplit:1}]});
+    ws.addRow(['J1_Nom','J1_Rang','J1_Lic','J1_Tel','J1_Club','J1_Min','J1_RepLegal','J2_Nom','J2_Rang','J2_Lic','J2_Tel','J2_Club','J2_Min','J2_RepLegal','J1_Sexe','J2_Sexe']);
+    ws.columns.forEach((c,i)=>{c.width=[0,7,6,13].includes(i)?26:[1,8,14,15].includes(i)?13:17;});
+    ws.getRow(1).eachCell((c,i)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:i<=7||i===15?'FF234E70':'FF276749'}};});
+    for(let i=0;i<state.size;i++){
+      const t=state.teams[i], p=t.p1,q=t.p2;
+      ws.addRow([p.name,p.rank,String(p.lic||''),String(p.tel||''),p.club?'Oui':'Non',p.minor?'Oui':'Non',p.repLegal||'',q.name,q.rank,String(q.lic||''),String(q.tel||''),q.club?'Oui':'Non',q.minor?'Oui':'Non',q.repLegal||'',normalizePlayerSex(p.sex),normalizePlayerSex(q.sex)]);
+    }
+    for(let n=2;n<=17;n++){
+      for(const col of [3,4,10,11])ws.getCell(n,col).numFmt='@';
+      for(const col of [5,6,12,13,15,16])ws.getCell(n,col).dataValidation={type:'list',allowBlank:true,formulae:[col>=15?'"H,F"':'"Oui,Non"'],showErrorMessage:true,errorStyle:'stop',errorTitle:'Valeur incorrecte',error:'Choisissez une valeur dans la liste.'};
+      for(const col of [2,9])ws.getCell(n,col).dataValidation={type:'whole',operator:'greaterThanOrEqual',formulae:[1],allowBlank:true,showErrorMessage:true,errorStyle:'stop',error:'Saisissez un entier positif.'};
+    }
+    downloadBlob(await wb.xlsx.writeBuffer(),'Modele_Tournoi_Paires.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }catch(e){alert('Export Excel : '+e.message);}
+}
+async function importPairsSpreadsheet(evt){
+  const file=evt.target.files.item(0);if(!file)return;
+  if(!/\.xlsx$/i.test(file.name)){importPairsCSV(evt);return;}
+  try{
+    if(!window.ExcelJS)throw Error('Module Excel indisponible. Vérifiez la connexion Internet.');
+    if(file.size>5*1024*1024)throw Error('Fichier trop volumineux.');
+    const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
+    const ws=wb.getWorksheet('Paires')||wb.worksheets[0];if(!ws||ws.getCell('A1').text.trim()!=='J1_Nom'||ws.getCell('H1').text.trim()!=='J2_Nom')throw Error('Utilisez le modèle JAP.');
+    const lines=[];
+    ws.eachRow((row,n)=>{
+      if(n===1)return;
+      const c=Array.from({length:16},(_,i)=>row.getCell(i+1).text.trim());
+      if(!c.some(Boolean))return;
+      if(!c[0]||!c[7]||![c[1],c[8]].every(v=>/^\d+$/.test(v)&&Number(v)>0))throw Error('Ligne '+n+' : noms et rangs positifs obligatoires.');
+      if(c.some(v=>/[|\r\n]/.test(v)))throw Error('Ligne '+n+' : caractère non autorisé.');
+      for(const i of [4,5,11,12]){if(c[i]&&!/^(oui|non)$/i.test(c[i]))throw Error('Ligne '+n+' : Oui ou Non attendu.');c[i]=/^oui$/i.test(c[i])?'1':'0';}
+      for(const i of [14,15]){if(c[i]&&!normalizePlayerSex(c[i]))throw Error('Ligne '+n+' : H ou F attendu.');c[i]=normalizePlayerSex(c[i]);}
+      lines.push(c.join('|'));
+    });
+    if(lines.length<5||lines.length>16)throw Error('Le fichier doit contenir entre 5 et 16 paires.');
+    if(!confirm('Importer '+lines.length+' paires ? Les matchs actuels seront réinitialisés.'))return;
+    if(applyCompactPairsText(lines.join('\n'))){renderAll();alert('Import Excel réussi : '+lines.length+' paires.');}
+  }catch(e){alert('Import Excel : '+e.message);}finally{evt.target.value='';}
+}
 function downloadPairsTemplate() {
   const header = 'J1_Nom;J1_Rang;J1_Lic;J1_Tel;J1_Club(Oui/Non);J1_Min(Oui/Non);J1_RepLegal;J2_Nom;J2_Rang;J2_Lic;J2_Tel;J2_Club(Oui/Non);J2_Min(Oui/Non);J2_RepLegal;J1_Sexe(H/F);J2_Sexe(H/F)\n';
   const rows = state.teams.slice(0, state.size).map(t => new Array(t.p1.name, t.p1.rank, t.p1.lic, t.p1.tel, t.p1.club ? 'Oui' : 'Non', t.p1.minor ? 'Oui' : 'Non', t.p1.repLegal, t.p2.name, t.p2.rank, t.p2.lic, t.p2.tel, t.p2.club ? 'Oui' : 'Non', t.p2.minor ? 'Oui' : 'Non', t.p2.repLegal, normalizePlayerSex(t.p1.sex), normalizePlayerSex(t.p2.sex)).join(';')).join('\n');
