@@ -12,7 +12,7 @@
     const struct=finalizeSchedule(), teams=(state.teams||[]).slice(0,state.size).map((t,i)=>({id:t.id||`T${i+1}`,name:getTeamName(t),players:[t.p1?.name||'',t.p2?.name||'']}));
     const matches=struct.nodes.map(n=>{const m=state.matches[n.id];if(!m)return null;const a=resolveSeedToTeam(m.srcA),b=resolveSeedToTeam(m.srcB);const done=!!(m.winner||m.wo!=='NONE');return {id:m.id||n.id,tour:m.tour||n.tour||'',teamA:a?{id:a.id,name:getTeamName(a)}:{id:null,name:getLabelForCode(m.srcA)},teamB:b?{id:b.id,name:getTeamName(b)}:{id:null,name:getLabelForCode(m.srcB)},court:m.courtName||`Terrain ${m.court||''}`,time:m.estTime||m.start||'',start:m.start||'',end:m.end||'',scoreA:m.scoreA||'',scoreB:m.scoreB||'',winner:m.winner||'',wo:m.wo||'NONE',done,live:!!m.start&&!done,format:(state.formats[m.format]||{}).label||m.format||'',rankW:m.rankW||null,rankL:m.rankL||null};}).filter(Boolean);
     const ranking=typeof getRankingData==='function'?getRankingData().map(r=>({place:r.place,name:r.name,note:r.note,points:r.pts})):[];
-    const standings=struct.pools.map(p=>({name:p.name,done:!!p.allDone,rows:(p.liveRanking||[]).map((r,i)=>({place:i+1,name:getLabelForCode(r.code),played:r.played,points:r.pts,sets:r.setsDiff,games:r.gamesDiff}))}));
+    const standings=struct.pools.map(p=>({name:p.name,done:!!p.allDone,rows:(p.liveRanking||[]).map((r,i)=>({place:i+1,name:(resolveSeedToTeam(r.code)?getTeamName(resolveSeedToTeam(r.code)):getLabelForCode(r.code)),played:r.played,points:r.pts,sets:r.setsDiff,games:r.gamesDiff}))}));
     return {name:state.name||'Tournoi JAP',date:state.date||'',category:state.cat||'',genre:state.genre||'',updatedAt:Date.now(),teams,matches,ranking,standings,announcements:(state.japAnnouncements||[]).slice(-10)};
   }
   let publishTimer=null;
