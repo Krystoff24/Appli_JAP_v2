@@ -1388,10 +1388,25 @@ function getRankingData() {
     if (state.size === 13 && p.id === 'PA') { const t5 = resolveSeedToTeam(p.liveRanking.at(4)?.code); if (t5) slots[13] = { team: t5, note: '5e Poule A' }; }
   });
   const excludedTeams=new Set(struct.pools.flatMap(p=>(p.liveRanking||[]).filter(r=>r.excluded).map(r=>resolveSeedToTeam(r.code)?.id)).filter(id=>id!=null));
+  const placementPenalties=new Set();
+  if(['P25','P50','P100','P250','P500'].includes(state.cat)){
+    for(const n of struct.nodes){
+      const m=state.matches[n.id];
+      if(!n.rankW || !n.rankL || n.rankW===1 || !m || m.autoGeneralWO || m.woJustification!=='unjustified' || !/^WO(?:_GEN)?_[AB]$/.test(m.wo))continue;
+      const t=resolveSeedToTeam(/_A$/.test(m.wo)?m.srcA:m.srcB);
+      if(!t || excludedTeams.has(t.id))continue;
+      const played=struct.nodes.filter(x=>{
+        const q=state.matches[x.id];
+        return q && q.winner && q.wo==='NONE' && q.scoreA && q.scoreB && [q.srcA,q.srcB].some(c=>resolveSeedToTeam(c)?.id===t.id);
+      }).length;
+      if(played<3)placementPenalties.add(t.id);
+    }
+  }
   const rows = new Array();
   for (let pos = 1; pos <= state.size; pos++) {
-    const s = slots[pos], pts = s && !s.woGen && !excludedTeams.has(s.team.id) ? (bareme.at(pos - 1) || 0) : 0;
-    rows.push({ place: pos, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note : '-', pts: s ? pts : '-' });
+    const s=slots[pos], penalized=s&&placementPenalties.has(s.team.id), rank=penalized?state.size:pos;
+    const pts=s&&!excludedTeams.has(s.team.id)&&(!s.woGen||penalized)?(bareme.at(rank-1)||0):0;
+    rows.push({ place: rank, name: s ? `${getTeamName(s.team)} (${getTeamWeight(s.team)})` : 'En attente...', licences: s ? `${s.team.p1.lic || '-'} / ${s.team.p2.lic || '-'}` : '-', note: s ? s.note+(penalized?' · WO non justifié : dernier rang':'') : '-', pts: s ? pts : '-' });
   }
   return rows;
 }
