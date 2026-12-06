@@ -1310,6 +1310,9 @@ function propagateGeneralWO() {
   for (const n of nodes) {
     const m = state.matches[n.id];
     if (!m || !m.autoGeneralWO) continue;
+    const a=resolveSeedToTeam(m.srcA), b=resolveSeedToTeam(m.srcB);
+    const wa=a&&withdrawn.has(a.id), wb=b&&withdrawn.has(b.id);
+    if(a&&b&&Boolean(wa)!==Boolean(wb)&&m.wo===(wa?'WO_GEN_A':'WO_GEN_B')&&m.generalWOTeamId===(wa?a.id:b.id)&&m.woJustification===withdrawn.get(m.generalWOTeamId))continue;
     Object.assign(m, {wo:'NONE', winner:'', end:'', scoreA:'', scoreB:'', autoGeneralWO:false});
     delete m.generalWOTeamId; delete m.woJustification;
   }
@@ -1373,7 +1376,7 @@ function getRankingData() {
       const wT = resolveSeedToTeam(m.winner === 'A' ? m.srcA : m.srcB), lT = resolveSeedToTeam(m.winner === 'A' ? m.srcB : m.srcA);
       const scTxt = m.wo !== 'NONE' ? m.wo : `${m.scoreA}/${m.scoreB}`;
       if (wT) slots[n.rankW] = { team: wT, note: `${n.tour} (${scTxt})`, woGen: false };
-      if (lT) slots[n.rankL] = { team: lT, note: `${n.tour} (${scTxt})`, woGen: (m.wo === 'WO_GEN_A' && m.winner === 'B') || (m.wo === 'WO_GEN_B' && m.winner === 'A') };
+      if (lT) slots[n.rankL] = { team: lT, note: `${n.tour} (${scTxt})`, woGen: m.woJustification !== 'justified' && ((m.wo === 'WO_GEN_A' && m.winner === 'B') || (m.wo === 'WO_GEN_B' && m.winner === 'A')) };
     }
   });
   struct.pools.forEach(p => {
