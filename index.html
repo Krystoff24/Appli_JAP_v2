@@ -1262,6 +1262,20 @@ function saveMatchModal() {
     if (!team) { alert('Équipe non déterminée.'); return; }
     if (!confirm('Confirmer le forfait général de ' + getTeamName(team) + ' ? Les matchs restants dont les deux équipes sont connues seront traités automatiquement.')) return;
   }
+  const structure=getTournamentStructure(state.size);
+  const currentId=document.getElementById('modalMatchId').value;
+  const currentNode=structure.nodes.find(n=>n.id===currentId);
+  const changedWO=requestedWO!==m.wo || (requestedWO!=='NONE' && justification!==m.woJustification);
+  if(currentNode?.poolId && changedWO){
+    const downstream=structure.nodes.filter(n=>n.poolId!==currentNode.poolId).filter(n=>{
+      const x=state.matches[n.id];
+      return x && !x.autoGeneralWO && (x.start||x.end||x.winner) && [x.srcA,x.srcB].some(c=>String(c).startsWith('P:'+currentNode.poolId+':'));
+    });
+    if(downstream.length){
+      alert('Modification bloquée : un match issu de cette poule a déjà commencé ou possède un résultat ('+downstream.map(n=>n.tour).join(', ')+'). Vérifiez et annulez explicitement les résultats concernés avant de modifier le WO. Aucun résultat n’a été changé.');
+      return;
+    }
+  }
   m.format = document.getElementById('modalFormat').value; m.forcedCourt = document.getElementById('modalCourt').value;
   const scoreValues = scoreEntryRead();
   m.scoreA = scoreValues.a; m.scoreB = scoreValues.b;
