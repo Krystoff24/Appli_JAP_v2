@@ -2103,7 +2103,7 @@ function renderTeamsEditor() {
 function sportingEntriesLocked(){return Object.values(state.matches||{}).some(m=>m&&(m.start||m.end||m.winner||m.startTs||m.endTs||(m.wo&&m.wo!=='NONE')));}
 function updatePlayerField(idx, pKey, field, val) {
   if(sportingEntriesLocked()&&['name','rank','sex','nc','ncMaleRank'].includes(field)){alert('Tournoi commencé : identité, classement et sexe verrouillés pour protéger les résultats.');renderAll();return;}
-  const p = state.teams.at(idx)[pKey]; if(field==='ncMaleRank'&&val!==0&&(!Number.isSafeInteger(val)||val<1)){alert('Saisir un rang MOJA entier positif.');renderAll();return;} if(field==='sex'&&p.sex!==val)delete p.ncMaleRank; p[field] = val;
+  const p = state.teams.at(idx)[pKey]; if(field==='ncMaleRank'&&val!==0&&(!Number.isSafeInteger(val)||val<1)){alert('Saisir un rang MOJA entier positif.');renderAll();return;} if(field==='sex'&&p.sex!==val)delete p.ncMaleRank; if(['name','rank','sex','nc','ncMaleRank'].includes(field)&&p[field]!==val)delete state.equalWeightDraw; p[field] = val;
   if (field === 'club' && !p.paid) p.amount = val ? state.feeClub : state.fee;
   saveState(); renderAll();
 }
