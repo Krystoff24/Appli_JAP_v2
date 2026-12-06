@@ -2120,6 +2120,30 @@ function updateBaremeVal(idx, val) {
   if (!b[key]) b[key] = [...DEFAULT_BAREMES[state.cat][key]];
   b[key].splice(idx, 1, Number(val) || 0); saveState(); renderRanking();
 }
+function renderPreflight(configWarnings){
+  const host=document.getElementById('fftAlertBox');
+  let panel=document.getElementById('japPreflight');
+  if(!panel){panel=document.createElement('div');panel.id='japPreflight';panel.className='card';host.after(panel);}
+  const checks=[];
+  const add=(level,msg)=>checks.push({level,msg});
+  for(const msg of configWarnings)add('warning',msg);
+  for(const [i,t] of state.teams.slice(0,state.size).entries()){
+    const sexes=[normalizePlayerSex(t.p1.sex),normalizePlayerSex(t.p2.sex)];
+    if(state.genre==='Mixte'&&sexes.every(Boolean)&&sexes[0]===sexes[1])add('review','Paire '+(i+1)+' : composition mixte non conforme.');
+    for(const [j,p] of [t.p1,t.p2].entries()){
+      const prefix='Paire '+(i+1)+' / J'+(j+1)+' : ';
+      const w=playerCutWarning(p);if(w)add('review',prefix+w);
+      if(!Number.isSafeInteger(Number(p.rank))||Number(p.rank)<1)add('review',prefix+'rang individuel à vérifier.');
+      if(state.genre==='Messieurs'&&normalizePlayerSex(p.sex)==='F'&&femaleEquivalentRank(p)===null)add('review',prefix+'équivalence MOJA manquante.');
+    }
+  }
+  if(equalWeightGroups().length&&state.equalWeightDraw?.signature!==equalWeightSignature())add('block','Tirage des égalités de poids non effectué.');
+  panel.replaceChildren();
+  const heading=document.createElement('h3');heading.className='card-title';heading.textContent='Contrôle avant tournoi';panel.append(heading);
+  const summary=document.createElement('p');summary.textContent=checks.length?checks.length+' point(s) à examiner — '+checks.filter(c=>c.level==='block').length+' blocage(s) détecté(s).':'Aucune anomalie détectée par les contrôles intégrés.';panel.append(summary);
+  for(const c of checks){const line=document.createElement('div');line.style.cssText='margin:7px 0;font-size:.82rem;overflow-wrap:anywhere;';line.textContent=(c.level==='block'?'⛔ Blocage JAP : ':c.level==='review'?'⚠ À vérifier : ':'⚠ Configuration : ')+c.msg;panel.append(line);}
+  const note=document.createElement('small');note.textContent='Contrôle indicatif, non exhaustif. La validation réglementaire et les autorisations restent sous la responsabilité du JAP. Les blocages existants restent applicables.';panel.append(note);
+}
 function renderConfig() {
   document.getElementById('femaleParticipationConfig').style.display=state.genre==='Messieurs'&&femaleParticipationCategory()?'':'none';
   document.getElementById('cfgFemaleParticipation').checked=!!state.femaleParticipationAuthorized;
@@ -2159,6 +2183,7 @@ function renderConfig() {
   alertBox.style.whiteSpace='pre-line';
   alertBox.textContent=warnings.length?'⚠ FFT '+state.cat+' — '+warnings.join('\n\n⚠ '):'';
 
+  renderPreflight(warnings);
   const descs = { 5: 'Poule unique 5 équipes (10 matchs).', 6: '2 poules de 3 + Finales 1/2, 3/4, 5/6.', 7: 'Poules 4 & 3 + Finales 1/2, 3/4, 5/6.', 8: 'TMC Tableau 8 (3 matchs garantis/éq).', 9: '3 poules de 3 + 3 poules finales de 3.', 10: '2 poules de 5 + Finales 1/2 à 9/10.', 11: 'Poules 6 & 5 + Finales 1/2 à 9/10.', 12: 'TMC 12 : 4 TS en 1/4 + 4 Barrages.', 13: 'Poules 5, 4, 4 + 4 poules finales de 3.', 14: 'Hybride : Tour 1 (6 matchs) + 2 poules de 4 (haute) & 2 poules de 3 (basse) + Finales.', 15: '3 poules de 5 + 5 poules finales de 3.', 16: 'TMC Tableau 16 (4 matchs garantis/éq).' };
   document.getElementById('formatDesc').textContent = descs[state.size] || '';
   document.getElementById('cfgDefaultFormat').innerHTML = Object.keys(state.formats).sort().map(k => `<option value="${k}" ${k === state.defaultFormat ? 'selected' : ''}>${state.formats[k].label}</option>`).join('');
