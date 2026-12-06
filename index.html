@@ -1166,8 +1166,32 @@ const overTxt = elapsed > fmt.dur ? ` ⚠️ +${elapsed - fmt.dur}m` : '';
   }).join('') || '<div class="card" style="text-align:center;color:var(--muted);">Aucun match dans ce filtre.</div>';
 }
 
-function startMatch(id) { const m = state.matches[id]; m.start = nowTimeStr(); saveState(); renderAll(); }
-function toggleWaiver(id) { state.matches[id].waiver = !state.matches[id].waiver; saveState(); renderAll(); }
+function actualMatchAvailability(m) {
+  const teams=[resolveSeedToTeam(m.srcA),resolveSeedToTeam(m.srcB)];
+  if(teams.some(t=>!t))return {unresolved:true};
+  const ids=new Set(teams.map(t=>t.id));
+  let restUntil=0,busy=false;
+  for(const q of Object.values(state.matches)){
+    if(q.id===m.id || (q.wo && q.wo!=='NONE'))continue;
+    const involved=[resolveSeedToTeam(q.srcA),resolveSeedToTeam(q.srcB)].some(t=>t&&ids.has(t.id));
+    if(!involved)continue;
+    if(q.start&&!q.end&&!q.winner)busy=true;
+    if(q.end)restUntil=Math.max(restUntil,timeToMin(q.end)+Math.max(Number(state.formats[q.format]?.rest)||0,({A1:90,A2:90,B1:60,B2:60,C1:30,C2:30,D1:30,D2:30,F:15})[q.format]||0));
+  }
+  return {busy,restUntil};
+}
+function startMatch(id) {
+  const m=state.matches[id]; if(!m||m.start||m.end||m.winner||m.wo!=='NONE')return;
+  const a=actualMatchAvailability(m);
+  if(a.unresolved||a.busy){alert('Rencontre impossible : paire non déterminée ou déjà en jeu.');return;}
+  if(a.restUntil>timeToMin(nowTimeStr())&&!m.waiver){alert('Repos FFT obligatoire jusqu’à '+minToTime(a.restUntil)+'. Une dérogation est nécessaire.');return;}
+  m.start=nowTimeStr();saveState();renderAll();
+}
+function toggleWaiver(id) {
+  const m=state.matches[id];if(!m||m.start||m.end)return;
+  if(!m.waiver&&!confirm('Confirmez-vous avoir obtenu l’accord écrit des quatre joueurs et autoriser cette dérogation en tant que juge-arbitre ?'))return;
+  m.waiver=!m.waiver;saveState();renderAll();
+}
 function scoreFormatConfig(format) {
   if (['A1','A2'].includes(format)) return { sets: 3, games: [6, 6, 6], third: 'set', label: 'Deux sets gagnants · troisième set complet' };
   if (['B1','B2'].includes(format)) return { sets: 3, games: [6, 6, 10], third: 'match-tiebreak', label: 'Deux sets de 6 jeux + super tie-break à 10 points' };
