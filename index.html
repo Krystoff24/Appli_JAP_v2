@@ -2011,6 +2011,12 @@ function renderConfig() {
     const min=limits[state.genre==='Dames'?0:1];
     if(Number(state.size)<min)warnings.push('Effectif prévu : '+state.size+' paires / '+min+' minimum — '+(min-state.size)+' paire(s) manquante(s). '+(['P2000','P3000'].includes(state.cat)?'Vérifier le cahier des charges avec la FFT.':'Contacter la Ligue si cet effectif est confirmé pour vérifier la catégorie homologuée.'));
   }
+  const courtMinimums={P25:1,P50:1,P100:1,P250:2,P500:2,P1000:state.genre==='Dames'?3:4,P2000:Number(state.size)>36?6:4,P3000:8};
+  if(['Dames','Messieurs','Mixte'].includes(state.genre)&&courtMinimums[state.cat]){
+    const count=state.courts.filter(c=>c.active).length;
+    const min=courtMinimums[state.cat];
+    if(count<min)warnings.push('Pistes actives : '+count+' / '+min+' minimum — '+(min-count)+' piste(s) manquante(s).');
+  }
   const invalid=getTournamentStructure(state.size).nodes.filter(n=>{const m=state.matches[n.id];return m&&!(m.wo&&m.wo!=='NONE')&&!seniorAllowedFormats(n).includes(m.format);});
   if(invalid.length)warnings.push('Formats incompatibles : '+invalid.map(n=>n.tour+' ('+state.matches[n.id].format+' ; autorisés : '+seniorAllowedFormats(n).join('/')+')').join(' ; '));
   alertBox.style.display=warnings.length?'block':'none';
