@@ -635,7 +635,7 @@ table, table td, table th { color:#243447; }
     <label>Vainqueur</label>
     <select id="modalWinner" onchange="this.dataset.auto=''"><option value="">-- Match non terminé --</option><option value="A">Équipe A</option><option value="B">Équipe B</option></select>
     <label>Incident / Forfait</label>
-    <select id="modalWO"><option value="NONE">Aucun (Match joué)</option><option value="WO_A">Forfait Équipe A (0 pt en poule)</option><option value="WO_B">Forfait Équipe B (0 pt en poule)</option><option value="WO_GEN_A">WO Général Équipe A</option><option value="WO_GEN_B">WO Général Équipe B</option></select>
+    <select id="modalWO" onchange="updateWOJustification()"><option value="NONE">Aucun (Match joué)</option><option value="WO_A">Forfait Équipe A (-2 pts en poule)</option><option value="WO_B">Forfait Équipe B (-2 pts en poule)</option><option value="WO_GEN_A">WO Général Équipe A</option><option value="WO_GEN_B">WO Général Équipe B</option></select><div id="woJustificationBox" style="display:none"><label>Décision du juge-arbitre</label><select id="modalWOJustification"><option value="">-- Choisir --</option><option value="justified">WO justifié</option><option value="unjustified">WO non justifié</option></select></div>
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button class="btn btn-outline" style="flex:1;" onclick="closeModal()">Annuler</button>
       <button class="btn btn-primary" style="flex:1;" onclick="saveMatchModal()">Enregistrer</button>
@@ -1220,15 +1220,18 @@ function openMatchModal(id) {
   document.getElementById('lblTeamA').textContent = tA ? getTeamName(tA) : 'Équipe A';
   document.getElementById('lblTeamB').textContent = tB ? getTeamName(tB) : 'Équipe B';
   document.getElementById('modalWinner').dataset.auto='';
-  document.getElementById('modalWinner').value = m.winner || ''; document.getElementById('modalWO').value = m.wo || 'NONE';
+  document.getElementById('modalWinner').value = m.winner || ''; document.getElementById('modalWO').value = m.wo || 'NONE'; document.getElementById('modalWOJustification').value = m.woJustification || ''; updateWOJustification();
   scoreEntryRender(m.format, m.scoreA || '', m.scoreB || '');
   if (m.winner) document.getElementById('modalWinner').value=m.winner;
   document.getElementById('matchModal').classList.add('open');
 }
 function closeModal() { document.getElementById('matchModal').classList.remove('open'); }
+function updateWOJustification() { document.getElementById('woJustificationBox').style.display = document.getElementById('modalWO').value === 'NONE' ? 'none' : ''; }
 function saveMatchModal() {
   const m = state.matches[document.getElementById('modalMatchId').value];
   const requestedWO = document.getElementById('modalWO').value;
+  const justification = document.getElementById('modalWOJustification').value;
+  if(requestedWO !== 'NONE' && !justification){alert('Précisez si le WO est justifié ou non justifié.');return;}
   if (requestedWO.startsWith('WO_GEN') && requestedWO !== m.wo) {
     const team = resolveSeedToTeam(requestedWO === 'WO_GEN_A' ? m.srcA : m.srcB);
     if (!team) { alert('Équipe non déterminée.'); return; }
@@ -1238,6 +1241,7 @@ function saveMatchModal() {
   const scoreValues = scoreEntryRead();
   m.scoreA = scoreValues.a; m.scoreB = scoreValues.b;
   m.winner = document.getElementById('modalWinner').value; m.wo = document.getElementById('modalWO').value;
+  if(m.wo === 'NONE') delete m.woJustification; else m.woJustification = justification;
   if (m.wo === 'NONE' && m.winner && (!m.scoreA || !m.scoreB)) { alert('Renseignez le score des deux équipes avant de valider le vainqueur.'); return; }
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
@@ -1252,20 +1256,20 @@ function saveMatchModal() {
 }
 function propagateGeneralWO() {
   const nodes = getTournamentStructure(state.size).nodes;
-  const withdrawn = new Set();
+  const withdrawn = new Map();
   for (const n of nodes) {
     const m = state.matches[n.id];
     if (!m || m.autoGeneralWO || !['WO_GEN_A','WO_GEN_B'].includes(m.wo)) continue;
     const t = resolveSeedToTeam(m.wo === 'WO_GEN_A' ? m.srcA : m.srcB);
     if (!m.generalWOTeamId && t) m.generalWOTeamId = t.id;
-    if (m.generalWOTeamId) withdrawn.add(m.generalWOTeamId);
+    if (m.generalWOTeamId) withdrawn.set(m.generalWOTeamId,m.woJustification || '');
   }
   // Rebuild only automatically generated results, never manually entered results.
   for (const n of nodes) {
     const m = state.matches[n.id];
     if (!m || !m.autoGeneralWO) continue;
     Object.assign(m, {wo:'NONE', winner:'', end:'', autoGeneralWO:false});
-    delete m.generalWOTeamId;
+    delete m.generalWOTeamId; delete m.woJustification;
   }
   for (const n of nodes) {
     const m = state.matches[n.id];
@@ -1279,6 +1283,7 @@ function propagateGeneralWO() {
     m.end = nowTimeStr();
     m.autoGeneralWO = true;
     m.generalWOTeamId = wa ? a.id : b.id;
+    m.woJustification = withdrawn.get(m.generalWOTeamId);
   }
 }
 function renderWhere() {
