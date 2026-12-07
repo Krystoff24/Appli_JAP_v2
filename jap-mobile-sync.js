@@ -99,6 +99,7 @@
     }catch(e){autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
     finally{autoBusy=false;}
   }
+  function canonicalPrivate(value){if(Array.isArray(value))return value.map(canonicalPrivate);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalPrivate(value[k])]));return value;}
   window.japEnableAutoPilot=async function(){
     if(autoBusy||manualBusy)return;
     if(autoSession){autoStop('Sauvegarde automatique désactivée.');return;}
@@ -108,7 +109,7 @@
     try{
       const payload=JSON.stringify(state),teams=state.teams;
       const {response,data}=await privateRequest(cfg,'GET');
-      if(!response.ok||JSON.stringify(data.state)!==payload||JSON.stringify(state)!==payload||state.teams!==teams||JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : envoyer ou récupérer manuellement une sauvegarde identique avant activation.');return;}
+      if(!response.ok||JSON.stringify(canonicalPrivate(data.state))!==JSON.stringify(canonicalPrivate(JSON.parse(payload)))||JSON.stringify(state)!==payload||state.teams!==teams||JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : envoyer ou récupérer manuellement une sauvegarde identique avant activation.');return;}
       autoSession={...cfg,name:state.name,teams,slot:localStorage.getItem('jap_active_slot')||'1',revision:data.revision,last:payload};
       privateStatus('Sauvegarde automatique activée · révision '+data.revision);
     }catch(e){privateStatus('Activation impossible : '+e.message);}
