@@ -109,7 +109,12 @@
     try{
       const payload=JSON.stringify(state),teams=state.teams;
       const {response,data}=await privateRequest(cfg,'GET');
-      if(!response.ok||JSON.stringify(canonicalPrivate(data.state))!==JSON.stringify(canonicalPrivate(JSON.parse(payload)))||JSON.stringify(state)!==payload||state.teams!==teams||JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : envoyer ou récupérer manuellement une sauvegarde identique avant activation.');return;}
+      const local=JSON.parse(payload);
+      if(!response.ok){privateStatus('Activation refusée : lecture cloud HTTP '+response.status);return;}
+      if(JSON.stringify(state)!==payload||state.teams!==teams){privateStatus('Activation refusée : état local modifié pendant la lecture.');return;}
+      if(JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : configuration modifiée pendant la lecture.');return;}
+      const different=[...new Set([...Object.keys(local),...Object.keys(data.state||{})])].filter(k=>JSON.stringify(canonicalPrivate(local[k]))!==JSON.stringify(canonicalPrivate(data.state?.[k])));
+      if(different.length){privateStatus('Activation refusée : champs différents — '+different.join(', '));return;}
       autoSession={...cfg,name:state.name,teams,slot:localStorage.getItem('jap_active_slot')||'1',revision:data.revision,last:payload};
       privateStatus('Sauvegarde automatique activée · révision '+data.revision);
     }catch(e){privateStatus('Activation impossible : '+e.message);}
