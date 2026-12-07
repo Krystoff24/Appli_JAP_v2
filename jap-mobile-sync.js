@@ -109,11 +109,14 @@
     try{
       const payload=JSON.stringify(state),teams=state.teams;
       const {response,data}=await privateRequest(cfg,'GET');
-      const local=JSON.parse(payload);
+      const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
+      const local=comparable(JSON.parse(payload));
       if(!response.ok){privateStatus('Activation refusée : lecture cloud HTTP '+response.status);return;}
       if(JSON.stringify(state)!==payload||state.teams!==teams){privateStatus('Activation refusée : état local modifié pendant la lecture.');return;}
       if(JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : configuration modifiée pendant la lecture.');return;}
-      const different=[...new Set([...Object.keys(local),...Object.keys(data.state||{})])].filter(k=>JSON.stringify(canonicalPrivate(local[k]))!==JSON.stringify(canonicalPrivate(data.state?.[k])));
+      if(!validPrivateState(data.state)||!Number.isInteger(data.revision)||data.revision<1){privateStatus('Activation refusée : sauvegarde cloud invalide.');return;}
+      const remote=comparable(data.state);
+      const different=[...new Set([...Object.keys(local),...Object.keys(remote)])].filter(k=>JSON.stringify(canonicalPrivate(local[k]))!==JSON.stringify(canonicalPrivate(remote[k])));
       if(different.length){const fields=new Set();if(different.includes('matches')){for(const id of new Set([...Object.keys(local.matches||{}),...Object.keys(data.state?.matches||{})])){const a=local.matches?.[id]||{},b=data.state?.matches?.[id]||{};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(JSON.stringify(canonicalPrivate(a[k]))!==JSON.stringify(canonicalPrivate(b[k])))fields.add(k);}}}privateStatus('Activation refusée : champs différents — '+different.join(', ')+(fields.size?' ; détails rencontres : '+[...fields].join(', '):''));return;}
       autoSession={...cfg,name:state.name,teams,slot:localStorage.getItem('jap_active_slot')||'1',revision:data.revision,last:payload};
       privateStatus('Sauvegarde automatique activée · révision '+data.revision);
