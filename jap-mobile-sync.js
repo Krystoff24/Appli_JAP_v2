@@ -45,7 +45,7 @@
   }
   function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
   function openSetup(){
-    let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><div id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
+    let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japEnableAutoPilot()">Activer / arrêter sauvegarde automatique (essai DEV)</button><div id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
     const cfg=load();$('japMobileEndpoint').value=cfg.endpoint||'';$('japMobileSecret').value=cfg.secret||'';$('japMobileRoom').value=cfg.room||roomCode();modal.classList.add('open');drawQR();
   }
   function drawQR(){
@@ -78,7 +78,45 @@
   function privateDeviceId(room){const key=privateDeviceKey(room);let id=localStorage.getItem(key);if(!id){id=crypto.randomUUID?crypto.randomUUID():roomCode()+'-'+Date.now().toString(36);localStorage.setItem(key,id);}return id;}
   async function privateRequest(cfg,method,body){const response=await fetch(privateUrl(cfg),{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.secret},...(body?{body:JSON.stringify(body)}:{})});let data={};try{data=await response.json();}catch(e){}return {response,data};}
 
+  // DEV pilot: explicit activation for the dedicated fictitious room only.
+  let autoSession=null,autoBusy=false,autoTimer=null,manualBusy=false;
+  function autoStop(message){autoSession=null;clearTimeout(autoTimer);privateStatus(message);}
+  function autoSchedule(){clearTimeout(autoTimer);if(autoSession)autoTimer=setTimeout(autoTick,2500);}
+  async function autoTick(){
+    const session=autoSession;if(!session||autoBusy||manualBusy)return;
+    const cfg=load();
+    if(cfg.room!==session.room||cfg.endpoint!==session.endpoint||cfg.secret!==session.secret||state.name!==session.name||state.teams!==session.teams||(localStorage.getItem('jap_active_slot')||'1')!==session.slot){autoStop('Sauvegarde automatique désactivée : tournoi ou configuration modifié.');return;}
+    if(!validPrivateState(state))return;
+    const payload=JSON.stringify(state);if(payload===session.last)return;
+    autoBusy=true;privateStatus('Sauvegarde automatique en cours…');
+    try{
+      const result=await privateRequest(cfg,'PUT',{expectedRevision:session.revision,deviceId:privateDeviceId(cfg.room),state:JSON.parse(payload)});
+      if(result.response.status===409){autoStop('Conflit : sauvegarde automatique arrêtée. Données locales conservées.');return;}
+      if(!result.response.ok)throw Error(result.data.error||('HTTP '+result.response.status));
+      session.revision=result.data.revision;session.last=payload;
+      localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
+      privateStatus('Sauvegarde automatique réussie · révision '+session.revision);
+    }catch(e){autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
+    finally{autoBusy=false;}
+  }
+  window.japEnableAutoPilot=async function(){
+    if(autoBusy||manualBusy)return;
+    if(autoSession){autoStop('Sauvegarde automatique désactivée.');return;}
+    const cfg=load();
+    if(cfg.room!=='TEST-SYNC-AUTO'||state.name!=='TEST-SYNC-AUTO'||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev'){privateStatus('Essai automatique réservé à TEST-SYNC-AUTO sur DEV.');return;}
+    manualBusy=true;
+    try{
+      const payload=JSON.stringify(state),teams=state.teams;
+      const {response,data}=await privateRequest(cfg,'GET');
+      if(!response.ok||JSON.stringify(data.state)!==payload||JSON.stringify(state)!==payload||state.teams!==teams||JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : envoyer ou récupérer manuellement une sauvegarde identique avant activation.');return;}
+      autoSession={...cfg,name:state.name,teams,slot:localStorage.getItem('jap_active_slot')||'1',revision:data.revision,last:payload};
+      privateStatus('Sauvegarde automatique activée · révision '+data.revision);
+    }catch(e){privateStatus('Activation impossible : '+e.message);}
+    finally{manualBusy=false;}
+  };
   window.japPrivateDownload=async function(){
+    if(autoBusy||manualBusy)return alert('Synchronisation en cours. Réessaie dans un instant.');
+    if(autoSession)autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     privateStatus('Lecture de la sauvegarde privée…');
     try{
@@ -97,6 +135,8 @@
   };
 
   window.japPrivateUpload=async function(){
+    if(autoBusy||manualBusy)return alert('Synchronisation en cours.');
+    if(autoSession)autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     if(!validPrivateState(state)){alert('Le tournoi local ne semble pas valide. Aucun envoi effectué.');return;}
     let revisionRaw=localStorage.getItem(privateRevisionKey(cfg.room)),expectedRevision;
@@ -120,7 +160,7 @@
     }catch(e){privateStatus('Envoi impossible : '+e.message);alert('Envoi impossible : '+e.message);}
   };
   window.publishPlayerAnnouncement=function(){const text=$('japAnnouncementText')?.value.trim();if(!text)return alert('Saisis une annonce.');state.japAnnouncements=Array.isArray(state.japAnnouncements)?state.japAnnouncements:[];state.japAnnouncements.push({text,at:Date.now()});state.japAnnouncements=state.japAnnouncements.slice(-10);saveState();publish();$('japAnnouncementText').value='';alert('Annonce ajoutée. Elle sera visible après synchronisation avec le service.');};
-  const original=window.saveState;if(typeof original==='function'&&!original.__japMobileWrapped){const wrapped=function(){const r=original.apply(this,arguments);schedulePublish();return r;};wrapped.__japMobileWrapped=true;window.saveState=wrapped;}
+  const original=window.saveState;if(typeof original==='function'&&!original.__japMobileWrapped){const wrapped=function(){const r=original.apply(this,arguments);schedulePublish();autoSchedule();return r;};wrapped.__japMobileWrapped=true;window.saveState=wrapped;}
   window.addEventListener('beforeunload',()=>{if(publishTimer){clearTimeout(publishTimer);publish();}});
   // Publier périodiquement pour les horaires calculés et l'état de progression.
   setInterval(()=>{const cfg=load();if(cfg.endpoint&&cfg.secret&&cfg.room)publish();},60000);
