@@ -35,7 +35,7 @@
     if(!force && localStorage.getItem('jap_mobile_fingerprint_'+cfg.room)===fingerprint)return;
     if(force && $('japMobileSyncStatus')) $('japMobileSyncStatus').textContent='Publication en cours…';
     try{
-      const res=await fetch(cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room),{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.secret},body:JSON.stringify(compact)});
+      const res=await fetch((cfg.endpoint||'').replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room),{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.secret},body:JSON.stringify(compact)});
       if(!res.ok)throw new Error('HTTP '+res.status);
       localStorage.setItem(lastKey,JSON.stringify({matches:Object.fromEntries(data.matches.map(m=>[m.id,{done:m.done}])),events:data.events}));
       localStorage.setItem('jap_mobile_fingerprint_'+cfg.room,fingerprint);
@@ -45,6 +45,7 @@
   }
   function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
   function openSetup(){
+    setTimeout(()=>{if(lastPrivateStatus)privateStatus(lastPrivateStatus);},0);
     let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japEnableAutoPilot()">Activer / arrêter sauvegarde automatique (essai DEV)</button><div id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
     const cfg=load();$('japMobileEndpoint').value=cfg.endpoint||'';$('japMobileSecret').value=cfg.secret||'';$('japMobileRoom').value=cfg.room||roomCode();modal.classList.add('open');drawQR();
   }
@@ -71,7 +72,7 @@
   // Synchronisation privée explicite : aucune donnée complète n'est envoyée automatiquement.
   const privateRevisionKey=room=>'jap_private_revision_v1_'+room;
   const privateDeviceKey=room=>'jap_private_device_v1_'+room;
-  function privateStatus(message){const el=$('japPrivateSyncStatus');if(el)el.textContent=message;}
+  let lastPrivateStatus=''; function privateStatus(message){lastPrivateStatus=message;const el=$('japPrivateSyncStatus');if(el)el.textContent=message;}
   function privateConfig(){const cfg=load();if(!cfg.endpoint||!cfg.secret||!cfg.room)throw new Error('Configure d’abord l’adresse du service, la clé et le code du tournoi.');return cfg;}
   function privateUrl(cfg){return cfg.endpoint.replace(/\/$/,'')+'/api/private/'+encodeURIComponent(cfg.room);}
   function validPrivateState(x){return !!(x&&Array.isArray(x.teams)&&x.teams.length>=5&&x.teams.length<=16&&Number.isInteger(Number(x.size))&&Number(x.size)>=5&&Number(x.size)<=16&&x.matches&&typeof x.matches==='object'&&!Array.isArray(x.matches)&&x.formats&&typeof x.formats==='object'&&x.baremes&&typeof x.baremes==='object'&&x.teams.every(t=>t&&t.p1&&t.p2));}
@@ -80,10 +81,12 @@
 
   // DEV pilot: explicit activation for the dedicated fictitious room only.
   let autoSession=null,autoBusy=false,autoTimer=null,manualBusy=false;
-  function autoStop(message){autoSession=null;clearTimeout(autoTimer);privateStatus(message);}
+  const autoKey='jap_dev_auto_intent_v1';
+  function autoStop(message){autoSession=null;clearTimeout(autoTimer);localStorage.removeItem(autoKey);privateStatus(message);}
+  function rememberAuto(session){localStorage.setItem(autoKey,JSON.stringify({room:session.room,endpoint:session.endpoint,slot:session.slot,revision:session.revision}));}
   function autoSchedule(){clearTimeout(autoTimer);if(autoSession)autoTimer=setTimeout(autoTick,2500);}
   async function autoTick(){
-    const session=autoSession;if(!session||autoBusy||manualBusy)return;
+    const session=autoSession;if(!session)return;if(autoBusy||manualBusy){autoSchedule();return;}
     const cfg=load();
     if(cfg.room!==session.room||cfg.endpoint!==session.endpoint||cfg.secret!==session.secret||state.name!==session.name||state.teams!==session.teams||(localStorage.getItem('jap_active_slot')||'1')!==session.slot){autoStop('Sauvegarde automatique désactivée : tournoi ou configuration modifié.');return;}
     if(!validPrivateState(state))return;
@@ -93,16 +96,16 @@
       const result=await privateRequest(cfg,'PUT',{expectedRevision:session.revision,deviceId:privateDeviceId(cfg.room),state:JSON.parse(payload)});
       if(result.response.status===409){autoStop('Conflit : sauvegarde automatique arrêtée. Données locales conservées.');return;}
       if(!result.response.ok)throw Error(result.data.error||('HTTP '+result.response.status));
-      session.revision=result.data.revision;session.last=payload;
+      session.revision=result.data.revision;session.last=payload;rememberAuto(session);
       localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
       privateStatus('Sauvegarde automatique réussie · révision '+session.revision);
     }catch(e){autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
     finally{autoBusy=false;}
   }
   function canonicalPrivate(value){if(Array.isArray(value))return value.map(canonicalPrivate);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalPrivate(value[k])]));return value;}
-  window.japEnableAutoPilot=async function(){
+  async function enableAutoPilot(resume=false){
     if(autoBusy||manualBusy)return;
-    if(autoSession){autoStop('Sauvegarde automatique désactivée.');return;}
+    if(autoSession){if(!resume)autoStop('Sauvegarde automatique désactivée.');return;}
     const cfg=load();
     if(cfg.room!=='TEST-SYNC-AUTO'||state.name!=='TEST-SYNC-AUTO'||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev'){privateStatus('Essai automatique réservé à TEST-SYNC-AUTO sur DEV.');return;}
     manualBusy=true;
@@ -111,6 +114,7 @@
       const {response,data}=await privateRequest(cfg,'GET');
       const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
       const local=comparable(JSON.parse(payload));
+      if(resume){let saved;try{saved=JSON.parse(localStorage.getItem(autoKey)||'null');}catch(e){}if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==(localStorage.getItem('jap_active_slot')||'1')||saved.revision!==data.revision){autoStop('Reprise automatique refusée : révision ou configuration différente. Données locales conservées.');return;}}
       if(!response.ok){privateStatus('Activation refusée : lecture cloud HTTP '+response.status);return;}
       if(JSON.stringify(state)!==payload||state.teams!==teams){privateStatus('Activation refusée : état local modifié pendant la lecture.');return;}
       if(JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : configuration modifiée pendant la lecture.');return;}
@@ -119,13 +123,16 @@
       const different=[...new Set([...Object.keys(local),...Object.keys(remote)])].filter(k=>JSON.stringify(canonicalPrivate(local[k]))!==JSON.stringify(canonicalPrivate(remote[k])));
       if(different.length){const fields=new Set();if(different.includes('matches')){for(const id of new Set([...Object.keys(local.matches||{}),...Object.keys(data.state?.matches||{})])){const a=local.matches?.[id]||{},b=data.state?.matches?.[id]||{};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(JSON.stringify(canonicalPrivate(a[k]))!==JSON.stringify(canonicalPrivate(b[k])))fields.add(k);}}}privateStatus('Activation refusée : champs différents — '+different.join(', ')+(fields.size?' ; détails rencontres : '+[...fields].join(', '):''));return;}
       autoSession={...cfg,name:state.name,teams,slot:localStorage.getItem('jap_active_slot')||'1',revision:data.revision,last:payload};
-      privateStatus('Sauvegarde automatique activée · révision '+data.revision);
+      rememberAuto(autoSession);
+      privateStatus((resume?'Sauvegarde automatique réactivée':'Sauvegarde automatique activée')+' · révision '+data.revision);
     }catch(e){privateStatus('Activation impossible : '+e.message);}
-    finally{manualBusy=false;}
-  };
+    finally{manualBusy=false;if(resume&&!autoSession)localStorage.removeItem(autoKey);}
+  }
+  window.japEnableAutoPilot=()=>enableAutoPilot(false);
+  window.addEventListener('load',()=>{if(localStorage.getItem(autoKey))enableAutoPilot(true);},{once:true});
   window.japPrivateDownload=async function(){
     if(autoBusy||manualBusy)return alert('Synchronisation en cours. Réessaie dans un instant.');
-    if(autoSession)autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
+    if(autoSession||localStorage.getItem(autoKey))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     privateStatus('Lecture de la sauvegarde privée…');
     try{
@@ -145,7 +152,7 @@
 
   window.japPrivateUpload=async function(){
     if(autoBusy||manualBusy)return alert('Synchronisation en cours.');
-    if(autoSession)autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
+    if(autoSession||localStorage.getItem(autoKey))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     if(!validPrivateState(state)){alert('Le tournoi local ne semble pas valide. Aucun envoi effectué.');return;}
     let revisionRaw=localStorage.getItem(privateRevisionKey(cfg.room)),expectedRevision;
