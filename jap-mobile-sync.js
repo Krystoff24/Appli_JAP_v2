@@ -97,7 +97,8 @@
       if(session.uncertain||session.verify){
         const check=await privateRequest(cfg,'GET');
         if(!check.response.ok){autoStop('Reprise refusée : lecture cloud HTTP '+check.response.status);return;}
-        const equal=(a,b)=>JSON.stringify(canonicalPrivate(a))===JSON.stringify(canonicalPrivate(b));
+        const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
+        const equal=(a,b)=>validPrivateState(a)&&validPrivateState(b)&&JSON.stringify(canonicalPrivate(comparable(a)))===JSON.stringify(canonicalPrivate(comparable(b)));
         if(session.uncertain&&check.data.revision===session.revision+1&&equal(check.data.state,JSON.parse(session.uncertain))){
           session.revision=check.data.revision;session.last=session.uncertain;rememberAuto(session);
           localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
