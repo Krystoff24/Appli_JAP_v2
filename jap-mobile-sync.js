@@ -135,6 +135,7 @@
         privateStatus(navigator.onLine?'Vérification de la reprise automatique…':'Hors connexion · reprise locale, vérification cloud en attente');
         autoSchedule();return;
       }
+      autoStop('Reprise V14 refusée : référence locale absente ou incomplète. Données locales conservées.');return;
     }
     manualBusy=true;
     try{
