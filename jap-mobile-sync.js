@@ -90,17 +90,30 @@
     const cfg=load();
     if(cfg.room!==session.room||cfg.endpoint!==session.endpoint||cfg.secret!==session.secret||state.name!==session.name||state.teams!==session.teams||(localStorage.getItem('jap_active_slot')||'1')!==session.slot){autoStop('Sauvegarde automatique désactivée : tournoi ou configuration modifié.');return;}
     if(!validPrivateState(state))return;
-    const payload=JSON.stringify(state);if(payload===session.last)return;
+    const payload=JSON.stringify(state);if(payload===session.last&&!session.uncertain)return;
+    if(!navigator.onLine){privateStatus('Hors connexion · modifications locales en attente');autoTimer=setTimeout(autoTick,10000);return;}
     autoBusy=true;privateStatus('Sauvegarde automatique en cours…');
     try{
+      if(session.uncertain){
+        const check=await privateRequest(cfg,'GET');
+        if(!check.response.ok){autoStop('Reprise refusée : lecture cloud HTTP '+check.response.status);return;}
+        const equal=(a,b)=>JSON.stringify(canonicalPrivate(a))===JSON.stringify(canonicalPrivate(b));
+        if(check.data.revision===session.revision+1&&equal(check.data.state,JSON.parse(session.uncertain))){
+          session.revision=check.data.revision;session.last=session.uncertain;rememberAuto(session);
+          localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
+        }else if(check.data.revision!==session.revision){autoStop('Conflit au retour réseau : données locales conservées.');return;}
+        session.uncertain=null;
+        if(payload===session.last){privateStatus('Sauvegarde confirmée · révision '+session.revision);return;}
+      }
+      session.uncertain=payload;
       const result=await privateRequest(cfg,'PUT',{expectedRevision:session.revision,deviceId:privateDeviceId(cfg.room),state:JSON.parse(payload)});
       if(result.response.status===409){autoStop('Conflit : sauvegarde automatique arrêtée. Données locales conservées.');return;}
       if(!result.response.ok)throw Error(result.data.error||('HTTP '+result.response.status));
-      session.revision=result.data.revision;session.last=payload;rememberAuto(session);
+      session.revision=result.data.revision;session.last=payload;session.uncertain=null;rememberAuto(session);
       localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
       privateStatus('Sauvegarde automatique réussie · révision '+session.revision);
-    }catch(e){autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
-    finally{autoBusy=false;}
+    }catch(e){if(e instanceof TypeError||!navigator.onLine){privateStatus('Réseau indisponible · modifications locales en attente');clearTimeout(autoTimer);autoTimer=setTimeout(autoTick,10000);}else autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
+    finally{autoBusy=false;if(autoSession===session&&JSON.stringify(state)!==payload)autoSchedule();}
   }
   function canonicalPrivate(value){if(Array.isArray(value))return value.map(canonicalPrivate);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalPrivate(value[k])]));return value;}
   async function enableAutoPilot(resume=false){
@@ -128,6 +141,7 @@
     }catch(e){privateStatus('Activation impossible : '+e.message);}
     finally{manualBusy=false;if(resume&&!autoSession)localStorage.removeItem(autoKey);}
   }
+  window.addEventListener('online',()=>{if(autoSession)autoSchedule();});
   window.japEnableAutoPilot=()=>enableAutoPilot(false);
   window.addEventListener('load',()=>{if(localStorage.getItem(autoKey))enableAutoPilot(true);},{once:true});
   window.japPrivateDownload=async function(){
