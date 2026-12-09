@@ -90,7 +90,7 @@
     const cfg=load();
     if(cfg.room!==session.room||cfg.endpoint!==session.endpoint||cfg.secret!==session.secret||state.name!==session.name||state.teams!==session.teams||(localStorage.getItem('jap_active_slot')||'1')!==session.slot){autoStop('Sauvegarde automatique désactivée : tournoi ou configuration modifié.');return;}
     if(!validPrivateState(state))return;
-    const payload=JSON.stringify(state);if(payload===session.last&&!session.uncertain&&!session.verify)return;
+    const payload=JSON.stringify(state);if(samePrivatePayload(payload,session.last)&&!session.uncertain&&!session.verify)return;
     if(!navigator.onLine){privateStatus('Hors connexion · modifications locales en attente');autoTimer=setTimeout(autoTick,10000);return;}
     autoBusy=true;privateStatus('Sauvegarde automatique en cours…');
     try{
@@ -104,7 +104,7 @@
           localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
         }else if(check.data.revision!==session.revision||(session.verify&&!equal(check.data.state,JSON.parse(session.last)))){autoStop('Conflit au retour réseau : données locales conservées.');return;}
         session.uncertain=null;session.verify=false;rememberAuto(session);
-        if(payload===session.last){privateStatus('Sauvegarde confirmée · révision '+session.revision);return;}
+        if(samePrivatePayload(payload,session.last)){privateStatus('Sauvegarde confirmée · révision '+session.revision);return;}
       }
       session.uncertain=payload;
       rememberAuto(session);
@@ -116,6 +116,10 @@
       privateStatus('Sauvegarde automatique réussie · révision '+session.revision);
     }catch(e){if(e instanceof TypeError||!navigator.onLine){privateStatus('Réseau indisponible · modifications locales en attente');clearTimeout(autoTimer);autoTimer=setTimeout(autoTick,10000);}else autoStop('Sauvegarde automatique arrêtée : '+e.message+' — données locales conservées.');}
     finally{autoBusy=false;if(autoSession===session&&JSON.stringify(state)!==payload)autoSchedule();}
+  }
+  function samePrivatePayload(a,b){
+    const normalize=raw=>{const copy=JSON.parse(raw);for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return JSON.stringify(canonicalPrivate(copy));};
+    return normalize(a)===normalize(b);
   }
   function canonicalPrivate(value){if(Array.isArray(value))return value.map(canonicalPrivate);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalPrivate(value[k])]));return value;}
   async function enableAutoPilot(resume=false){
