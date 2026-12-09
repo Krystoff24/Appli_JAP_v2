@@ -221,9 +221,9 @@
       for(let i=0;i<base.teams.length;i++)for(const p of ['p1','p2']){
         const a=base.teams[i][p].name,b=local.teams[i][p].name,c=remote.teams[i][p].name;
         if(![a,b,c].every(x=>typeof x==='string'))throw Error('Nom invalide.');
-        if(b!==a&&c!==a&&b!==c)throw Error('Deux noms incompatibles : équipe '+(i+1)+' '+p);
-        const v=b!==a?b:c;merged.teams[i][p].name=v;
-        if(v!==a)changes.push('Équipe '+(i+1)+' '+p+' : '+a+' → '+v);
+        let v=b!==a?b:c;
+        if(b!==a&&c!==a&&b!==c){const choice=prompt('Équipe '+(i+1)+' '+p+' — conflit de nom\nRéférence : '+a+'\n1 = Local : '+b+'\n2 = Cloud : '+c+'\nSaisir 1 ou 2. Annuler pour ne rien modifier.');if(choice!=='1'&&choice!=='2')throw Error('Arbitrage annulé : aucune écriture.');v=choice==='1'?b:c;}merged.teams[i][p].name=v;
+        if(v!==a||v!==b||v!==c)changes.push('Équipe '+(i+1)+' '+p+' : '+a+' → '+v);
       }
       if(!changes.length)throw Error('Aucune modification à fusionner.');
       if(!confirm('Fusion des noms uniquement · Cloud R'+data.revision+'\n'+changes.join('\n')+'\nConfirmer ?'))return;
