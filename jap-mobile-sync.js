@@ -171,7 +171,7 @@
   window.addEventListener('online',()=>{if(autoSession)autoSchedule();});
   setInterval(()=>{if(autoSession&&!autoBusy&&!manualBusy&&!document.hidden)autoTick();},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoSession)autoSchedule();});
-  window.addEventListener('load',()=>{if(load().room!=='TEST-SYNC-AUTO')return;const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.78rem;padding:6px 12px;color:var(--muted);text-align:center;';el.textContent=lastPrivateStatus||'Synchronisation automatique DEV non activée';document.body.prepend(el);},{once:true});
+  window.addEventListener('load',()=>{if(load().room!=='TEST-SYNC-AUTO')return;const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.70rem;line-height:1.3;margin-top:3px;color:#fff;overflow-wrap:anywhere;';el.textContent=lastPrivateStatus||'Synchronisation automatique DEV non activée';const host=$('headerSub');if(host)host.insertAdjacentElement('afterend',el);},{once:true});
   window.japEnableAutoPilot=()=>enableAutoPilot(false);
   window.addEventListener('load',()=>{if(localStorage.getItem(autoKey))enableAutoPilot(true);},{once:true});
   window.japPrivateDownload=async function(){
