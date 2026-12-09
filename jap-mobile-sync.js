@@ -72,7 +72,7 @@
   // Synchronisation privée explicite : aucune donnée complète n'est envoyée automatiquement.
   const privateRevisionKey=room=>'jap_private_revision_v1_'+room;
   const privateDeviceKey=room=>'jap_private_device_v1_'+room;
-  let lastPrivateStatus=''; function privateStatus(message){lastPrivateStatus=message;const el=$('japPrivateSyncStatus');if(el)el.textContent=message;}
+  let lastPrivateStatus=''; function privateStatus(message){lastPrivateStatus=message;const el=$('japPrivateSyncStatus');if(el)el.textContent=message;const badge=$('japSyncIndicator');if(badge)badge.textContent=message;}
   function privateConfig(){const cfg=load();if(!cfg.endpoint||!cfg.secret||!cfg.room)throw new Error('Configure d’abord l’adresse du service, la clé et le code du tournoi.');return cfg;}
   function privateUrl(cfg){return cfg.endpoint.replace(/\/$/,'')+'/api/private/'+encodeURIComponent(cfg.room);}
   function validPrivateState(x){return !!(x&&Array.isArray(x.teams)&&x.teams.length>=5&&x.teams.length<=16&&Number.isInteger(Number(x.size))&&Number(x.size)>=5&&Number(x.size)<=16&&x.matches&&typeof x.matches==='object'&&!Array.isArray(x.matches)&&x.formats&&typeof x.formats==='object'&&x.baremes&&typeof x.baremes==='object'&&x.teams.every(t=>t&&t.p1&&t.p2));}
@@ -90,13 +90,20 @@
     const cfg=load();
     if(cfg.room!==session.room||cfg.endpoint!==session.endpoint||cfg.secret!==session.secret||state.name!==session.name||state.teams!==session.teams||(localStorage.getItem('jap_active_slot')||'1')!==session.slot){autoStop('Sauvegarde automatique désactivée : tournoi ou configuration modifié.');return;}
     if(!validPrivateState(state))return;
-    const payload=JSON.stringify(state);if(samePrivatePayload(payload,session.last)&&!session.uncertain&&!session.verify)return;
-    if(!navigator.onLine){privateStatus('Hors connexion · modifications locales en attente');autoTimer=setTimeout(autoTick,10000);return;}
+    const payload=JSON.stringify(state);const clean=samePrivatePayload(payload,session.last)&&!session.uncertain;
+    if(!navigator.onLine){privateStatus(clean?'Hors connexion · données locales conservées':'Hors connexion · modifications locales en attente');autoTimer=setTimeout(autoTick,10000);return;}
     autoBusy=true;privateStatus('Sauvegarde automatique en cours…');
     try{
-      if(session.uncertain||session.verify){
+      if(session.uncertain||session.verify||clean){
         const check=await privateRequest(cfg,'GET');
         if(!check.response.ok){autoStop('Reprise refusée : lecture cloud HTTP '+check.response.status);return;}
+        if(autoSession!==session||state.teams!==session.teams||JSON.stringify(load())!==JSON.stringify(cfg)||(localStorage.getItem('jap_active_slot')||'1')!==session.slot)return;
+        if(clean&&check.data.revision>session.revision){
+          if(!validPrivateState(check.data.state)||check.data.state.name!==session.name||!Number.isInteger(check.data.revision)||!samePrivatePayload(JSON.stringify(state),session.last)){autoStop('Conflit : données locales conservées.');return;}
+          const active=document.activeElement;if(active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable)){privateStatus('Nouvelle révision disponible · saisie en cours');return;}
+          localStorage.setItem('jap_dev_before_pull_'+session.slot,JSON.stringify(state));
+          state=check.data.state;session.teams=state.teams;session.last=JSON.stringify(state);session.revision=check.data.revision;session.verify=false;rememberAuto(session);localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));saveState();renderAll();privateStatus('Tournoi actualisé · révision '+session.revision+' · '+new Date().toLocaleTimeString('fr-FR'));return;
+        }
         const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
         const equal=(a,b)=>validPrivateState(a)&&validPrivateState(b)&&JSON.stringify(canonicalPrivate(comparable(a)))===JSON.stringify(canonicalPrivate(comparable(b)));
         if(session.uncertain&&check.data.revision===session.revision+1&&equal(check.data.state,JSON.parse(session.uncertain))){
@@ -104,7 +111,7 @@
           localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));
         }else if(check.data.revision!==session.revision||(session.verify&&!equal(check.data.state,JSON.parse(session.last)))){autoStop('Conflit au retour réseau : données locales conservées.');return;}
         session.uncertain=null;session.verify=false;rememberAuto(session);
-        if(samePrivatePayload(payload,session.last)){privateStatus('Sauvegarde confirmée · révision '+session.revision);return;}
+        if(samePrivatePayload(payload,session.last)){privateStatus('Synchronisé · révision '+session.revision+' · '+new Date().toLocaleTimeString('fr-FR'));return;}
       }
       session.uncertain=payload;
       rememberAuto(session);
@@ -162,6 +169,9 @@
     finally{manualBusy=false;if(resume&&!autoSession)localStorage.removeItem(autoKey);}
   }
   window.addEventListener('online',()=>{if(autoSession)autoSchedule();});
+  setInterval(()=>{if(autoSession&&!autoBusy&&!manualBusy&&!document.hidden)autoTick();},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoSession)autoSchedule();});
+  window.addEventListener('load',()=>{if(load().room!=='TEST-SYNC-AUTO')return;const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.78rem;padding:6px 12px;color:var(--muted);text-align:center;';el.textContent=lastPrivateStatus||'Synchronisation automatique DEV non activée';document.body.prepend(el);},{once:true});
   window.japEnableAutoPilot=()=>enableAutoPilot(false);
   window.addEventListener('load',()=>{if(localStorage.getItem(autoKey))enableAutoPilot(true);},{once:true});
   window.japPrivateDownload=async function(){
