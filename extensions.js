@@ -78,7 +78,7 @@
       var bar = document.createElement('div'); bar.id = 'japExtBar';
       bar.style.cssText = 'display:flex;gap:4px;align-items:center;justify-content:center;padding:0 2px;background:transparent;flex-wrap:wrap;';
       bar.innerHTML = '<label for="dualTourneySwitch" style="font-size:.7rem;font-weight:800;color:#dce7ef;margin:0">Tableau</label><select id="dualTourneySwitch" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;max-width:110px"><option value="1">Tableau 1</option><option value="2">Tableau 2</option></select>';
-      var headerActions = hdr.querySelector('div:last-child');
+      var headerActions = hdr.querySelector(':scope > div:last-child');
       (headerActions || hdr).appendChild(bar);
       var sw = document.getElementById('dualTourneySwitch'); sw.value = localStorage.getItem('jap_active_slot') || '1';
       sw.onchange = function() {
