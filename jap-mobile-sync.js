@@ -104,7 +104,7 @@
           localStorage.setItem('jap_dev_before_pull_'+session.slot,JSON.stringify(state));
           state=check.data.state;session.teams=state.teams;session.last=JSON.stringify(state);session.revision=check.data.revision;session.verify=false;rememberAuto(session);localStorage.setItem(privateRevisionKey(cfg.room),String(session.revision));saveState();renderAll();privateStatus('Tournoi actualisé · révision '+session.revision+' · '+new Date().toLocaleTimeString('fr-FR'));return;
         }
-        const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
+        const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;delete m.isResting;}}return copy;};
         const equal=(a,b)=>validPrivateState(a)&&validPrivateState(b)&&JSON.stringify(canonicalPrivate(comparable(a)))===JSON.stringify(canonicalPrivate(comparable(b)));
         if(session.uncertain&&check.data.revision===session.revision+1&&equal(check.data.state,JSON.parse(session.uncertain))){
           session.revision=check.data.revision;session.last=session.uncertain;rememberAuto(session);
@@ -125,7 +125,7 @@
     finally{autoBusy=false;if(autoSession===session&&JSON.stringify(state)!==payload)autoSchedule();}
   }
   function samePrivatePayload(a,b){
-    const normalize=raw=>{const copy=JSON.parse(raw);for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return JSON.stringify(canonicalPrivate(copy));};
+    const normalize=raw=>{const copy=JSON.parse(raw);for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;delete m.isResting;}}return JSON.stringify(canonicalPrivate(copy));};
     return normalize(a)===normalize(b);
   }
   function canonicalPrivate(value){if(Array.isArray(value))return value.map(canonicalPrivate);if(value&&typeof value==='object')return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonicalPrivate(value[k])]));return value;}
@@ -152,7 +152,7 @@
     try{
       const payload=JSON.stringify(state),teams=state.teams;
       const {response,data}=await privateRequest(cfg,'GET');
-      const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return copy;};
+      const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;delete m.isResting;}}return copy;};
       const local=comparable(JSON.parse(payload));
       if(resume){let saved;try{saved=JSON.parse(localStorage.getItem(autoKey)||'null');}catch(e){}if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==(localStorage.getItem('jap_active_slot')||'1')||saved.revision!==data.revision){autoStop('Reprise automatique refusée : révision ou configuration différente. Données locales conservées.');return;}}
       if(!response.ok){privateStatus('Activation refusée : lecture cloud HTTP '+response.status);return;}
@@ -185,7 +185,7 @@
       if(!response.ok||!validPrivateState(data.state)||data.state.name!==cfg.room||!Number.isInteger(data.revision)||data.revision<saved.revision)throw Error('Version cloud invalide.');
       if(JSON.stringify(load())!==JSON.stringify(cfg)||(localStorage.getItem('jap_active_slot')||'1')!==slot||!samePrivatePayload(JSON.stringify(state),JSON.stringify(local)))throw Error('Contexte modifié, relancer la comparaison.');
       if(!validPrivateState(base)||base.name!==cfg.room)throw Error('Référence commune invalide.');
-      const normalize=x=>{for(const m of Object.values(x.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;}}return x;};
+      const normalize=x=>{for(const m of Object.values(x.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;delete m.isResting;}}return x;};
       const equal=(a,b)=>JSON.stringify(canonicalPrivate(a))===JSON.stringify(canonicalPrivate(b));
       const lines=[],counts=[0,0,0,0];
       const show=x=>x===undefined?'(absent)':JSON.stringify(x);
