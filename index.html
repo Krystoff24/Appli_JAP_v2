@@ -2284,14 +2284,32 @@ setInterval(() => {
   });
   if (document.getElementById('tab-direct').classList.contains('active')) renderDirect();
 }, 1000);
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    let accepted=false,dismissed=false;
+    const show=()=>{
+      if(!reg.waiting||!navigator.serviceWorker.controller||dismissed||document.getElementById('japUpdateNotice'))return;
+      const box=document.createElement('aside');box.id='japUpdateNotice';box.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;max-width:440px;margin:auto;z-index:1000;background:#f8fafc;color:#243647;border:1px solid #94a3b8;border-radius:12px;padding:12px;box-shadow:0 4px 18px #0003';
+      const title=document.createElement('strong');title.textContent='Nouvelle version disponible';
+      const msg=document.createElement('p');msg.textContent='Installez-la entre deux opérations, lorsque vos données sont sauvegardées.';
+      const go=document.createElement('button');go.type='button';go.textContent='Mettre à jour maintenant';go.style.cssText='background:#245b91;color:white;border:0;border-radius:8px;padding:12px;width:100%;min-height:44px';
+      const later=document.createElement('button');later.type='button';later.textContent='Plus tard';later.style.cssText='background:transparent;color:#243647;border:0;padding:10px;width:100%';
+      later.onclick=()=>{dismissed=true;box.remove();};
+      go.onclick=()=>{if(!navigator.onLine||!window.japCanUpdate?.()){msg.textContent='Mise à jour différée : terminez la saisie, fermez les fenêtres et vérifiez la synchronisation.';return;}if(!confirm('Recharger JAP Padel Pro maintenant ? Les données locales seront conservées.'))return;if(!reg.waiting||!window.japCanUpdate?.())return;try{saveState();}catch(e){msg.textContent='Sauvegarde impossible : mise à jour annulée.';return;}accepted=true;go.disabled=true;reg.waiting.postMessage({type:'JAP_SKIP_WAITING'});};
+      box.append(title,msg,go,later);document.body.appendChild(box);
+    };
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(accepted)location.reload();});
+    reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')show();});});
+    show();const check=()=>{if(navigator.onLine)reg.update().catch(()=>{});};setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  }).catch(()=>{});
+}
 renderAll();
 
 </script>
 <script src="extensions.js?v=76"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=43"></script>
+<script src="jap-mobile-sync.js?v=44"></script>
 <script src="jap-documents.js?v=2"></script>
 <script src="jap-operations.js?v=1"></script>
 
