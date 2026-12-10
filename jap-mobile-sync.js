@@ -247,7 +247,7 @@
       const stable=()=>JSON.stringify(load())===JSON.stringify(cfg)&&(localStorage.getItem('jap_active_slot')||'1')===slot&&samePrivatePayload(JSON.stringify(state),raw);
       if(cfg.room!=='TEST-SYNC-AUTO'||state.name!==cfg.room||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev')throw Error('DEV uniquement.');
       const saved=JSON.parse(localStorage.getItem('jap_dev_conflict_'+slot)||'null');
-      if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==slot||saved.uncertain)throw Error('Référence absente ou écriture incertaine.');
+      if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==slot)throw Error('Référence absente.');
       const base=JSON.parse(saved.last),local=JSON.parse(raw);
       const {response,data}=await privateRequest(cfg,'GET');
       const remote=data.state;
@@ -272,6 +272,12 @@
         return changed;
       };
       const l=inspect(local),c=inspect(remote);
+      if(saved.uncertain){
+        const attempted=JSON.parse(saved.uncertain);
+        if(!validPrivateState(attempted)||attempted.name!==cfg.room)throw Error('Tentative précédente invalide.');
+        const u=inspect(attempted);
+        if(u.length!==1||u[0]!==l[0]||!resultKeys.every(k=>equal(attempted.matches[u[0]][k],local.matches[l[0]][k]))||c.includes(u[0]))throw Error('Tentative précédente non résolue.');
+      }
       if(l.length!==1||c.length!==1||l[0]===c[0])throw Error('Deux quarts distincts requis.');
       const merged=JSON.parse(JSON.stringify(remote));merged.matches[l[0]]=JSON.parse(JSON.stringify(local.matches[l[0]]));
       const previous=state;
