@@ -65,8 +65,29 @@
   }
   window.openPlayerPortalSetup=openSetup;
   window.regeneratePlayerRoom=function(){if($('japMobileRoom'))$('japMobileRoom').value=roomCode();};
-  window.printPlayerPortalQR=function(){const host=$('japMobileQr');if(!host||!host.querySelector('canvas, img'))return alert('Enregistre d’abord la configuration pour créer le QR code.');const canvas=host.querySelector('canvas'),img=host.querySelector('img'),src=img?.src||(canvas?canvas.toDataURL('image/png'):'');const w=window.open('','_blank','width=600,height=700');if(!w)return;w.document.write('<!doctype html><html lang="fr"><meta charset="utf-8"><title>QR JAP</title><body style="font-family:Arial,sans-serif;text-align:center;padding:35px;color:#263b50"><h1>'+esc(state.name||'Tournoi JAP')+'</h1><p>Scannez pour accéder à l’espace joueurs</p><img src="'+src+'" style="width:320px;height:320px"><p>Horaires · Terrains · Résultats · Classements</p></body></html>');w.document.close();w.focus();w.print();};
-  window.savePlayerPortalSetup=function(){const cfg={endpoint:$('japMobileEndpoint').value.trim(),secret:$('japMobileSecret').value.trim(),room:$('japMobileRoom').value.trim().toUpperCase()};if(!cfg.endpoint||!cfg.secret||!cfg.room){alert('Renseigne l’adresse du service, la clé administrateur et le code du tournoi.');return;}try{new URL(cfg.endpoint)}catch(e){alert('Adresse du service invalide.');return;}save(cfg);drawQR();publish();};
+  window.printPlayerPortalQR=function(){
+ const host=$('japMobileQr'),canvas=host?.querySelector('canvas'),img=host?.querySelector('img');if(!canvas&&!img)return alert('Crée d’abord le QR code.');
+ const src=canvas?canvas.toDataURL('image/png'):img.src;
+ document.getElementById('japPosterPreview')?.remove();
+ const overlay=document.createElement('div');overlay.id='japPosterPreview';
+ overlay.innerHTML=`<style>
+ #japPosterPreview{position:fixed;inset:0;z-index:2147483647;background:#e2e8f0;overflow:auto;color:#102b42;font-family:Arial,sans-serif}
+ #japPosterControls{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:white;position:sticky;top:0;z-index:2}
+ #japPosterControls button{padding:10px;border:1px solid #94a3b8;border-radius:8px;background:white;color:#102b42;font-weight:bold}
+ #japPosterSheet{box-sizing:border-box;width:min(100%,190mm);margin:12px auto;background:white;text-align:center;padding:8mm;--ink:#103650;--accent:#008b91;--pale:#e5f3f5;color:var(--ink);border:2px solid var(--ink)}
+ #japPosterSheet.mono{--ink:#111;--accent:#111;--pale:#fff}
+ #japPosterSheet h1{font-size:clamp(24px,5vw,42px);line-height:1.05;margin:12px 0;font-weight:900}
+ #japPosterSheet .posterBrand{font-size:24px;font-weight:900;letter-spacing:1px;border-bottom:5px solid var(--accent);padding:12px}
+ #japPosterSheet .posterScan{background:var(--pale);border:2px solid var(--accent);padding:10px;border-radius:12px;font-weight:bold}
+ #japPosterSheet img{display:block;width: min(100%,90mm);height:auto;aspect-ratio:1;margin:8mm auto;padding:5mm;box-sizing:border-box;background:white;border:2px solid var(--accent);border-radius:12px;image-rendering:pixelated}
+ #japPosterSheet .posterGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #japPosterSheet .posterGrid div{border:1px solid var(--accent);border-radius:10px;background:var(--pale);padding:14px 5px;font-weight:bold}
+ #japPosterSheet .posterFoot{border-top:5px solid var(--accent);margin-top:20px;padding:16px;font-weight:bold;font-size:20px}
+ @media print{@page{size:A4 portrait;margin:10mm}body:has(#japPosterPreview)>*:not(#japPosterPreview){display:none!important}#japPosterPreview{position:static!important;overflow:visible!important;background:white!important}#japPosterControls{display:none!important}#japPosterSheet{width:190mm!important;margin:0!important;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#japPosterSheet h1{font-size:36px}}
+ </style><div id="japPosterControls"><button data-mode="color">Couleur</button><button data-mode="mono">Noir et blanc</button><button id="japPosterPrint" disabled>Imprimer / PDF</button><button id="japPosterClose">Fermer</button></div><article id="japPosterSheet"><div class="posterBrand">JAP PADEL PRO</div><h1>SUIVEZ VOTRE TOURNOI</h1><h2 id="japPosterName"></h2><p id="japPosterDate"></p><div class="posterScan">Scannez avec votre téléphone</div><img id="japPosterQR" alt="QR code de l’espace joueurs"><div class="posterGrid"><div>Horaires des matchs</div><div>Attribution des terrains</div><div>Résultats et classements</div><div>Annonces du JAP</div></div><div class="posterFoot">Bon tournoi à toutes et à tous !</div></article>`;
+ document.body.appendChild(overlay);const sheet=$('japPosterSheet'),qr=$('japPosterQR'),print=$('japPosterPrint');$('japPosterName').textContent=state.name||'Tournoi JAP';$('japPosterDate').textContent=[state.category,state.date].filter(Boolean).join(' · ');overlay.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>sheet.classList.toggle('mono',btn.dataset.mode==='mono'));$('japPosterClose').onclick=()=>overlay.remove();print.onclick=()=>window.print();qr.onload=()=>{print.disabled=false;};qr.onerror=()=>alert('Impossible de charger le QR code.');qr.src=src;if(qr.complete&&qr.naturalWidth)print.disabled=false;
+ };
+ window.savePlayerPortalSetup=function(){const cfg={endpoint:$('japMobileEndpoint').value.trim(),secret:$('japMobileSecret').value.trim(),room:$('japMobileRoom').value.trim().toUpperCase()};if(!cfg.endpoint||!cfg.secret||!cfg.room){alert('Renseigne l’adresse du service, la clé administrateur et le code du tournoi.');return;}try{new URL(cfg.endpoint)}catch(e){alert('Adresse du service invalide.');return;}save(cfg);drawQR();publish();};
   window.publishPlayerPortalNow=()=>publish(true);
 
   // Synchronisation privée explicite : aucune donnée complète n'est envoyée automatiquement.
@@ -214,7 +235,7 @@
     return [...warnings];
   }
   window.addEventListener('load',()=>{const css=document.createElement('style');css.textContent='#japAutoToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;--auto-tone:#64748b}#japAutoToggle[data-tone=ok]{--auto-tone:#087443}#japAutoToggle[data-tone=warn]{--auto-tone:#a65b00}#japAutoToggle[data-tone=bad]{--auto-tone:#b91c1c}#japAutoToggle .jap-auto-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#japAutoTitle{color:var(--auto-tone);font-size:.88rem}#japAutoHint{color:var(--muted);font-size:.75rem;font-weight:400}#japAutoToggle .jap-auto-track{width:46px;height:26px;border-radius:20px;background:var(--auto-tone);position:relative;flex:none}#japAutoToggle .jap-auto-track::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;background:white;border-radius:50%}#japAutoToggle[aria-checked=true] .jap-auto-track::after{left:24px}.jap-sync-card{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;background:#f8fafc;color:#243647;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-line}.jap-sync-card strong{display:block;font-size:1rem;margin-bottom:6px;color:#245b91}.jap-sync-card.ok strong{color:#087443}.jap-sync-card.warn strong{color:#925300}.jap-sync-card.bad{border-color:#dc2626}.jap-sync-card.bad strong{color:#b91c1c;font-size:1.08rem}.jap-sync-card details{margin-top:8px}.jap-sync-card summary{cursor:pointer;color:#475569}.jap-sync-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font-size:.76rem}#japConflictReport[hidden],#japPrivateSyncStatus[hidden]{display:none!important}';document.head.appendChild(css);},{once:true});
-  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V34';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
+  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V35';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out)return;
     const cfg=load(),slot=localStorage.getItem('jap_active_slot')||'1';
@@ -243,7 +264,7 @@
       }
       const sporting=sportingDependencies(base,local,data.state);
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='DEV V34 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='DEV V35 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
     }catch(e){out.textContent='Comparaison impossible : '+e.message;}
   };
   window.japMergeNames=async()=>{
