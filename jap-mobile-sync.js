@@ -190,6 +190,7 @@
     }
     return [...warnings];
   }
+  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V31';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out)return;
     const cfg=load(),slot=localStorage.getItem('jap_active_slot')||'1';
@@ -218,7 +219,7 @@
       }
       const sporting=sportingDependencies(base,local,data.state);
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='DEV V31 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
     }catch(e){out.textContent='Comparaison impossible : '+e.message;}
   };
   window.japMergeNames=async()=>{
