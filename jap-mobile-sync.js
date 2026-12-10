@@ -172,6 +172,24 @@
   setInterval(()=>{if(autoSession&&!autoBusy&&!manualBusy&&!document.hidden)autoTick();},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoSession)autoSchedule();});
   window.addEventListener('load',()=>{if(load().room!=='TEST-SYNC-AUTO')return;const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.70rem;line-height:1.3;margin-top:3px;color:#fff;height:2.6em;overflow:hidden;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;';el.textContent=lastPrivateStatus||'Synchronisation automatique DEV non activée';const host=$('headerSub');if(host){el.style.display='none';document.body.appendChild(el);host.dataset.japSync=compactSync(el.textContent);host.title=el.textContent;const css=document.createElement('style');css.textContent='#headerSub[data-jap-sync]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums} #headerSub[data-jap-sync]::after{content:attr(data-jap-sync);color:#fff;font-size:.68rem} header>div:first-child{min-width:0} #japExtBar label{color:#dce7ef!important} @media(max-width:600px){header:has(#headerSub[data-jap-sync]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px!important} header:has(#headerSub[data-jap-sync])>div:first-child{width:100%} header:has(#headerSub[data-jap-sync])>div:last-child{justify-content:space-between!important;flex-wrap:nowrap!important;width:100%} header:has(#headerSub[data-jap-sync]) #headerTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} header #headerSub[data-jap-sync]{display:block!important;font-size:.65rem!important} #japExtBar{flex-wrap:nowrap!important} #japExtBar label{display:none} #japExtBar select{max-width:100px!important}}';document.head.appendChild(css);}},{once:true});
+  function sportingDependencies(base,local,remote){
+    const warnings=new Set();
+    const ids=Object.keys(base.matches||{});
+    const played=m=>m&&(m.start||m.startTs||m.end||m.endTs||m.winner||m.scoreA||m.scoreB||(m.wo&&m.wo!=='NONE'));
+    const depends=(id,target,seen=new Set())=>{
+      if(seen.has(id))return false;seen.add(id);
+      const m=base.matches[id];if(!m)return false;
+      return [m.srcA,m.srcB].some(code=>typeof code==='string'&&/^[WL]:/.test(code)&&(code.slice(2)===target||depends(code.slice(2),target,seen)));
+    };
+    for(const [a,b,label] of [[local,remote,'Local → Cloud'],[remote,local,'Cloud → Local']]){
+      for(const id of ids){
+        const old=base.matches[id],next=a.matches[id];
+        if(!next||old.winner===next.winner)continue;
+        for(const child of ids)if(child!==id&&played(b.matches[child])&&depends(child,id))warnings.add(label+' : '+id+' modifie la qualification de '+child+' déjà joué ou commencé.');
+      }
+    }
+    return [...warnings];
+  }
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out)return;
     const cfg=load(),slot=localStorage.getItem('jap_active_slot')||'1';
@@ -198,8 +216,9 @@
         const n=equal(b,c)?3:equal(a,c)?0:equal(a,b)?1:2;counts[n]++;
         lines.push(['LOCAL','CLOUD','CONFLIT','IDENTIQUE'][n]+' · '+p.join(' / ')+'\n  R'+saved.revision+' : '+show(a)+'\n  Local : '+show(b)+'\n  Cloud : '+show(c));
       }
+      const sporting=sportingDependencies(base,local,data.state);
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
     }catch(e){out.textContent='Comparaison impossible : '+e.message;}
   };
   window.japMergeNames=async()=>{
@@ -252,6 +271,7 @@
       const {response,data}=await privateRequest(cfg,'GET');
       const remote=data.state;
       if(!response.ok||![base,local,remote].every(x=>validPrivateState(x)&&x.name===cfg.room&&Number(x.size)===8)||!Number.isInteger(data.revision)||data.revision<=saved.revision||!stable())throw Error('Contexte invalide.');
+      const sporting=sportingDependencies(base,local,remote);if(sporting.length)throw Error('CONFLIT SPORTIF — fusion interdite. '+sporting.join(' ')+' Aucune écriture.');
       const resultKeys=['scoreA','scoreB','winner','end','endTs'];
       const derived=['estStartMin','estTime','court','courtName','restEndMin','isResting','schedTime'];
       const blank=m=>m&&m.wo==='NONE'&&!m.start&&!m.startTs&&!m.end&&!m.endTs&&!m.winner&&!m.scoreA&&!m.scoreB&&!m.autoGeneralWO;
