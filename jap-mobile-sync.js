@@ -238,7 +238,7 @@
     return [...warnings];
   }
   window.addEventListener('load',()=>{const css=document.createElement('style');css.textContent='#japAutoToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;--auto-tone:#64748b}#japAutoToggle[data-tone=ok]{--auto-tone:#087443}#japAutoToggle[data-tone=warn]{--auto-tone:#a65b00}#japAutoToggle[data-tone=bad]{--auto-tone:#b91c1c}#japAutoToggle .jap-auto-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#japAutoTitle{color:var(--auto-tone);font-size:.88rem}#japAutoHint{color:var(--muted);font-size:.75rem;font-weight:400}#japAutoToggle .jap-auto-track{width:46px;height:26px;border-radius:20px;background:var(--auto-tone);position:relative;flex:none}#japAutoToggle .jap-auto-track::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;background:white;border-radius:50%}#japAutoToggle[aria-checked=true] .jap-auto-track::after{left:24px}.jap-sync-card{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;background:#f8fafc;color:#243647;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-line}.jap-sync-card strong{display:block;font-size:1rem;margin-bottom:6px;color:#245b91}.jap-sync-card.ok strong{color:#087443}.jap-sync-card.warn strong{color:#925300}.jap-sync-card.bad{border-color:#dc2626}.jap-sync-card.bad strong{color:#b91c1c;font-size:1.08rem}.jap-sync-card details{margin-top:8px}.jap-sync-card summary{cursor:pointer;color:#475569}.jap-sync-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font-size:.76rem}#japConflictReport[hidden],#japPrivateSyncStatus[hidden]{display:none!important}';document.head.appendChild(css);},{once:true});
-  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V38';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
+  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V39';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out)return;
     const cfg=load(),slot=localStorage.getItem('jap_active_slot')||'1';
@@ -267,7 +267,7 @@
       }
       const sporting=sportingDependencies(base,local,data.state);
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='DEV V38 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='DEV V39 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
     }catch(e){out.textContent='Comparaison impossible : '+e.message;}
   };
   window.japMergeNames=async()=>{
@@ -307,6 +307,30 @@
     }catch(e){out.textContent='Fusion : '+e.message;}
     finally{manualBusy=false;}
   };
+  function chooseScoreTouch(id,base,local,remote,revision,baseRevision){
+    const previous=state;
+    const labels=x=>{try{state=x;const m=x.matches[id];return [m.srcA,m.srcB].map(code=>{const t=resolveSeedToTeam(code);return t?getTeamName(t):String(code||'Équipe inconnue');});}finally{state=previous;}};
+    const names=labels(base),ln=labels(local),rn=labels(remote);
+    if(JSON.stringify(ln)!==JSON.stringify(rn)||JSON.stringify(names)!==JSON.stringify(ln))throw Error('Équipes différentes : arbitrage tactile refusé.');
+    return new Promise(resolve=>{
+      const dialog=document.createElement('dialog');dialog.style.cssText='width:min(92vw,480px);max-height:90dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:16px;padding:18px;background:#f8fafc;color:#243647;box-sizing:border-box;z-index:2147483647';
+      const add=(parent,tag,value,css='')=>{const el=document.createElement(tag);el.textContent=value;el.style.cssText=css;parent.appendChild(el);return el;};
+      const finish=value=>{dialog.close();dialog.remove();resolve(value);};
+      add(dialog,'h2','⚠ Conflit de résultat · '+id,'color:#b91c1c;font-size:1.2rem;margin:0 0 12px');
+      add(dialog,'div','A : '+names[0]+'\\nB : '+names[1],'white-space:pre-line;font-weight:bold;overflow-wrap:anywhere;margin-bottom:12px');
+      const score=m=>String(m.scoreA||'—')+' – '+String(m.scoreB||'—');
+      add(dialog,'div','Dernier résultat commun · R'+baseRevision+' : '+score(base.matches[id]),'background:#e2e8f0;border-radius:10px;padding:12px;text-align:center');
+      const grid=add(dialog,'div','','display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0');
+      for(const [key,title,x] of [['1','Cet appareil',local],['2','Cloud · R'+revision,remote]]){
+        const card=add(grid,'div','','border:1px solid #cbd5e1;border-radius:12px;padding:10px;text-align:center;min-width:0');
+        add(card,'strong',title,'font-size:.85rem');add(card,'div',score(x.matches[id]),'font-size:1.8rem;font-weight:bold;margin:10px 0');
+        const b=add(card,'button','Retenir ce score','width:100%;min-height:48px;background:#245b91;color:white;border:0;border-radius:8px;padding:8px;white-space:normal');b.type='button';b.onclick=()=>finish(key);
+      }
+      add(dialog,'p','Aucune écriture avant confirmation.','font-size:.85rem;color:#475569');
+      const cancel=add(dialog,'button','Décider plus tard','width:100%;min-height:44px;background:white;color:#243647;border:1px solid #94a3b8;border-radius:8px');cancel.type='button';cancel.onclick=()=>finish(null);dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+      document.body.appendChild(dialog);try{dialog.showModal();}catch(e){dialog.remove();resolve(null);}
+    });
+  }
   window.japMergeQuarterScores=async()=>{
     const out=$('japConflictReport');if(!out||manualBusy||autoBusy||autoSession)return;
     manualBusy=true;
@@ -358,7 +382,7 @@
       let useLocal=true;
       if(same){
         const id=l[0],a=local.matches[id],b=remote.matches[id];
-        const choice=prompt(id+' — arbitrage du résultat complet\n1 = Téléphone : '+a.scoreA+' - '+a.scoreB+' (fin '+a.end+')\n2 = Cloud : '+b.scoreA+' - '+b.scoreB+' (fin '+b.end+')\nSaisir 1 ou 2. Annuler pour ne rien modifier.');
+        const choice=await chooseScoreTouch(id,base,local,remote,data.revision,saved.revision);
         if(choice!=='1'&&choice!=='2')throw Error('Arbitrage annulé : aucune écriture.');
         useLocal=choice==='1';
       }
