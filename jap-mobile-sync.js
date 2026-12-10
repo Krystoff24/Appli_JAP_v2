@@ -46,7 +46,7 @@
   function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
   function openSetup(){
     setTimeout(()=>{const message=lastPrivateStatus||localStorage.getItem('jap_dev_auto_intent_v1_status');if(message)privateStatus(message);},0);
-    let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japEnableAutoPilot()">Activer / arrêter sauvegarde automatique (essai DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japCompareConflict()">Comparer le conflit (DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japMergeNames()">Fusionner les noms (DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japMergeQuarterScores()">Fusionner deux quarts (DEV)</button><pre id="japConflictReport" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;font-size:.8rem"></pre><div id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
+    let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japEnableAutoPilot()">Activer / arrêter sauvegarde automatique (essai DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japCompareConflict()">Comparer le conflit (DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japMergeNames()">Fusionner les noms (DEV)</button><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japMergeQuarterScores()">Fusionner / arbitrer les quarts (DEV)</button><pre id="japConflictReport" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;font-size:.8rem"></pre><div id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label>Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);}
     const cfg=load();$('japMobileEndpoint').value=cfg.endpoint||'';$('japMobileSecret').value=cfg.secret||'';$('japMobileRoom').value=cfg.room||roomCode();modal.classList.add('open');drawQR();
   }
   function drawQR(){
@@ -255,7 +255,7 @@
       const resultKeys=['scoreA','scoreB','winner','end','endTs'];
       const derived=['estStartMin','estTime','court','courtName','restEndMin','isResting','schedTime'];
       const blank=m=>m&&m.wo==='NONE'&&!m.start&&!m.startTs&&!m.end&&!m.endTs&&!m.winner&&!m.scoreA&&!m.scoreB&&!m.autoGeneralWO;
-      if(!Object.values(base.matches).every(blank))throw Error('Référence non vierge : essai refusé.');
+      if(Object.values(base.matches).some(m=>m.start&&!m.end||m.wo!=='NONE'))throw Error('Match en cours ou forfait : essai refusé.');
       const equal=(a,b)=>JSON.stringify(canonicalPrivate(a))===JSON.stringify(canonicalPrivate(b));
       const ids=Object.keys(base.matches);
       const inspect=x=>{
@@ -263,7 +263,7 @@
         const changed=[];
         for(const id of ids){
           const m=x.matches[id],a=base.matches[id];
-          if(blank(m))continue;
+          if(!blank(a)){if(!equal(m,a)){const clean=q=>{const z={...q};for(const k of ['estStartMin','estTime','schedTime'])delete z[k];return z;};if(!equal(clean(m),clean(a)))throw Error('Rencontre déjà terminée modifiée : '+id);}continue;}if(blank(m))continue;
           if(!/^Q[1-4]$/.test(id)||m.wo!=='NONE'||m.start||m.startTs||m.autoGeneralWO||!m.end||!Number.isFinite(m.endTs)||!['A','B'].includes(m.winner)||!['D1','D2'].includes(m.format)||!(/^\d+$/.test(m.scoreA)&&/^\d+$/.test(m.scoreB))||Math.max(Number(m.scoreA),Number(m.scoreB))!==9||Math.min(Number(m.scoreA),Number(m.scoreB))>8||(Number(m.scoreA)>Number(m.scoreB)?'A':'B')!==m.winner||m.court!==a.court||m.courtName!==a.courtName)throw Error('Résultat hors périmètre : '+id);
           changed.push(id);
         }
@@ -276,20 +276,29 @@
         const attempted=JSON.parse(saved.uncertain);
         if(!validPrivateState(attempted)||attempted.name!==cfg.room)throw Error('Tentative précédente invalide.');
         const u=inspect(attempted);
-        if(u.length!==1||u[0]!==l[0]||!resultKeys.every(k=>equal(attempted.matches[u[0]][k],local.matches[l[0]][k]))||c.includes(u[0]))throw Error('Tentative précédente non résolue.');
+        if(u.length!==1||u[0]!==l[0]||!resultKeys.every(k=>equal(attempted.matches[u[0]][k],local.matches[l[0]][k])))throw Error('Tentative précédente non résolue.');
       }
-      if(l.length!==1||c.length!==1||l[0]===c[0])throw Error('Deux quarts distincts requis.');
-      const merged=JSON.parse(JSON.stringify(remote));merged.matches[l[0]]=JSON.parse(JSON.stringify(local.matches[l[0]]));
+      if(l.length!==1||c.length!==1)throw Error('Un quart modifié par appareil requis.');
+      const same=l[0]===c[0], merged=JSON.parse(JSON.stringify(remote));
+      let useLocal=true;
+      if(same){
+        const id=l[0],a=local.matches[id],b=remote.matches[id];
+        const choice=prompt(id+' — arbitrage du résultat complet\n1 = Téléphone : '+a.scoreA+' - '+a.scoreB+' (fin '+a.end+')\n2 = Cloud : '+b.scoreA+' - '+b.scoreB+' (fin '+b.end+')\nSaisir 1 ou 2. Annuler pour ne rien modifier.');
+        if(choice!=='1'&&choice!=='2')throw Error('Arbitrage annulé : aucune écriture.');
+        useLocal=choice==='1';
+      }
+      if(useLocal)merged.matches[l[0]]=JSON.parse(JSON.stringify(local.matches[l[0]]));
+      const selected=[...new Set([...l,...c])].sort();
       const previous=state;
       try{
         state=merged;
-        const teams=[...l,...c].flatMap(id=>[resolveSeedToTeam(merged.matches[id].srcA),resolveSeedToTeam(merged.matches[id].srcB)]);
-        if(teams.some(t=>!t||t.id==null)||new Set(teams.map(t=>t.id)).size!==4)throw Error('Rencontres non indépendantes.');
+        const teams=selected.flatMap(id=>[resolveSeedToTeam(merged.matches[id].srcA),resolveSeedToTeam(merged.matches[id].srcB)]);
+        if(teams.some(t=>!t||t.id==null)||new Set(teams.map(t=>t.id)).size!==selected.length*2)throw Error('Rencontres non indépendantes.');
         computeAllSlots();
-        for(const id of [...l,...c]){const source=id===l[0]?local:remote;for(const k of resultKeys.concat(['court','courtName','forcedCourt']))if(!equal(merged.matches[id][k],source.matches[id][k]))throw Error('Recalcul a modifié un résultat.');}
+        for(const id of selected){const source=id===l[0]&&useLocal?local:remote;for(const k of resultKeys.concat(['court','courtName','forcedCourt']))if(!equal(merged.matches[id][k],source.matches[id][k]))throw Error('Recalcul a modifié un résultat.');}
       }finally{state=previous;}
-      const summary=[...l,...c].map(id=>id+' : '+merged.matches[id].scoreA+' - '+merged.matches[id].scoreB).join('\n');
-      if(!confirm('Fusion de deux quarts indépendants · Cloud R'+data.revision+'\n'+summary+'\nPlanning recalculé. Confirmer ?'))return;
+      const summary=selected.map(id=>id+' : '+merged.matches[id].scoreA+' - '+merged.matches[id].scoreB+' ('+(id===l[0]&&useLocal?'téléphone':'cloud')+')').join('\n');
+      if(!confirm((same?'Arbitrage du quart · Cloud R':'Fusion de deux quarts indépendants · Cloud R')+data.revision+'\n'+summary+'\nPlanning recalculé. Confirmer ?'))return;
       if(!stable())throw Error('État local modifié.');
       localStorage.setItem('jap_dev_score_merge_backup_'+slot+'_'+Date.now(),JSON.stringify({base,local,remote,merged,revision:data.revision,room:cfg.room}));
       const result=await privateRequest(cfg,'PUT',{expectedRevision:data.revision,deviceId:privateDeviceId(cfg.room),state:merged});
