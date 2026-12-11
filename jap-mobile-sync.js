@@ -45,7 +45,7 @@
   }
   function schedulePublish(){clearTimeout(publishTimer);publishTimer=setTimeout(publish,700);}
   function openSetup(){
-    setTimeout(()=>{const message=lastPrivateStatus||localStorage.getItem('jap_dev_auto_intent_v1_status');if(message)privateStatus(message);},0);
+    setTimeout(()=>{const message=lastPrivateStatus||localStorage.getItem(autoKey()+'_status');if(message)privateStatus(message);},0);
     let modal=$('playerPortalModal');if(!modal){modal=document.createElement('div');modal.id='playerPortalModal';modal.className='modal-backdrop';modal.innerHTML=`<div class="modal"><h3>📱 Espace joueurs JAP</h3><p style="font-size:.82rem;color:var(--muted)">Configure la passerelle directement depuis cet appareil, téléphone ou ordinateur. La clé administrateur reste privée sur cet appareil ; le QR des joueurs ne contient qu’un identifiant de consultation.</p><label>Adresse du service JAP (Cloudflare Worker)</label><input id="japMobileEndpoint" type="url" placeholder="https://jap-sync.exemple.workers.dev" autocomplete="url" inputmode="url"><label>Clé administrateur</label><input id="japMobileSecret" type="password" placeholder="Clé définie dans le service" autocomplete="off"><label>Code du tournoi</label><div style="display:flex;gap:6px"><input id="japMobileRoom" type="text" placeholder="Généré automatiquement"><button class="btn btn-outline" type="button" onclick="regeneratePlayerRoom()">Nouveau code</button></div><div id="japMobileSyncStatus" class="score-entry-hint">Configuration utilisable sur téléphone. Les données joueurs publiées excluent téléphones, licences et paiements.</div><div id="japMobileQr" style="display:flex;justify-content:center;margin:12px 0"></div><button class="btn btn-outline" type="button" style="width:100%;margin-bottom:10px" onclick="printPlayerPortalQR()">🖨️ Imprimer le QR code</button><div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px"><strong>☁️ Sauvegarde privée de l’organisateur</strong><div id="japPrivateStatusCard"></div><p style="font-size:.8rem;color:var(--muted)">Transfère le tournoi complet entre tes appareils. Ces données restent privées et ne sont jamais publiées dans le QR joueurs.</p><div class="grid-2"><button class="btn btn-outline" type="button" onclick="japPrivateUpload()">⬆️ Envoyer le tournoi</button><button class="btn btn-outline" type="button" onclick="japPrivateDownload()">⬇️ Récupérer le tournoi</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" id="japAutoToggle" role="switch" aria-checked="false" onclick="japEnableAutoPilot()"><span class="jap-auto-copy"><strong id="japAutoTitle">Sauvegarde automatique inactive</strong><small id="japAutoHint">Activer la synchronisation</small></span><span class="jap-auto-track" aria-hidden="true"></span></button><details id="japConflictTools" hidden style="margin-top:10px"><summary style="font-weight:600;cursor:pointer">Résoudre un conflit</summary><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="japCompareConflict()">1 · Examiner les différences</button></details><div id="japConflictCard" hidden></div><pre hidden id="japConflictReport" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;font-size:.8rem"></pre><div hidden id="japPrivateSyncStatus" class="score-entry-hint" style="margin-top:6px">Synchronisation privée non lancée sur cet appareil.</div></div><label style="display:block;border-top:1px solid var(--border);margin-top:16px;padding-top:14px">Annonce à diffuser aux joueurs</label><textarea id="japAnnouncementText" rows="2" placeholder="Pause déjeuner, changement de terrain, remise des prix…"></textarea><button class="btn btn-outline" style="width:100%;margin-top:6px" onclick="publishPlayerAnnouncement()">📣 Publier l’annonce</button><div class="grid-2"><button class="btn btn-outline" onclick="document.getElementById('playerPortalModal').classList.remove('open')">Fermer</button><button class="btn btn-primary" onclick="savePlayerPortalSetup()">Enregistrer & créer le QR</button></div><button class="btn btn-outline" style="width:100%;margin-top:8px" onclick="publishPlayerPortalNow()">🔄 Publier maintenant</button></div>`;document.body.appendChild(modal);const report=$('japConflictReport');if(report)new MutationObserver(decorateSyncReport).observe(report,{childList:true,characterData:true,subtree:true});}
     const cfg=load();$('japMobileEndpoint').value=cfg.endpoint||'';$('japMobileSecret').value=cfg.secret||'';$('japMobileRoom').value=cfg.room||roomCode();modal.classList.add('open');drawQR();privateStatus(lastPrivateStatus||'Synchronisation privée non lancée sur cet appareil.');decorateSyncReport();
   }
@@ -151,9 +151,11 @@
 
   // DEV pilot: explicit activation for the dedicated fictitious room only.
   let autoSession=null,autoBusy=false,autoTimer=null,manualBusy=false;
-  const autoKey='jap_dev_auto_intent_v1';
-  function autoStop(message){if(autoSession&&/^Conflit/.test(message)){const a=autoSession;try{localStorage.setItem('jap_dev_conflict_'+a.slot,JSON.stringify({room:a.room,endpoint:a.endpoint,slot:a.slot,revision:a.revision,last:a.last,local:JSON.stringify(state),uncertain:a.uncertain||null,at:new Date().toISOString()}));}catch(e){message+=' — référence non enregistrée (stockage indisponible).';}}autoSession=null;clearTimeout(autoTimer);localStorage.removeItem(autoKey);localStorage.setItem(autoKey+'_status',message);privateStatus(message);}
-  function rememberAuto(session){localStorage.removeItem(autoKey+'_status');localStorage.setItem(autoKey,JSON.stringify({room:session.room,endpoint:session.endpoint,slot:session.slot,revision:session.revision,last:session.last,uncertain:session.uncertain||null}));}
+  const autoKey=()=> 'jap_dev_auto_intent_v1_'+(localStorage.getItem('jap_active_slot')||'1');
+  window.japCanSwitchTable=()=>{if(autoBusy||manualBusy||autoSession||localStorage.getItem(autoKey())){alert('Désactive la synchronisation automatique et attends la fin des échanges avant de changer de tableau.');return false;}return true;};
+  window.japAfterSwitchTable=()=>{lastPrivateStatus='';scoreReport=null;const out=$('japConflictReport');if(out)out.textContent='';$('playerPortalModal')?.classList.remove('open');privateStatus('Synchronisation automatique DEV non activée');};
+  function autoStop(message){if(autoSession&&/^Conflit/.test(message)){const a=autoSession;try{localStorage.setItem('jap_dev_conflict_'+a.slot,JSON.stringify({room:a.room,endpoint:a.endpoint,slot:a.slot,revision:a.revision,last:a.last,local:JSON.stringify(state),uncertain:a.uncertain||null,at:new Date().toISOString()}));}catch(e){message+=' — référence non enregistrée (stockage indisponible).';}}autoSession=null;clearTimeout(autoTimer);localStorage.removeItem(autoKey());localStorage.setItem(autoKey()+'_status',message);privateStatus(message);}
+  function rememberAuto(session){localStorage.removeItem(autoKey()+'_status');localStorage.setItem(autoKey(),JSON.stringify({room:session.room,endpoint:session.endpoint,slot:session.slot,revision:session.revision,last:session.last,uncertain:session.uncertain||null}));}
   function autoSchedule(){clearTimeout(autoTimer);if(autoSession)autoTimer=setTimeout(autoTick,2500);}
   async function autoTick(){
     const session=autoSession;if(!session)return;if(autoBusy||manualBusy){autoSchedule();return;}
@@ -205,7 +207,7 @@
     const cfg=load();
     if(cfg.room!=='TEST-SYNC-AUTO'||state.name!=='TEST-SYNC-AUTO'||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev'){privateStatus('Essai automatique réservé à TEST-SYNC-AUTO sur DEV.');return;}
     if(resume){
-      let saved;try{saved=JSON.parse(localStorage.getItem(autoKey)||'null');}catch(e){}
+      let saved;try{saved=JSON.parse(localStorage.getItem(autoKey())||'null');}catch(e){}
       if(saved&&typeof saved.last==='string'){
         const slot=localStorage.getItem('jap_active_slot')||'1';
         if(saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==slot||!Number.isInteger(saved.revision)||saved.revision<1||!validPrivateState(state)){autoStop('Reprise automatique refusée : configuration différente. Données locales conservées.');return;}
@@ -224,7 +226,7 @@
       const {response,data}=await privateRequest(cfg,'GET');
       const comparable=x=>{const copy=JSON.parse(JSON.stringify(x));for(const m of Object.values(copy.matches||{})){if(m&&typeof m==='object'){delete m.estStartMin;delete m.estTime;delete m.isResting;}}return copy;};
       const local=comparable(JSON.parse(payload));
-      if(resume){let saved;try{saved=JSON.parse(localStorage.getItem(autoKey)||'null');}catch(e){}if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==(localStorage.getItem('jap_active_slot')||'1')||saved.revision!==data.revision){autoStop('Reprise automatique refusée : révision ou configuration différente. Données locales conservées.');return;}}
+      if(resume){let saved;try{saved=JSON.parse(localStorage.getItem(autoKey())||'null');}catch(e){}if(!saved||saved.room!==cfg.room||saved.endpoint!==cfg.endpoint||saved.slot!==(localStorage.getItem('jap_active_slot')||'1')||saved.revision!==data.revision){autoStop('Reprise automatique refusée : révision ou configuration différente. Données locales conservées.');return;}}
       if(!response.ok){privateStatus('Activation refusée : lecture cloud HTTP '+response.status);return;}
       if(JSON.stringify(state)!==payload||state.teams!==teams){privateStatus('Activation refusée : état local modifié pendant la lecture.');return;}
       if(JSON.stringify(load())!==JSON.stringify(cfg)){privateStatus('Activation refusée : configuration modifiée pendant la lecture.');return;}
@@ -236,12 +238,12 @@
       rememberAuto(autoSession);archiveResolvedConflict(autoSession);
       privateStatus((resume?'Sauvegarde automatique réactivée':'Sauvegarde automatique activée')+' · révision '+data.revision);
     }catch(e){privateStatus('Activation impossible : '+e.message);}
-    finally{manualBusy=false;if(resume&&!autoSession)localStorage.removeItem(autoKey);}
+    finally{manualBusy=false;if(resume&&!autoSession)localStorage.removeItem(autoKey());}
   }
   window.addEventListener('online',()=>{if(autoSession)autoSchedule();});
   setInterval(()=>{if(autoSession&&!autoBusy&&!manualBusy&&!document.hidden)autoTick();},15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoSession)autoSchedule();});
-  window.addEventListener('load',()=>{if(load().room!=='TEST-SYNC-AUTO')return;const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.70rem;line-height:1.3;margin-top:3px;color:#fff;height:2.6em;overflow:hidden;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;';el.textContent=lastPrivateStatus||(pendingConflict()?'Conflit en attente de résolution':'Synchronisation automatique DEV non activée');const host=$('headerSub');if(host){el.style.display='none';document.body.appendChild(el);host.dataset.japSync=compactSync(el.textContent);host.title=el.textContent;const css=document.createElement('style');css.textContent='#headerSub[data-jap-sync]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums} #headerSub[data-jap-sync]::after{content:attr(data-jap-sync);color:#fff;font-size:.68rem} header>div:first-child{min-width:0} #japExtBar label{color:#dce7ef!important} @media(max-width:600px){header:has(#headerSub[data-jap-sync]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px!important} header:has(#headerSub[data-jap-sync])>div:first-child{width:100%} header:has(#headerSub[data-jap-sync])>div:last-child{justify-content:space-between!important;flex-wrap:nowrap!important;width:100%} header:has(#headerSub[data-jap-sync]) #headerTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} header #headerSub[data-jap-sync]{display:block!important;font-size:.65rem!important} #japExtBar{flex-wrap:nowrap!important} #japExtBar label{display:none} #japExtBar select{max-width:100px!important}}';document.head.appendChild(css);}},{once:true});
+  window.addEventListener('load',()=>{const el=document.createElement('div');el.id='japSyncIndicator';el.setAttribute('role','status');el.style.cssText='font-size:.70rem;line-height:1.3;margin-top:3px;color:#fff;height:2.6em;overflow:hidden;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;';el.textContent=lastPrivateStatus||(pendingConflict()?'Conflit en attente de résolution':'Synchronisation automatique DEV non activée');const host=$('headerSub');if(host){el.style.display='none';document.body.appendChild(el);host.dataset.japSync=compactSync(el.textContent);host.title=el.textContent;const css=document.createElement('style');css.textContent='#headerSub[data-jap-sync]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums} #headerSub[data-jap-sync]::after{content:attr(data-jap-sync);color:#fff;font-size:.68rem} header>div:first-child{min-width:0} #japExtBar label{color:#dce7ef!important} @media(max-width:600px){header:has(#headerSub[data-jap-sync]){display:grid!important;grid-template-columns:minmax(0,1fr);gap:6px!important} header:has(#headerSub[data-jap-sync])>div:first-child{width:100%} header:has(#headerSub[data-jap-sync])>div:last-child{justify-content:space-between!important;flex-wrap:nowrap!important;width:100%} header:has(#headerSub[data-jap-sync]) #headerTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} header #headerSub[data-jap-sync]{display:block!important;font-size:.65rem!important} #japExtBar{flex-wrap:nowrap!important} #japExtBar label{display:none} #japExtBar select{max-width:100px!important}}';document.head.appendChild(css);}},{once:true});
   function sportingDependencies(base,local,remote){
     const warnings=new Set();
     const ids=Object.keys(base.matches||{});
@@ -261,7 +263,7 @@
     return [...warnings];
   }
   window.addEventListener('load',()=>{const css=document.createElement('style');css.textContent='#japAutoToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;--auto-tone:#64748b}#japAutoToggle[data-tone=ok]{--auto-tone:#087443}#japAutoToggle[data-tone=warn]{--auto-tone:#a65b00}#japAutoToggle[data-tone=bad]{--auto-tone:#b91c1c}#japAutoToggle .jap-auto-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#japAutoTitle{color:var(--auto-tone);font-size:.88rem}#japAutoHint{color:var(--muted);font-size:.75rem;font-weight:400}#japAutoToggle .jap-auto-track{width:46px;height:26px;border-radius:20px;background:var(--auto-tone);position:relative;flex:none}#japAutoToggle .jap-auto-track::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;background:white;border-radius:50%}#japAutoToggle[aria-checked=true] .jap-auto-track::after{left:24px}.jap-sync-card{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;background:#f8fafc;color:#243647;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-line}.jap-sync-card strong{display:block;font-size:1rem;margin-bottom:6px;color:#245b91}.jap-sync-card.ok strong{color:#087443}.jap-sync-card.warn strong{color:#925300}.jap-sync-card.bad{border-color:#dc2626}.jap-sync-card.bad strong{color:#b91c1c;font-size:1.08rem}.jap-sync-card details{margin-top:8px}.jap-sync-card summary{cursor:pointer;color:#475569}.jap-sync-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font-size:.76rem}#japConflictReport[hidden],#japPrivateSyncStatus[hidden]{display:none!important}';document.head.appendChild(css);},{once:true});
-  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V47';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
+  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V48';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out||autoSession||manualBusy||autoBusy)return;
     scoreReport=null;
@@ -315,7 +317,7 @@
       }finally{state=previous;}
 
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='DEV V47 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='DEV V48 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
       const nameOnly=changedPaths.length>0&&changedPaths.every(p=>p.length===4&&p[0]==='teams'&&['p1','p2'].includes(p[2])&&p[3]==='name');
       const scoreFields=['scoreA','scoreB','winner','end','endTs','court','courtName','restEndMin','schedTime'];
       const scoreOnly=rows.length>0&&changedPaths.every(p=>p.length===3&&p[0]==='matches'&&scoreFields.includes(p[2]));
@@ -464,12 +466,13 @@
   // An update is optional and never clears local tournament storage.
   window.japCanUpdate=()=>{try{return !manualBusy&&!autoBusy&&!pendingConflict()&&(!autoSession||(!autoSession.uncertain&&samePrivatePayload(JSON.stringify(state),autoSession.last)))&&!document.querySelector('.modal.open,dialog[open]')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)&&!document.activeElement?.isContentEditable;}catch(e){return false;}};
   window.japEnableAutoPilot=()=>enableAutoPilot(false);
-  window.addEventListener('load',()=>{if(localStorage.getItem(autoKey))enableAutoPilot(true);},{once:true});
+  window.addEventListener('load',()=>{if(localStorage.getItem(autoKey()))enableAutoPilot(true);},{once:true});
   window.japPrivateDownload=async function(){
     if(autoBusy||manualBusy)return alert('Synchronisation en cours. Réessaie dans un instant.');
-    if(autoSession||localStorage.getItem(autoKey))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
+    if(autoSession||localStorage.getItem(autoKey()))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     privateStatus('Lecture de la sauvegarde privée…');
+    manualBusy=true;
     try{
       const {response,data}=await privateRequest(cfg,'GET');
       if(response.status===404){privateStatus('Aucune sauvegarde privée trouvée pour ce code.');alert('Aucune sauvegarde privée n’existe encore pour ce tournoi.');return;}
@@ -482,15 +485,16 @@
       localStorage.setItem(privateRevisionKey(cfg.room),String(data.revision));
       privateStatus('Tournoi récupéré · révision '+data.revision+' · '+new Date(data.updatedAt).toLocaleString('fr-FR'));
       alert('Tournoi récupéré. Une sauvegarde de sécurité de la version précédente a été téléchargée.');
-    }catch(e){privateStatus('Récupération impossible : '+e.message);alert('Récupération impossible : '+e.message);}
+    }catch(e){privateStatus('Récupération impossible : '+e.message);alert('Récupération impossible : '+e.message);}finally{manualBusy=false;}
   };
 
   window.japPrivateUpload=async function(){
     if(autoBusy||manualBusy)return alert('Synchronisation en cours.');
-    if(autoSession||localStorage.getItem(autoKey))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
+    if(autoSession||localStorage.getItem(autoKey()))autoStop('Sauvegarde automatique désactivée avant transfert manuel.');
     let cfg;try{cfg=privateConfig();}catch(e){alert(e.message);return;}
     if(!validPrivateState(state)){alert('Le tournoi local ne semble pas valide. Aucun envoi effectué.');return;}
     let revisionRaw=localStorage.getItem(privateRevisionKey(cfg.room)),expectedRevision;
+    manualBusy=true;
     try{
       if(revisionRaw===null){
         privateStatus('Vérification de la version cloud avant le premier envoi…');
@@ -508,7 +512,7 @@
       localStorage.setItem(privateRevisionKey(cfg.room),String(result.data.revision));
       privateStatus('Sauvegarde envoyée · révision '+result.data.revision+' · '+new Date(result.data.updatedAt).toLocaleTimeString('fr-FR'));
       alert('Sauvegarde privée envoyée avec succès (révision '+result.data.revision+').');
-    }catch(e){privateStatus('Envoi impossible : '+e.message);alert('Envoi impossible : '+e.message);}
+    }catch(e){privateStatus('Envoi impossible : '+e.message);alert('Envoi impossible : '+e.message);}finally{manualBusy=false;}
   };
   window.publishPlayerAnnouncement=function(){const text=$('japAnnouncementText')?.value.trim();if(!text)return alert('Saisis une annonce.');state.japAnnouncements=Array.isArray(state.japAnnouncements)?state.japAnnouncements:[];state.japAnnouncements.push({text,at:Date.now()});state.japAnnouncements=state.japAnnouncements.slice(-10);saveState();publish();$('japAnnouncementText').value='';alert('Annonce ajoutée. Elle sera visible après synchronisation avec le service.');};
   const original=window.saveState;if(typeof original==='function'&&!original.__japMobileWrapped){const wrapped=function(){const r=original.apply(this,arguments);schedulePublish();autoSchedule();return r;};wrapped.__japMobileWrapped=true;window.saveState=wrapped;}

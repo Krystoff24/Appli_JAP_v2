@@ -83,11 +83,13 @@
       var sw = document.getElementById('dualTourneySwitch'); sw.value = localStorage.getItem('jap_active_slot') || '1';
       sw.onchange = function() {
         var cur = localStorage.getItem('jap_active_slot') || '1';
+        if(window.japCanSwitchTable && !window.japCanSwitchTable()){sw.value=cur;return;}
         localStorage.setItem('jap_slot_' + cur, JSON.stringify(state));
         localStorage.setItem('jap_active_slot', sw.value);
         var nxt = localStorage.getItem('jap_slot_' + sw.value);
         if (nxt) state = JSON.parse(nxt); else { state = JSON.parse(JSON.stringify(state)); state.name = 'Tableau ' + sw.value; state.matches = {}; }
         if (typeof saveState === 'function') saveState(); if (typeof renderAll === 'function') renderAll();
+        if(window.japAfterSwitchTable)window.japAfterSwitchTable();
       };
     }
 

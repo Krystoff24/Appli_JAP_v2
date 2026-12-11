@@ -1,7 +1,7 @@
-const CACHE_NAME = 'jap-padel-pro-v102';
+const CACHE_NAME = 'jap-padel-pro-v103';
 const ASSETS = [
   './','./index.html','./manifest.json','./icon.png',
-  './extensions.js','./extensions.js?v=76','./pro-features.js','./pro-features.js?v=14','./jap-enhancements.js','./jap-enhancements.js?v=3','./jap-mobile-sync.js','./jap-mobile-sync.js?v=47','./jap-documents.js','./jap-documents.js?v=5','./jap-operations.js','./jap-operations.js?v=1','./joueurs.html','./manifest-joueurs.json',
+  './extensions.js','./extensions.js?v=77','./pro-features.js','./pro-features.js?v=14','./jap-enhancements.js','./jap-enhancements.js?v=3','./jap-mobile-sync.js','./jap-mobile-sync.js?v=48','./jap-documents.js','./jap-documents.js?v=5','./jap-operations.js','./jap-operations.js?v=1','./joueurs.html','./manifest-joueurs.json',
   './jap-theme-color.png.png','./jap-theme-mono.png.png','./qr.js','./qrcode.min.js',
   './assets/terrain-1.webp','./assets/terrain-2.webp',
   './assets/terrain-3.webp','./assets/terrain-4.webp'
