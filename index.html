@@ -1437,7 +1437,7 @@ function saveMatchModal() {
   m.scoreA = scoreValues.a; m.scoreB = scoreValues.b;
   m.winner = document.getElementById('modalWinner').value; m.wo = document.getElementById('modalWO').value;
   if(m.wo === 'NONE') delete m.woJustification; else m.woJustification = justification;
-  if (m.wo === 'NONE' && m.winner && (!m.scoreA || !m.scoreB)) { state=JSON.parse(beforeCorrection); alert('Renseignez le score des deux équipes avant de valider le vainqueur.'); return; }
+  if (m.wo === 'NONE' && m.winner && (!m.scoreA || !m.scoreB)) { state.matches=JSON.parse(beforeCorrection).matches; alert('Renseignez le score des deux équipes avant de valider le vainqueur.'); return; }
   if (m.wo === 'WO_A' || m.wo === 'WO_GEN_A') m.winner = 'B';
   if (m.wo === 'WO_B' || m.wo === 'WO_GEN_B') m.winner = 'A';
   applyWOScore(m);
@@ -1451,11 +1451,11 @@ function saveMatchModal() {
     propagateGeneralWO();
     const affected=protectedMatches.filter(p=>{const x=state.matches[p.id];return !x||(resolveSeedToTeam(x.srcA)?.id??null)!==p.a||(resolveSeedToTeam(x.srcB)?.id??null)!==p.b;});
     if(affected.length){
-      state=JSON.parse(beforeCorrection);
-      alert('Correction impossible : les qualifications d’un match déjà commencé ou terminé seraient modifiées ou indéterminées.\n'+affected.map(p=>p.label).join(', ')+'\nLe résultat initial est conservé. Aucune sauvegarde effectuée.');
+      state.matches=JSON.parse(beforeCorrection).matches;
+      alert('Correction du score impossible.\nCette correction modifierait les qualifications alors qu’une rencontre a déjà commencé ou est terminée.\nRencontre concernée : '+affected.map(p=>p.label).join(', ')+'\nPour préserver la cohérence du tournoi, le score initial a été conservé. Vérifiez d’abord les rencontres concernées.');
       return;
     }
-  } catch(e){state=JSON.parse(beforeCorrection);alert('Correction annulée : contrôle sportif impossible.');return;}
+  } catch(e){state.matches=JSON.parse(beforeCorrection).matches;alert('Correction annulée : contrôle sportif impossible.');return;}
   saveState(); closeModal(); renderAll();
 }
 function isMainDrawWO(n,m) {
@@ -2321,7 +2321,7 @@ renderAll();
 <script src="extensions.js?v=77"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=54"></script>
+<script src="jap-mobile-sync.js?v=55"></script>
 <script src="jap-documents.js?v=5"></script>
 <script src="jap-operations.js?v=1"></script>
 
