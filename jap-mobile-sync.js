@@ -110,14 +110,15 @@
     const value=raw.textContent||'';if(!value){host.hidden=true;return;}host.hidden=false;
     const bad=value.includes('CONFLIT SPORTIF'),ok=/Fusion (scores|noms).*réussie|Conflit résolu/.test(value);
     const counts=value.match(/Conflits : (\d+)/),sport=value.split('\n').filter(x=>/^(Local → Cloud|Cloud → Local)/.test(x));
-    const body=bad?(sport.join('\n')||value.split('CONFLIT SPORTIF')[1].trim()):value.split('\n')[0];
+    const poolWarning=bad&&/correction de poule|match de classement/.test(value);
+    const body=bad?(poolWarning?'Un résultat de poule a été corrigé alors qu’un match de classement a déjà commencé ou est terminé. Cette correction pourrait modifier les équipes qualifiées. Par sécurité, les deux versions sont conservées et aucune fusion n’est autorisée.':'Une modification pourrait changer les participants d’un match déjà commencé ou terminé. Par sécurité, aucune fusion n’est autorisée.'):value.split('\n')[0];
     syncCard(host,bad?'Conflit sportif — fusion interdite':ok?'Opération réussie':'Comparaison des versions',body,bad?'bad':ok?'ok':'info',value);
     if(scoreReport&&scoreReport.text===value){
       const detail=host.querySelector('details');
       for(const row of scoreReport.rows){
         const section=document.createElement('div');section.style.cssText='border-top:1px solid #cbd5e1;margin-top:10px;padding-top:10px';
         const add=(parent,tag,txt,css='')=>{const el=document.createElement(tag);el.textContent=txt;el.style.cssText=css;parent.appendChild(el);return el;};
-        add(section,'strong','Match '+row.id);
+        add(section,'strong',state.matches[row.id]?.tour||('Match '+row.id));
         add(section,'div','A : '+row.names[0]+'\nB : '+row.names[1],'white-space:pre-line;overflow-wrap:anywhere;font-weight:600');
         const grid=add(section,'div','','display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0');
         for(const [label,score] of [['Référence R'+scoreReport.base,row.scores[0]],['Cet appareil',row.scores[1]],['Cloud R'+scoreReport.remote,row.scores[2]]]){
@@ -126,14 +127,14 @@
         }
         host.insertBefore(section,detail);
       }
-      const note=document.createElement('div');note.style.cssText='margin:8px 0;font-weight:600;color:'+(bad?'#b91c1c':'#245b91');note.textContent=bad?'Fusion interdite : qualification sportive affectée.':'Aucune alerte sportive détectée par les contrôles actuels. La résolution reste soumise aux vérifications du moteur.';host.insertBefore(note,detail);
+      const note=document.createElement('div');note.style.cssText='margin:8px 0;font-weight:600;color:'+(bad?'#b91c1c':'#245b91');note.textContent=bad?'Aucun résultat n’a été fusionné. Vérifiez les scores avant de récupérer la version correcte.':'Aucune alerte sportive détectée par les contrôles actuels. La résolution reste soumise aux vérifications du moteur.';host.insertBefore(note,detail);
     }
     if(scoreReport&&scoreReport.text===value&&!bad&&scoreReport.action){
       const button=document.createElement('button');button.type='button';button.className='btn btn-primary';button.style.cssText='width:100%;min-height:48px;margin:10px 0';button.textContent=scoreReport.action==='names'?'Résoudre les noms':'Résoudre les scores';button.onclick=()=>scoreReport.action==='names'?window.japMergeNames():window.japMergeQuarterScores();host.insertBefore(button,host.querySelector('details'));
     }else if(scoreReport&&scoreReport.text===value&&!bad&&!scoreReport.action){
       const p=document.createElement('div');p.textContent='Aucune résolution automatique proposée pour ces différences. Conservez les deux versions avant toute récupération.';p.style.cssText='margin:10px 0;color:#925300';host.insertBefore(p,host.querySelector('details'));
     }
-    if(counts){const p=document.createElement('div');p.textContent='Conflits de données : '+counts[1]+' · Alertes sportives : '+sport.length;host.insertBefore(p,host.querySelector('details'));}
+    if(counts&&!bad){const p=document.createElement('div');p.textContent='Conflits de données : '+counts[1]+' · Alertes sportives : '+sport.length;host.insertBefore(p,host.querySelector('details'));}
   }
   function archiveResolvedConflict(session){
     const key='jap_dev_conflict_'+session.slot;
@@ -267,7 +268,7 @@
     return [...warnings];
   }
   window.addEventListener('load',()=>{const css=document.createElement('style');css.textContent='#japAutoToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px;--auto-tone:#64748b}#japAutoToggle[data-tone=ok]{--auto-tone:#087443}#japAutoToggle[data-tone=warn]{--auto-tone:#a65b00}#japAutoToggle[data-tone=bad]{--auto-tone:#b91c1c}#japAutoToggle .jap-auto-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#japAutoTitle{color:var(--auto-tone);font-size:.88rem}#japAutoHint{color:var(--muted);font-size:.75rem;font-weight:400}#japAutoToggle .jap-auto-track{width:46px;height:26px;border-radius:20px;background:var(--auto-tone);position:relative;flex:none}#japAutoToggle .jap-auto-track::after{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;background:white;border-radius:50%}#japAutoToggle[aria-checked=true] .jap-auto-track::after{left:24px}.jap-sync-card{border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;background:#f8fafc;color:#243647;font-size:.86rem;overflow-wrap:anywhere;white-space:pre-line}.jap-sync-card strong{display:block;font-size:1rem;margin-bottom:6px;color:#245b91}.jap-sync-card.ok strong{color:#087443}.jap-sync-card.warn strong{color:#925300}.jap-sync-card.bad{border-color:#dc2626}.jap-sync-card.bad strong{color:#b91c1c;font-size:1.08rem}.jap-sync-card details{margin-top:8px}.jap-sync-card summary{cursor:pointer;color:#475569}.jap-sync-card pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;font-size:.76rem}#japConflictReport[hidden],#japPrivateSyncStatus[hidden]{display:none!important}';document.head.appendChild(css);},{once:true});
-  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V53';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
+  window.addEventListener('load',()=>{const h=$('headerTitle');if(h){const v=document.createElement('span');v.textContent='DEV V54';v.style.cssText='display:inline-block;margin-left:6px;font-size:10px;font-weight:600;color:#fff;vertical-align:middle';h.after(v);}},{once:true});
   window.japCompareConflict=async()=>{
     const out=$('japConflictReport');if(!out||autoSession||manualBusy||autoBusy)return;
     scoreReport=null;
@@ -321,7 +322,7 @@
       }finally{state=previous;}
 
       walk(normalize(base),normalize(local),normalize(data.state),[]);
-      out.textContent='DEV V53 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
+      out.textContent='DEV V54 · Référence R'+saved.revision+' · Cloud R'+data.revision+'\nLocal : '+counts[0]+' | Cloud : '+counts[1]+' | Conflits : '+counts[2]+' | Identiques : '+counts[3]+'\n\n'+(sporting.length?'CONFLIT SPORTIF — fusion interdite\n'+sporting.join('\n')+'\n\n':'')+(lines.join('\n\n')||'Aucune différence.');
       const nameOnly=changedPaths.length>0&&changedPaths.every(p=>p.length===4&&p[0]==='teams'&&['p1','p2'].includes(p[2])&&p[3]==='name');
       const scoreFields=['scoreA','scoreB','winner','end','endTs','court','courtName','restEndMin','schedTime'];
       const scoreOnly=rows.length>0&&changedPaths.every(p=>p.length===3&&p[0]==='matches'&&scoreFields.includes(p[2]));
