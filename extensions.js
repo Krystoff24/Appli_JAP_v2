@@ -77,7 +77,7 @@
     if (hdr && !document.getElementById('japExtBar')) {
       var bar = document.createElement('div'); bar.id = 'japExtBar';
       bar.style.cssText = 'display:flex;gap:4px;align-items:center;justify-content:center;padding:0 2px;background:transparent;flex-wrap:wrap;';
-      bar.innerHTML = '<label for="dualTourneySwitch" style="font-size:.7rem;font-weight:800;color:#dce7ef;margin:0">Tableau</label><select id="dualTourneySwitch" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;max-width:110px"><option value="1">Tableau 1</option><option value="2">Tableau 2</option></select>';
+      bar.innerHTML = '<label for="dualTourneySwitch" style="font-size:.7rem;font-weight:800;color:#dce7ef;margin:0">Tableau</label><select id="dualTourneySwitch" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;font-weight:800;max-width:110px"><option value="1">Tableau 1</option><option value="2">Tableau 2</option><option value="3">Tableau 3</option></select>';
       var headerActions = hdr.querySelector(':scope > div:last-child');
       (headerActions || hdr).appendChild(bar);
       var sw = document.getElementById('dualTourneySwitch'); sw.value = localStorage.getItem('jap_active_slot') || '1';
@@ -87,7 +87,7 @@
         localStorage.setItem('jap_slot_' + cur, JSON.stringify(state));
         localStorage.setItem('jap_active_slot', sw.value);
         var nxt = localStorage.getItem('jap_slot_' + sw.value);
-        if (nxt) state = JSON.parse(nxt); else { state = JSON.parse(JSON.stringify(state)); state.name = 'Tableau ' + sw.value; state.matches = {}; }
+        if (nxt) state = JSON.parse(nxt); else if(sw.value==='3'){state=makeFreshTournament();state.name='Tableau 3';} else { state = JSON.parse(JSON.stringify(state)); state.name = 'Tableau ' + sw.value; state.matches = {}; }
         if (typeof saveState === 'function') saveState(); if (typeof renderAll === 'function') renderAll();
         if(window.japAfterSwitchTable)window.japAfterSwitchTable();
       };

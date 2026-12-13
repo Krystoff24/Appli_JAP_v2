@@ -764,7 +764,7 @@ const DEFAULT_BAREMES = {
 function makeEmptyPlayer(label, rank) { return { name: label, rank: rank, lic: '', tel: '', club: false, minor: false, repLegal: '', medCert: false, paid: false, amount: 20, mode: 'CB' }; }
 function makeEmptyTeam(idx, prefix) { return { id: `${prefix}${idx + 1}`, p1: makeEmptyPlayer(`${prefix === 'R' ? 'Remp' : 'J'}${idx + 1}A`, 500 + idx * 50), p2: makeEmptyPlayer(`${prefix === 'R' ? 'Remp' : 'J'}${idx + 1}B`, 520 + idx * 50) }; }
 
-let state = JSON.parse(localStorage.getItem('jap_padel_v8') || 'null') || {
+function makeFreshTournament(){return {
   name: 'Tournoi Padel Club', date: new Date().toISOString().slice(0, 10), size: 16, cat: 'P100', genre: 'Messieurs',
   fee: 20, feeClub: 15, tubes: 0, startTime: '09:00', defaultFormat: 'D2',
   courts: new Array({ id: 1, name: 'Terrain 1', active: true, open: '09:00' }, { id: 2, name: 'Terrain 2', active: true, open: '09:00' }, { id: 3, name: 'Terrain 3', active: true, open: '09:00' }, { id: 4, name: 'Terrain 4', active: true, open: '09:00' }),
@@ -772,7 +772,8 @@ let state = JSON.parse(localStorage.getItem('jap_padel_v8') || 'null') || {
   teams: Array.from({ length: 16 }, (_, i) => makeEmptyTeam(i, 'T')),
   reserves: Array.from({ length: 2 }, (_, i) => makeEmptyTeam(i, 'R')),
   customSeedOrder: new Array(), matches: {}
-};
+};}
+let state = JSON.parse(localStorage.getItem('jap_padel_v8') || 'null') || makeFreshTournament();
 
 function saveState() { localStorage.setItem('jap_padel_v8', JSON.stringify(state)); }
 function getTeamWeight(t) {
@@ -2318,10 +2319,10 @@ if ('serviceWorker' in navigator) {
 renderAll();
 
 </script>
-<script src="extensions.js?v=77"></script>
+<script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=58"></script>
+<script src="jap-mobile-sync.js?v=59"></script>
 <script src="jap-documents.js?v=5"></script>
 <script src="jap-operations.js?v=1"></script>
 
