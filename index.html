@@ -1937,6 +1937,19 @@ async function downloadPairsExcel(){
     downloadBlob(await wb.xlsx.writeBuffer(),'Modele_Tournoi_Paires.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }catch(e){alert('Export Excel : '+e.message);}
 }
+function parseMojaPairs(ws,date){
+  const headers=new Map();ws.getRow(1).eachCell((c,n)=>headers.set(c.text.trim(),n));
+  const required=['Position de la paire','Poids paire',...['Nom','Prénom','Date de naissance','Licence','Classement','Téléphone'].flatMap(k=>[k+' joueur 1',k+' joueur 2'])];
+  if(required.some(k=>!headers.has(k)))throw Error('Colonnes MOJA manquantes.');
+  function isoDate(v){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);const x=m?m[3]+'-'+m[2]+'-'+m[1]:v;if(!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x)throw Error('Date invalide.');return x;}
+  const day=isoDate(date), rows=[], licenses=new Set(), positions=new Set();
+  ws.eachRow((row,n)=>{if(n===1)return;const get=k=>row.getCell(headers.get(k)).text.trim();if(!required.some(k=>get(k)))return;
+    const pos=Number(get('Position de la paire'));if(!Number.isSafeInteger(pos)||pos<1||positions.has(pos))throw Error('Ligne '+n+' : position invalide ou dupliquée.');positions.add(pos);
+    const players=[1,2].map(j=>{const val=k=>get(k+' joueur '+j),name=val('Nom'),first=val('Prénom'),lic=val('Licence'),rank=Number(val('Classement')),tel=val('Téléphone'),birth=isoDate(val('Date de naissance'));if(!name||!first||!lic||licenses.has(lic)||!Number.isSafeInteger(rank)||rank<1||birth>day)throw Error('Ligne '+n+' : données joueur invalides ou licence dupliquée.');licenses.add(lic);const age=Number(day.slice(0,4))-Number(birth.slice(0,4))-(day.slice(5)<birth.slice(5)?1:0);return [name+' '+first,String(rank),lic,tel,'0',age<18?'1':'0',''];});
+    if(Number(get('Poids paire'))!==Number(players[0][1])+Number(players[1][1]))throw Error('Ligne '+n+' : poids de paire incohérent.');
+    const fields=[...players[0],...players[1],'','','0','0','',''];if(fields.some(v=>/[|\r\n]/.test(v)))throw Error('Ligne '+n+' : caractère non autorisé.');rows.push({pos,line:fields.join('|')});
+  });return rows.sort((a,b)=>a.pos-b.pos).map(r=>r.line);
+}
 async function importPairsSpreadsheet(evt){
   const file=evt.target.files.item(0);if(!file)return;
   if(!/\.xlsx$/i.test(file.name)){importPairsCSV(evt);return;}
@@ -1944,7 +1957,14 @@ async function importPairsSpreadsheet(evt){
     if(!window.ExcelJS)throw Error('Module Excel indisponible. Vérifiez la connexion Internet.');
     if(file.size>5*1024*1024)throw Error('Fichier trop volumineux.');
     const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());
-    const ws=wb.getWorksheet('Paires')||wb.worksheets[0];if(!ws||ws.getCell('A1').text.trim()!=='J1_Nom'||ws.getCell('H1').text.trim()!=='J2_Nom')throw Error('Utilisez le modèle JAP.');
+    const moja=wb.getWorksheet('Tableau final');
+    if(moja){
+      const lines=parseMojaPairs(moja,state.date);
+      if(lines.length<5||lines.length>16)throw Error('MOJA : entre 5 et 16 paires requises.');
+      if(!confirm('MOJA : '+lines.length+' paires, '+lines.length*2+' joueurs. Poids contrôlés. Sexe, adhésion et représentants légaux à compléter. Liste d’attente ignorée. Remplacer les équipes et réinitialiser les matchs et paiements ?'))return;
+      if(applyCompactPairsText(lines.join('\n'))){renderAll();alert('Import MOJA réussi : '+lines.length+' paires. Vérifiez les informations manquantes.');}return;
+    }
+    const ws=wb.getWorksheet('Paires')||wb.worksheets[0];if(!ws||ws.getCell('A1').text.trim()!=='J1_Nom'||ws.getCell('H1').text.trim()!=='J2_Nom')throw Error('Format inconnu : utilisez le modèle JAP ou le fichier MOJA original.');
     const lines=[];
     ws.eachRow((row,n)=>{
       if(n===1)return;
@@ -2322,7 +2342,7 @@ renderAll();
 <script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=59"></script>
+<script src="jap-mobile-sync.js?v=60"></script>
 <script src="jap-documents.js?v=5"></script>
 <script src="jap-operations.js?v=1"></script>
 
