@@ -11,14 +11,14 @@ const MAX_PRIVATE_BYTES = 5 * 1024 * 1024;
 
 
 // Public projection: never forward arbitrary player objects or unknown fields.
-function publicSnapshot(body) {
+function publicSnapshot(body, retainAgeFlags=false) {
   const str = (v,n=100) => typeof v === "string" ? v.slice(0,n) : "";
   const num = v => typeof v === "number" && Number.isFinite(v) ? v : null;
   const arr = v => Array.isArray(v) ? v : [];
   const label = v => typeof v === "string" && /^\p{Lu}\p{Ll}+(?:[-'’]\p{Lu}?\p{Ll}+)* \p{Lu}\.$/u.test(v) ? v : "Joueur";
   const teams = arr(body.teams).map((t,i) => {
     const players = [0,1].map(i=>{const v=t?.players?.[i];return t?.adultConfirmed?.[i]===true && typeof v==='string' && v.length<=100 && /^\p{L}+(?:[ '’\-]+\p{L}+)+$/u.test(v) ? v : label(v);});
-    return {id:str(t?.id,40),players,adultConfirmed:[t?.adultConfirmed?.[0]===true,t?.adultConfirmed?.[1]===true],name:"Paire "+(i+1)+" · "+players.join(" / ")};
+    return {id:str(t?.id,40),players,...(retainAgeFlags?{adultConfirmed:[t?.adultConfirmed?.[0]===true,t?.adultConfirmed?.[1]===true]}:{}),name:"Paire "+(i+1)+" · "+players.join(" / ")};
   });
   const names = new Set(teams.map(t=>t.name));
   const pair = t => { const found=teams.find(x=>x.id && x.id===t?.id); return found ? {id:found.id,name:found.name} : {id:null,name:seed(t?.name)}; };
@@ -182,7 +182,7 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
       if (!body || typeof body !== "object" || !Array.isArray(body.teams) || !Array.isArray(body.matches)) return json({error:"invalid_payload"},400);
-      const projected=publicSnapshot(body);
+      const projected=publicSnapshot(body,true);
       const finished=projected.teams.length>1 && projected.matches.length>0 &&
         projected.matches.every(m=>m.done && !!m.winner) &&
         projected.ranking.length===projected.teams.length &&
