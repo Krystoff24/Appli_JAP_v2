@@ -7,7 +7,7 @@
   const load=()=>{try{return JSON.parse(localStorage.getItem(configKey())||'{}')}catch(e){return {}}};
   const save=c=>localStorage.setItem(configKey(),JSON.stringify(c));
   function roomCode(){const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return [...bytes].map(x=>(x%36).toString(36)).join('').toUpperCase();}
-  function publicPlayer(p){const words=String(p?.name||'').trim().split(/\s+/).filter(Boolean);if(words.length<2)return 'Joueur';if(words.length===2&&/^\p{L}\.$/u.test(words[1]))return words[0]+' '+words[1].toUpperCase();return words.at(-1)+' '+words[0].charAt(0).toUpperCase()+'.';}
+  function publicPlayer(p){const words=String(p?.name||'').trim().split(/\s+/).filter(Boolean);if(words.length<2)return 'Joueur';if(words.length===2&&/^\p{L}\.?$/u.test(words[1])&&/^\p{Lu}\p{Ll}+(?:[-']\p{Lu}?\p{Ll}+)*$/u.test(words[0]))return words[0]+' '+words[1][0].toUpperCase()+'.';const last=words.at(-1);const surname=words.slice(0,-1);if(surname.every(w=>/^\p{Lu}[\p{Lu}'’-]+$/u.test(w))&&/^\p{Lu}\p{Ll}+(?:[-'’]\p{Lu}?\p{Ll}+)*$/u.test(last))return last+' '+surname[0][0]+'.';return 'Joueur';}
   function publicPair(t){const n=(state.teams||[]).findIndex(x=>x.id===t.id)+1;return 'Paire '+(n||'?')+' · '+publicPlayer(t.p1)+' / '+publicPlayer(t.p2);}
   function publicSeed(code){const m=/^P:P([A-Z]):([1-9][0-9]*)$/.exec(String(code));return m?m[2]+'e poule '+m[1]:'À déterminer';}
   window.japTestPublicNames=function(){alert('Test fictif : '+publicPlayer({name:'DUPONT Jean'})+' / '+publicPlayer({name:'MARTIN Paul'})+'\nNom seul : '+publicPlayer({name:'Alpha'}));};
