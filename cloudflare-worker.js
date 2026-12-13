@@ -17,8 +17,8 @@ function publicSnapshot(body) {
   const arr = v => Array.isArray(v) ? v : [];
   const label = v => typeof v === "string" && /^\p{Lu}\p{Ll}+(?:[-'’]\p{Lu}?\p{Ll}+)* \p{Lu}\.$/u.test(v) ? v : "Joueur";
   const teams = arr(body.teams).map((t,i) => {
-    const players = [label(t?.players?.[0]),label(t?.players?.[1])];
-    return {id:str(t?.id,40),players,name:"Paire "+(i+1)+" · "+players.join(" / ")};
+    const players = [0,1].map(i=>{const v=t?.players?.[i];return t?.adultConfirmed?.[i]===true && typeof v==='string' && v.length<=100 && /^\p{L}+(?:[ '’\-]+\p{L}+)+$/u.test(v) ? v : label(v);});
+    return {id:str(t?.id,40),players,adultConfirmed:[t?.adultConfirmed?.[0]===true,t?.adultConfirmed?.[1]===true],name:"Paire "+(i+1)+" · "+players.join(" / ")};
   });
   const names = new Set(teams.map(t=>t.name));
   const pair = t => { const found=teams.find(x=>x.id && x.id===t?.id); return found ? {id:found.id,name:found.name} : {id:null,name:seed(t?.name)}; };
