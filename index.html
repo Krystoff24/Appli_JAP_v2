@@ -1927,7 +1927,7 @@ async function downloadPairsExcel(){
     ws.getRow(1).eachCell((c,i)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:i<=7||i===15?'FF234E70':'FF276749'}};});
     for(let i=0;i<state.size;i++){
       const t=state.teams[i], p=t.p1,q=t.p2;
-      ws.addRow([p.name,p.rank,String(p.lic||''),String(p.tel||''),p.club?'Oui':'Non',p.minor?'Oui':'Non',p.repLegal||'',q.name,q.rank,String(q.lic||''),String(q.tel||''),q.club?'Oui':'Non',q.minor?'Oui':'Non',q.repLegal||'',normalizePlayerSex(p.sex),normalizePlayerSex(q.sex),p.nc?'Oui':'Non',q.nc?'Oui':'Non',positiveMojaRank(p.ncMaleRank)||'',positiveMojaRank(q.ncMaleRank)||'']);
+      ws.addRow([p.name,p.rank,String(p.lic||''),String(p.tel||''),p.club?'Oui':'Non',p.minor===true?'Oui':p.minor===false&&p.ageConfirmed===true?'Non':'',p.repLegal||'',q.name,q.rank,String(q.lic||''),String(q.tel||''),q.club?'Oui':'Non',q.minor===true?'Oui':q.minor===false&&q.ageConfirmed===true?'Non':'',q.repLegal||'',normalizePlayerSex(p.sex),normalizePlayerSex(q.sex),p.nc?'Oui':'Non',q.nc?'Oui':'Non',positiveMojaRank(p.ncMaleRank)||'',positiveMojaRank(q.ncMaleRank)||'']);
     }
     for(let n=2;n<=17;n++){
       for(const col of [3,4,10,11])ws.getCell(n,col).numFmt='@';
@@ -1972,7 +1972,7 @@ async function importPairsSpreadsheet(evt){
       if(!c.some(Boolean))return;
       if(!c[0]||!c[7]||![c[1],c[8]].every(v=>/^\d+$/.test(v)&&Number(v)>0))throw Error('Ligne '+n+' : noms et rangs positifs obligatoires.');
       if(c.some(v=>/[|\r\n]/.test(v)))throw Error('Ligne '+n+' : caractère non autorisé.');
-      for(const i of [4,5,11,12,16,17]){if(c[i]&&!/^(oui|non)$/i.test(c[i]))throw Error('Ligne '+n+' : Oui ou Non attendu.');c[i]=/^oui$/i.test(c[i])?'1':'0';}
+      for(const i of [4,5,11,12,16,17]){if(c[i]&&!/^(oui|non)$/i.test(c[i]))throw Error('Ligne '+n+' : Oui ou Non attendu.');c[i]=[5,12].includes(i)&&!c[i]?'':/^oui$/i.test(c[i])?'1':'0';}
       for(const i of [14,15]){if(c[i]&&!normalizePlayerSex(c[i]))throw Error('Ligne '+n+' : H ou F attendu.');c[i]=normalizePlayerSex(c[i]);}
       for(const i of [18,19])if(c[i]&&!positiveMojaRank(c[i]))throw Error('Ligne '+n+' : rang NC MOJA entier positif attendu.');
       lines.push(c.join('|'));
@@ -1984,7 +1984,7 @@ async function importPairsSpreadsheet(evt){
 }
 function downloadPairsTemplate() {
   const header = 'J1_Nom;J1_Rang;J1_Lic;J1_Tel;J1_Club(Oui/Non);J1_Min(Oui/Non);J1_RepLegal;J2_Nom;J2_Rang;J2_Lic;J2_Tel;J2_Club(Oui/Non);J2_Min(Oui/Non);J2_RepLegal;J1_Sexe(H/F);J2_Sexe(H/F);J1_NC;J2_NC;J1_RangNC_Messieurs;J2_RangNC_Messieurs\n';
-  const rows = state.teams.slice(0, state.size).map(t => new Array(t.p1.name, t.p1.rank, t.p1.lic, t.p1.tel, t.p1.club ? 'Oui' : 'Non', t.p1.minor ? 'Oui' : 'Non', t.p1.repLegal, t.p2.name, t.p2.rank, t.p2.lic, t.p2.tel, t.p2.club ? 'Oui' : 'Non', t.p2.minor ? 'Oui' : 'Non', t.p2.repLegal, normalizePlayerSex(t.p1.sex), normalizePlayerSex(t.p2.sex),t.p1.nc?'Oui':'Non',t.p2.nc?'Oui':'Non',positiveMojaRank(t.p1.ncMaleRank)||'',positiveMojaRank(t.p2.ncMaleRank)||'').join(';')).join('\n');
+  const rows = state.teams.slice(0, state.size).map(t => new Array(t.p1.name, t.p1.rank, t.p1.lic, t.p1.tel, t.p1.club ? 'Oui' : 'Non', t.p1.minor === true ? 'Oui' : t.p1.minor === false && t.p1.ageConfirmed === true ? 'Non' : '', t.p1.repLegal, t.p2.name, t.p2.rank, t.p2.lic, t.p2.tel, t.p2.club ? 'Oui' : 'Non', t.p2.minor === true ? 'Oui' : t.p2.minor === false && t.p2.ageConfirmed === true ? 'Non' : '', t.p2.repLegal, normalizePlayerSex(t.p1.sex), normalizePlayerSex(t.p2.sex),t.p1.nc?'Oui':'Non',t.p2.nc?'Oui':'Non',positiveMojaRank(t.p1.ncMaleRank)||'',positiveMojaRank(t.p2.ncMaleRank)||'').join(';')).join('\n');
   downloadBlob('\uFEFF' + header + rows, 'Modele_Tournoi_Paires.csv', 'text/csv;charset=utf-8;');
 }
 
@@ -2349,7 +2349,7 @@ renderAll();
 <script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=68"></script>
+<script src="jap-mobile-sync.js?v=69"></script>
 <script src="jap-documents.js?v=8"></script>
 <script src="jap-operations.js?v=1"></script>
 
