@@ -44,9 +44,24 @@ export class JAPPrivateRoom {
     this.env = env;
   }
 
+  async alarm() {
+    await this.ctx.storage.put("publicClosed",true);
+    const room=await this.ctx.storage.get("publicRoom");
+    if(room) await this.env.JAP_TOURNOIS.delete(room);
+  }
+
   async fetch(request) {
     if (new URL(request.url).pathname === "/public-closed") {
-      if (request.method === "PUT") { await this.ctx.storage.put("publicClosed", true); return Response.json({closed:true}); }
+      if (request.method === "PUT") { await this.ctx.storage.put("publicClosed", true); await this.ctx.storage.deleteAlarm(); return Response.json({closed:true}); }
+      if (request.method === "POST") {
+        const {finished,room}=await request.json();
+        if (!roomPattern.test(room)) return Response.json({error:"invalid_room"},{status:400});
+        if (await this.ctx.storage.get("publicClosed")) return Response.json({closed:true});
+        if (finished) {
+          if (!(await this.ctx.storage.getAlarm())) { await this.ctx.storage.put("publicRoom",room); await this.ctx.storage.setAlarm(Date.now()+3600000); }
+        } else { await this.ctx.storage.deleteAlarm(); }
+        return Response.json({closed:false});
+      }
       return Response.json({closed:!!(await this.ctx.storage.get("publicClosed"))});
     }
     if (new URL(request.url).pathname !== "/state") return new Response("Not found", {status:404});
@@ -166,9 +181,17 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
       if (!body || typeof body !== "object" || !Array.isArray(body.teams) || !Array.isArray(body.matches)) return json({error:"invalid_payload"},400);
-      const safe = JSON.stringify(publicSnapshot(body));
+      const projected=publicSnapshot(body);
+      const finished=projected.teams.length>1 && projected.matches.length>0 &&
+        projected.matches.every(m=>m.done && !!m.winner) &&
+        projected.ranking.length===projected.teams.length &&
+        projected.ranking.every(r=>r.name!=="En attente") &&
+        projected.standings.every(p=>p.done);
+      const safe = JSON.stringify(projected);
       if (new TextEncoder().encode(safe).byteLength > 450000) return json({error:"payload_too_large"},413);
       await env.JAP_TOURNOIS.put(room,safe,{expirationTtl:60*60*24*10});
+      const scheduled=await closure.fetch(new Request(closureUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({finished,room})}));
+      if(!scheduled.ok) return json({error:"closure_schedule_failed"},503);
       const after = await closure.fetch(new Request(closureUrl));
       if (!after.ok) return json({error:"closure_check_failed"},503);
       if ((await after.json()).closed) { await env.JAP_TOURNOIS.delete(room); return json({error:"room_closed",closed:true},410); }
