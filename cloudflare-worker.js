@@ -16,12 +16,13 @@ function publicSnapshot(body) {
   const num = v => typeof v === "number" && Number.isFinite(v) ? v : null;
   const arr = v => Array.isArray(v) ? v : [];
   const label = v => typeof v === "string" && /^\p{Lu}\p{Ll}+(?:[-'’]\p{Lu}?\p{Ll}+)* \p{Lu}\.$/u.test(v) ? v : "Joueur";
-  const teams = arr(body.teams).map(t => {
+  const teams = arr(body.teams).map((t,i) => {
     const players = [label(t?.players?.[0]),label(t?.players?.[1])];
-    return {id:str(t?.id,40),players,name:players.join(" / ")};
+    return {id:str(t?.id,40),players,name:"Paire "+(i+1)+" · "+players.join(" / ")};
   });
   const names = new Set(teams.map(t=>t.name));
-  const pair = t => { const found=teams.find(x=>x.id && x.id===t?.id); return found ? {id:found.id,name:found.name} : {id:null,name:"En attente"}; };
+  const pair = t => { const found=teams.find(x=>x.id && x.id===t?.id); return found ? {id:found.id,name:found.name} : {id:null,name:seed(t?.name)}; };
+  const seed = v => typeof v==="string" && /^\d{1,2}e poule [A-Z]$/.test(v) ? v : "À déterminer";
   const safeName = v => names.has(v) ? v : "En attente";
   const matches = arr(body.matches).map(m=>({
     id:str(m?.id,40),tour:str(m?.tour),teamA:pair(m?.teamA),teamB:pair(m?.teamB),
@@ -186,6 +187,7 @@ export default {
         projected.matches.every(m=>m.done && !!m.winner) &&
         projected.ranking.length===projected.teams.length &&
         projected.ranking.every(r=>r.name!=="En attente") &&
+        new Set(projected.ranking.map(r=>r.name)).size===projected.teams.length &&
         projected.standings.every(p=>p.done);
       const safe = JSON.stringify(projected);
       if (new TextEncoder().encode(safe).byteLength > 450000) return json({error:"payload_too_large"},413);
