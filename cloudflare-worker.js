@@ -1,7 +1,7 @@
 /* JAP Sync Worker — espace joueurs public (KV) + sauvegarde organisateur privée (Durable Object). */
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Access-Control-Max-Age": "86400"
 };
@@ -16,6 +16,10 @@ export class JAPPrivateRoom {
   }
 
   async fetch(request) {
+    if (new URL(request.url).pathname === "/public-closed") {
+      if (request.method === "PUT") { await this.ctx.storage.put("publicClosed", true); return Response.json({closed:true}); }
+      return Response.json({closed:!!(await this.ctx.storage.get("publicClosed"))});
+    }
     if (new URL(request.url).pathname !== "/state") return new Response("Not found", {status:404});
     if (request.method === "GET") {
       const result = await this.ctx.storage.transaction(async txn => {
@@ -109,6 +113,19 @@ export default {
     if (!publicMatch) return new Response("Not found",{status:404,headers:cors});
     const room = publicMatch[1].toUpperCase();
 
+    if (!env.JAP_PRIVATE_ROOMS) return json({error:"public_storage_not_configured"},503);
+    const closure = env.JAP_PRIVATE_ROOMS.get(env.JAP_PRIVATE_ROOMS.idFromName(room));
+    const closureUrl = "https://jap-private.internal/public-closed";
+    if (request.method === "DELETE") {
+      if (!env.ADMIN_SECRET || request.headers.get("Authorization") !== "Bearer "+env.ADMIN_SECRET) return json({error:"unauthorized"},401);
+      const result = await closure.fetch(new Request(closureUrl,{method:"PUT"}));
+      if (!result.ok) return json({error:"closure_failed"},503);
+      await env.JAP_TOURNOIS.delete(room);
+      return json({closed:true});
+    }
+    const closureResponse = await closure.fetch(new Request(closureUrl));
+    if (!closureResponse.ok) return json({error:"closure_check_failed"},503);
+    if ((await closureResponse.json()).closed) return json({error:"room_closed",closed:true},410);
     if (request.method === "GET") {
       const raw = await env.JAP_TOURNOIS.get(room);
       if (!raw) return json({error:"room_not_found"},404);
