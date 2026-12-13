@@ -35,7 +35,7 @@ function publicSnapshot(body) {
     updatedAt:num(body.updatedAt),teams,matches,
     ranking:arr(body.ranking).map(r=>({place:num(r?.place),name:safeName(r?.name),note:"",points:num(r?.points)})),
     standings:arr(body.standings).map(p=>({name:str(p?.name),done:!!p?.done,rows:arr(p?.rows).map(r=>({place:num(r?.place),name:safeName(r?.name),played:num(r?.played),points:num(r?.points),sets:num(r?.sets),games:num(r?.games)}))})),
-    announcements:[],events:arr(body.events).slice(-30).map(e=>({id:str(e?.id,80),createdAt:num(e?.createdAt),teams:arr(e?.teams).filter(id=>teams.some(t=>t.id===id)),title:"Information match",message:"Consultez le planning actualisé.",matchId:str(e?.matchId,40)}))
+    announcements:[],events:arr(body.events).slice(-30).map(e=>({id:str(e?.id,80),createdAt:num(e?.createdAt),teams:arr(e?.teams).filter(id=>teams.some(t=>t.id===id)),title:"Prochain match appelé",message:(()=>{const m=matches.find(m=>m.id===e?.matchId);return m?`${m.teamA.name} / ${m.teamB.name} : rendez-vous ${m.court}${m.time?" vers "+m.time:""}.`:"Consultez le planning actualisé.";})(),matchId:str(e?.matchId,40)}))
   };
 }
 
