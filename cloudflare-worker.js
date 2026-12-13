@@ -9,6 +9,35 @@ const json = (data, status=200) => Response.json(data, {status, headers:{...cors
 const roomPattern = /^[A-Z0-9_-]{4,32}$/i;
 const MAX_PRIVATE_BYTES = 5 * 1024 * 1024;
 
+
+// Public projection: never forward arbitrary player objects or unknown fields.
+function publicSnapshot(body) {
+  const str = (v,n=100) => typeof v === "string" ? v.slice(0,n) : "";
+  const num = v => typeof v === "number" && Number.isFinite(v) ? v : null;
+  const arr = v => Array.isArray(v) ? v : [];
+  const label = v => typeof v === "string" && /^\p{Lu}\p{Ll}+(?:[-'’]\p{Lu}?\p{Ll}+)* \p{Lu}\.$/u.test(v) ? v : "Joueur";
+  const teams = arr(body.teams).map(t => {
+    const players = [label(t?.players?.[0]),label(t?.players?.[1])];
+    return {id:str(t?.id,40),players,name:players.join(" / ")};
+  });
+  const names = new Set(teams.map(t=>t.name));
+  const pair = t => { const found=teams.find(x=>x.id && x.id===t?.id); return found ? {id:found.id,name:found.name} : {id:null,name:"En attente"}; };
+  const safeName = v => names.has(v) ? v : "En attente";
+  const matches = arr(body.matches).map(m=>({
+    id:str(m?.id,40),tour:str(m?.tour),teamA:pair(m?.teamA),teamB:pair(m?.teamB),
+    court:str(m?.court),time:str(m?.time,30),start:str(m?.start,30),end:str(m?.end,30),
+    scoreA:str(String(m?.scoreA??""),30),scoreB:str(String(m?.scoreB??""),30),
+    winner:str(m?.winner,40),wo:str(m?.wo,20),done:!!m?.done,live:!!m?.live,
+    format:str(m?.format),rankW:num(m?.rankW),rankL:num(m?.rankL)
+  }));
+  return {name:str(body.name),date:str(body.date,30),category:str(body.category,30),genre:str(body.genre,30),
+    updatedAt:num(body.updatedAt),teams,matches,
+    ranking:arr(body.ranking).map(r=>({place:num(r?.place),name:safeName(r?.name),note:"",points:num(r?.points)})),
+    standings:arr(body.standings).map(p=>({name:str(p?.name),done:!!p?.done,rows:arr(p?.rows).map(r=>({place:num(r?.place),name:safeName(r?.name),played:num(r?.played),points:num(r?.points),sets:num(r?.sets),games:num(r?.games)}))})),
+    announcements:[],events:arr(body.events).slice(-30).map(e=>({id:str(e?.id,80),createdAt:num(e?.createdAt),teams:arr(e?.teams).filter(id=>teams.some(t=>t.id===id)),title:"Information match",message:"Consultez le planning actualisé.",matchId:str(e?.matchId,40)}))
+  };
+}
+
 export class JAPPrivateRoom {
   constructor(ctx, env) {
     this.ctx = ctx;
@@ -129,7 +158,7 @@ export default {
     if (request.method === "GET") {
       const raw = await env.JAP_TOURNOIS.get(room);
       if (!raw) return json({error:"room_not_found"},404);
-      return new Response(raw,{headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+      try { return json(publicSnapshot(JSON.parse(raw))); } catch { return json({error:"invalid_public_snapshot"},503); }
     }
     if (request.method === "PUT") {
       const auth = request.headers.get("Authorization") || "";
@@ -137,9 +166,12 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({error:"invalid_json"},400); }
       if (!body || typeof body !== "object" || !Array.isArray(body.teams) || !Array.isArray(body.matches)) return json({error:"invalid_payload"},400);
-      const safe = JSON.stringify(body);
+      const safe = JSON.stringify(publicSnapshot(body));
       if (new TextEncoder().encode(safe).byteLength > 450000) return json({error:"payload_too_large"},413);
       await env.JAP_TOURNOIS.put(room,safe,{expirationTtl:60*60*24*10});
+      const after = await closure.fetch(new Request(closureUrl));
+      if (!after.ok) return json({error:"closure_check_failed"},503);
+      if ((await after.json()).closed) { await env.JAP_TOURNOIS.delete(room); return json({error:"room_closed",closed:true},410); }
       return json({ok:true,updatedAt:body.updatedAt});
     }
     return json({error:"method_not_allowed"},405);
