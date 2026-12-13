@@ -829,8 +829,8 @@ function applyCompactPairsText(rawTxt) { if(sportingEntriesLocked()){alert('Tour
     const p1Club = f.at(4) === '1', p2Club = f.at(11) === '1';
     state.teams.splice(i, 1, {
       id: `T${i + 1}`,
-      p1: { name: f.at(0) || `J${i + 1}A`, rank: Number(f.at(1)) || 500, lic: f.at(2) || '', tel: f.at(3) || '', club: p1Club, minor: f.at(5) === '1' ? true : f.at(5) === '0' ? false : null, ageConfirmed: ['0','1'].includes(f.at(5)), repLegal: f.at(6) || '', sex: normalizePlayerSex(f.at(14)), nc: f.at(16)==='1', ncMaleRank: positiveMojaRank(f.at(18)), medCert: false, paid: false, amount: p1Club ? state.feeClub : state.fee, mode: 'CB' },
-      p2: { name: f.at(7) || `J${i + 1}B`, rank: Number(f.at(8)) || 500, lic: f.at(9) || '', tel: f.at(10) || '', club: p2Club, minor: f.at(12) === '1' ? true : f.at(12) === '0' ? false : null, ageConfirmed: ['0','1'].includes(f.at(12)), repLegal: f.at(13) || '', sex: normalizePlayerSex(f.at(15)), nc: f.at(17)==='1', ncMaleRank: positiveMojaRank(f.at(19)), medCert: false, paid: false, amount: p2Club ? state.feeClub : state.fee, mode: 'CB' }
+      p1: { firstName:f.at(20)||'', lastName:f.at(21)||'', name: f.at(0) || `J${i + 1}A`, rank: Number(f.at(1)) || 500, lic: f.at(2) || '', tel: f.at(3) || '', club: p1Club, minor: f.at(5) === '1' ? true : f.at(5) === '0' ? false : null, ageConfirmed: ['0','1'].includes(f.at(5)), repLegal: f.at(6) || '', sex: normalizePlayerSex(f.at(14)), nc: f.at(16)==='1', ncMaleRank: positiveMojaRank(f.at(18)), medCert: false, paid: false, amount: p1Club ? state.feeClub : state.fee, mode: 'CB' },
+      p2: { firstName:f.at(22)||'', lastName:f.at(23)||'', name: f.at(7) || `J${i + 1}B`, rank: Number(f.at(8)) || 500, lic: f.at(9) || '', tel: f.at(10) || '', club: p2Club, minor: f.at(12) === '1' ? true : f.at(12) === '0' ? false : null, ageConfirmed: ['0','1'].includes(f.at(12)), repLegal: f.at(13) || '', sex: normalizePlayerSex(f.at(15)), nc: f.at(17)==='1', ncMaleRank: positiveMojaRank(f.at(19)), medCert: false, paid: false, amount: p2Club ? state.feeClub : state.fee, mode: 'CB' }
     });
   });
   saveState(); return true;
@@ -1945,9 +1945,9 @@ function parseMojaPairs(ws,date){
   const day=isoDate(date), rows=[], licenses=new Set(), positions=new Set();
   ws.eachRow((row,n)=>{if(n===1)return;const get=k=>row.getCell(headers.get(k)).text.trim();if(!required.some(k=>get(k)))return;
     const pos=Number(get('Position de la paire'));if(!Number.isSafeInteger(pos)||pos<1||positions.has(pos))throw Error('Ligne '+n+' : position invalide ou dupliquée.');positions.add(pos);
-    const players=[1,2].map(j=>{const val=k=>get(k+' joueur '+j),name=val('Nom'),first=val('Prénom'),lic=val('Licence'),rank=Number(val('Classement')),tel=val('Téléphone'),birth=isoDate(val('Date de naissance'));if(!name||!first||!lic||licenses.has(lic)||!Number.isSafeInteger(rank)||rank<1||birth>day)throw Error('Ligne '+n+' : données joueur invalides ou licence dupliquée.');licenses.add(lic);const age=Number(day.slice(0,4))-Number(birth.slice(0,4))-(day.slice(5)<birth.slice(5)?1:0);return [name+' '+first,String(rank),lic,tel,'0',age<18?'1':'0',''];});
+    const identities=[];const players=[1,2].map(j=>{const val=k=>get(k+' joueur '+j),name=val('Nom'),first=val('Prénom'),lic=val('Licence'),rank=Number(val('Classement')),tel=val('Téléphone'),birth=isoDate(val('Date de naissance'));if(!name||!first||!lic||licenses.has(lic)||!Number.isSafeInteger(rank)||rank<1||birth>day)throw Error('Ligne '+n+' : données joueur invalides ou licence dupliquée.');licenses.add(lic);const age=Number(day.slice(0,4))-Number(birth.slice(0,4))-(day.slice(5)<birth.slice(5)?1:0);identities.push(first,name);return [name+' '+first,String(rank),lic,tel,'0',age<18?'1':'0',''];});
     if(Number(get('Poids paire'))!==Number(players[0][1])+Number(players[1][1]))throw Error('Ligne '+n+' : poids de paire incohérent.');
-    const fields=[...players[0],...players[1],'','','0','0','',''];if(fields.some(v=>/[|\r\n]/.test(v)))throw Error('Ligne '+n+' : caractère non autorisé.');rows.push({pos,line:fields.join('|')});
+    const fields=[...players[0],...players[1],'','','0','0','','',...identities];if(fields.some(v=>/[|\r\n]/.test(v)))throw Error('Ligne '+n+' : caractère non autorisé.');rows.push({pos,line:fields.join('|')});
   });return rows.sort((a,b)=>a.pos-b.pos).map(r=>r.line);
 }
 async function importPairsSpreadsheet(evt){
@@ -2143,7 +2143,7 @@ function renderTeamsEditor() {
 function sportingEntriesLocked(){return Object.values(state.matches||{}).some(m=>m&&(m.start||m.end||m.winner||m.startTs||m.endTs||(m.wo&&m.wo!=='NONE')));}
 function updatePlayerField(idx, pKey, field, val) {
   if(sportingEntriesLocked()&&['name','rank','sex','nc','ncMaleRank'].includes(field)){alert('Tournoi commencé : identité, classement et sexe verrouillés pour protéger les résultats.');renderAll();return;}
-  const p = state.teams.at(idx)[pKey]; if(field==='ncMaleRank'&&val!==0&&(!Number.isSafeInteger(val)||val<1)){alert('Saisir un rang MOJA entier positif.');renderAll();return;} if(field==='sex'&&p.sex!==val)delete p.ncMaleRank; if(['name','rank','sex','nc','ncMaleRank'].includes(field)&&p[field]!==val)delete state.equalWeightDraw; p[field] = val; if(field==='minor')p.ageConfirmed=val===true||val===false;
+  const p = state.teams.at(idx)[pKey]; if(field==='ncMaleRank'&&val!==0&&(!Number.isSafeInteger(val)||val<1)){alert('Saisir un rang MOJA entier positif.');renderAll();return;} if(field==='sex'&&p.sex!==val)delete p.ncMaleRank; if(['name','rank','sex','nc','ncMaleRank'].includes(field)&&p[field]!==val)delete state.equalWeightDraw; if(field==='name'&&p.name!==val){delete p.firstName;delete p.lastName;} p[field] = val; if(field==='minor')p.ageConfirmed=val===true||val===false;
   if (field === 'club' && !p.paid) p.amount = val ? state.feeClub : state.fee;
   saveState(); renderAll();
 }
@@ -2349,7 +2349,7 @@ renderAll();
 <script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=69"></script>
+<script src="jap-mobile-sync.js?v=70"></script>
 <script src="jap-documents.js?v=8"></script>
 <script src="jap-operations.js?v=1"></script>
 
