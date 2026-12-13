@@ -25,6 +25,33 @@
     const cfg=load();if(!cfg.endpoint||!cfg.secret||!cfg.room)return;
     if(localStorage.getItem('jap_public_closed_'+cfg.room)==='1')return;
     const data=snapshot();if(!data)return;
+    // Close only after every scheduled match and every final ranking slot is resolved.
+    const finalRows=typeof getRankingData==='function'?getRankingData():[];
+    const finalNames=new Set((state.teams||[]).slice(0,state.size).map(t=>getTeamName(t)));
+    const finished=data.matches.length>0 && data.matches.every(m=>m.done && !!m.winner) &&
+      finalRows.length===state.size && finalRows.every(r=>finalNames.has(r.name)) &&
+      new Set(finalRows.map(r=>r.name)).size===state.size &&
+      data.standings.every(p=>p.done);
+    const finishKey='jap_public_finish_'+cfg.room;
+    if(!finished)localStorage.removeItem(finishKey);
+    else {
+      const since=Number(localStorage.getItem(finishKey))||Date.now();
+      localStorage.setItem(finishKey,String(since));
+      if(Date.now()-since>=30*60*1000){
+        try {
+          const url=cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room);
+          const res=await fetch(url,{method:'DELETE',headers:{Authorization:'Bearer '+cfg.secret}});
+          if(!res.ok)throw Error('HTTP '+res.status);
+          const check=await fetch(url,{cache:'no-store'});
+          if(check.status!==410)throw Error('Clôture non confirmée');
+          localStorage.setItem('jap_public_closed_'+cfg.room,'1');
+          localStorage.removeItem(finishKey);
+          if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Espace public fermé automatiquement.';
+        }catch(e){if($('japMobileSyncStatus'))$('japMobileSyncStatus').textContent='Clôture automatique en attente de connexion.';}
+        return;
+      }
+    }
+
     const lastKey=LAST+'_'+cfg.room;
     const previous=(()=>{try{return JSON.parse(localStorage.getItem(lastKey)||'{}')}catch(e){return {}}})();
     const events=[];
