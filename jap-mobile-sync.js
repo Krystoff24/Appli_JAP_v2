@@ -37,7 +37,7 @@
     else {
       const since=Number(localStorage.getItem(finishKey))||Date.now();
       localStorage.setItem(finishKey,String(since));
-      if(Date.now()-since>=30*60*1000){
+      if(Date.now()-since>=60*60*1000){
         try {
           const url=cfg.endpoint.replace(/\/$/,'')+'/api/room/'+encodeURIComponent(cfg.room);
           const res=await fetch(url,{method:'DELETE',headers:{Authorization:'Bearer '+cfg.secret}});
