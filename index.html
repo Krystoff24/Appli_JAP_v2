@@ -482,13 +482,13 @@ table, table td, table th { color:#243447; }
         <div><label>Épreuve</label><select id="cfgGenre" onchange="updateConfig()"><option value="Messieurs">Messieurs</option><option value="Dames">Dames</option><option value="Mixte">Mixte</option><option value="Jeunes">Jeunes</option></select></div>
         <div id="femaleParticipationConfig" style="display:none"><label><input type="checkbox" id="cfgFemaleParticipation" onchange="setFemaleParticipation(this.checked)"> Participation féminine autorisée (ADOC)</label></div>
       </div>
+      <label>Format de jeu par défaut</label>
+      <select id="cfgDefaultFormat" onchange="applyDefaultFormatToPending()"></select>
       <div class="grid-3" style="margin-top:6px;">
         <div><label>Tarif Ext. (€)</label><input type="number" id="cfgFee" value="20" onchange="updateConfig()"></div>
         <div><label>Tarif Club (€)</label><input type="number" id="cfgFeeClub" value="15" onchange="updateConfig()"></div>
         <div><label>Début 1ers matchs</label><input type="time" id="cfgStart" value="09:00" onchange="updateConfig()"></div><div style="grid-column:1/-1"><label>Journées de compétition</label><div id="competitionDaysEditor"></div><button class="btn btn-outline btn-sm" onclick="addCompetitionDay()">+ Ajouter une journée</button></div>
       </div>
-      <label>Format de jeu par défaut</label>
-      <select id="cfgDefaultFormat" onchange="applyDefaultFormatToPending()"></select>
     </div>
 
     <div class="card">
@@ -2178,10 +2178,12 @@ function renderPreflight(configWarnings){
     }
   }
   if(equalWeightGroups().length&&state.equalWeightDraw?.signature!==equalWeightSignature())add('block','Tirage des égalités de poids non effectué.');
+  const wasOpen=panel.querySelector('details')?.open||false;
   panel.replaceChildren();
   const heading=document.createElement('h3');heading.className='card-title';heading.textContent='Contrôle avant tournoi';panel.append(heading);
   const summary=document.createElement('p');summary.textContent=checks.length?checks.length+' point(s) à examiner — '+checks.filter(c=>c.level==='block').length+' blocage(s) détecté(s).':'Aucune anomalie détectée par les contrôles intégrés.';panel.append(summary);
-  for(const c of checks){const line=document.createElement('div');line.style.cssText='margin:7px 0;font-size:.82rem;overflow-wrap:anywhere;';line.textContent=(c.level==='block'?'⛔ Blocage JAP : ':c.level==='review'?'⚠ À vérifier : ':'⚠ Configuration : ')+c.msg;panel.append(line);}
+  const details=document.createElement('details');details.open=wasOpen;const toggle=document.createElement('summary');toggle.textContent='Afficher les points à vérifier';details.append(toggle);if(checks.some(c=>c.level!=='block'))panel.append(details);
+  for(const c of checks){const line=document.createElement('div');line.style.cssText='margin:7px 0;font-size:.82rem;overflow-wrap:anywhere;';line.textContent=(c.level==='block'?'⛔ Blocage JAP : ':c.level==='review'?'⚠ À vérifier : ':'⚠ Configuration : ')+c.msg;(c.level==='block'?panel:details).append(line);}
   const note=document.createElement('small');note.textContent='Contrôle indicatif, non exhaustif. La validation réglementaire et les autorisations restent sous la responsabilité du JAP. Les blocages existants restent applicables.';panel.append(note);
 }
 function renderConfig() {
@@ -2349,7 +2351,7 @@ renderAll();
 <script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=70"></script>
+<script src="jap-mobile-sync.js?v=71"></script>
 <script src="jap-documents.js?v=8"></script>
 <script src="jap-operations.js?v=1"></script>
 
