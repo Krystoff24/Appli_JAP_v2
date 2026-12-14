@@ -308,6 +308,17 @@ body:not(.print-gray) .wall-bottom .format-cards>div{justify-content:center;gap:
 .sheet:has(.compact-roster) .roster-table{width:100%}
 .sheet.a4land .ranking-table td{height:clamp(7mm,calc(135mm / var(--team-count)),22mm)}
 .sheet.a4land .schedule-courts td{padding:3mm 1.5mm}
+
+.wall-v62 .wall-final{overflow:hidden;padding:1.5mm;gap:0}
+.wall-v62 .wall-final h2{flex:none;margin:0 0 1mm;padding:1mm;font-size:13pt;line-height:1.05}
+.wall-v62 .wall-final table{flex:1 1 0;min-height:0;height:100%;border-radius:1.5mm;overflow:hidden}
+.wall-v62 .wall-final th{padding:1mm;line-height:1.05}
+.wall-v62 .wall-final td{height:auto;padding:1mm 1.5mm;line-height:1.1}
+.wall-v62 .wall-final .wall-write{height:4mm}
+.wall-v62 .wall-final .wall-format{flex:none;font-size:8pt;line-height:1;margin:1mm 0 0}
+body:not(.print-gray) .wall-bottom .format-cards>div{display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;gap:0;padding:0 1mm;height:100%}
+body:not(.print-gray) .wall-bottom .format-cards b,body:not(.print-gray) .wall-bottom .format-cards span{margin:0;line-height:1.1}
+body:not(.print-gray) .sheet.a4land .doc-head .doc-center h1{font-size:17pt;white-space:nowrap;letter-spacing:-.04em}
 </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
