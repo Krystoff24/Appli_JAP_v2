@@ -54,12 +54,12 @@
 
     const lastKey=LAST+'_'+cfg.room;
     const previous=(()=>{try{return JSON.parse(localStorage.getItem(lastKey)||'{}')}catch(e){return {}}})();
-    const events=[];
+    const events=Array.isArray(previous.events)?previous.events.filter(e=>Date.now()-e.createdAt<3600000&&data.matches.some(m=>m.id===e.matchId&&!m.done&&!m.live)):[];
     const oldMatches=previous.matches||{};
     data.matches.forEach(m=>{
       if(m.done&&!oldMatches[m.id]?.done){
-        const next=data.matches.filter(n=>!n.done&&!n.live&&n.court===m.court&&n.id!==m.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
-        if(next){events.push({id:`${m.id}-${data.updatedAt}`,createdAt:data.updatedAt,teams:[next.teamA.id,next.teamB.id].filter(Boolean),title:'Prochain match appelé',message:`${next.teamA.name} / ${next.teamB.name} : rendez-vous ${next.court}${next.time?' vers '+next.time:''}.`,matchId:next.id});}
+        const next=data.matches.filter(n=>!n.done&&!n.live&&n.court===m.court&&n.id!==m.id&&n.teamA.id&&n.teamB.id).sort((a,b)=>(a.time||'').localeCompare(b.time||''))[0];
+        if(next&&!events.some(e=>e.matchId===next.id)){events.push({id:`${m.id}-${data.updatedAt}`,createdAt:data.updatedAt,teams:[next.teamA.id,next.teamB.id].filter(Boolean),title:'Prochain match appelé',message:`${next.teamA.name} / ${next.teamB.name} : rendez-vous ${next.court}${next.time?' vers '+next.time:''}.`,matchId:next.id});}
       }
     });
     data.events=events.slice(-30);
