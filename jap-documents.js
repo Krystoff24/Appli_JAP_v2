@@ -45,7 +45,7 @@
       const cards=finals.map((n,j)=>{const k=count(n),m=state.matches[n.id]||{},label=['Grande finale','Petite finale','Match de classement'][j]||n.tour;
         return `<article class="wall-final wall-f${j}"><h2>${j===0?'🏆 ':''}${esc(label)} ${marker(n)} <small>Places ${esc(n.rankW)}–${esc(n.rankL)}</small></h2><table><thead><tr><th>Équipe qualifiée</th>${Array.from({length:k},(_,x)=>`<th>${k===1?'Score':x===2?(/^A/.test(format(n))?'Set 3':'STB'):'Set '+(x+1)}</th>`).join('')}</tr></thead><tbody>${['A','B'].map(side=>{const c=n['src'+side],t=resolveSeedToTeam(c);return `<tr><td><small>${esc(teamName(c.startsWith('P:')?c:'' )=== 'À déterminer'?'':c.startsWith('P:')?c.split(':')[2]+'e poule '+c.split(':')[1].replace(/^P/,''):'')}</small>${t?pair(c):'<div class="wall-write"></div>'}</td>${Array.from({length:k},(_,x)=>`<td>${esc(m.wo&&m.wo!=='NONE'?(x===0?'WO':''):score(n,'score'+side,x))}</td>`).join('')}</tr>`;}).join('')}</tbody></table><div class="wall-format">Format ${esc(format(n))}</div></article>`;}).join('');
       const panels=pools.map((p,j)=>{const games=struct.nodes.filter(n=>n.poolId===p.id);
-        return `<article class="wall-pool wall-p${j}"><h2>${esc(p.name)}</h2><table><colgroup><col style="width:29%"><col><col><col></colgroup><thead><tr><th>Équipes</th>${p.members.map(c=>`<th>${pair(c)}</th>`).join('')}</tr></thead><tbody>${p.members.map((c,a)=>`<tr><th>${pair(c)}</th>${p.members.map((other,b)=>{if(a===b)return '<td class="wall-na">—</td>';const n=games.find(n=>(n.srcA===c&&n.srcB===other)||(n.srcB===c&&n.srcA===other));if(!n)return '<td></td>';const m=state.matches[n.id]||{},v=m.wo&&m.wo!=='NONE'?'WO':m.scoreA!==undefined&&m.scoreA!==''&&m.scoreB!==undefined&&m.scoreB!==''?[m[n.srcA===c?'scoreA':'scoreB'],m[n.srcA===c?'scoreB':'scoreA']].join(' – '):'';return `<td class="wall-cell">${marker(n)}<div class="wall-score">${v?esc(v):'<span></span> – <span></span>'}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table></article>`;}).join('');
+        return `<article class="wall-pool wall-p${j}"><h2>${esc(p.name)} <small>${p.members.length} équipes · ${games.length} matchs</small></h2><table><colgroup><col style="width:29%"><col><col><col></colgroup><thead><tr><th>Équipes</th>${p.members.map(c=>`<th>${pair(c)}</th>`).join('')}</tr></thead><tbody>${p.members.map((c,a)=>`<tr><th>${pair(c)}</th>${p.members.map((other,b)=>{if(a===b)return '<td class="wall-na">—</td>';const n=games.find(n=>(n.srcA===c&&n.srcB===other)||(n.srcB===c&&n.srcA===other));if(!n)return '<td></td>';const m=state.matches[n.id]||{},v=m.wo&&m.wo!=='NONE'?'WO':m.scoreA!==undefined&&m.scoreA!==''&&m.scoreB!==undefined&&m.scoreB!==''?[m[n.srcA===c?'scoreA':'scoreB'],m[n.srcA===c?'scoreB':'scoreA']].join(' – '):'';return `<td class="wall-cell">${marker(n)}<div class="wall-score">${v?esc(v):'<span></span> – <span></span>'}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table></article>`;}).join('');
       const qr=window.japPublicPrintQR?.()||'';
       const formats=[...new Set(struct.nodes.map(format))];
       const details=formats.map(f=>`<div><b>${esc(f)}</b> · ${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</div>`).join('');
@@ -214,6 +214,25 @@
       .print-gray .sheet .doc-brand,.print-gray .sheet .doc-brand span,.print-gray .sheet .doc-head h1,.print-gray .sheet .doc-kicker,.print-gray .sheet .doc-head p,.print-gray .sheet .doc-foot{color:#111!important;background:none}
       .print-gray .sheet th{background:#eee;color:#111}
       @media print{.sheet.a4port{height:272mm;min-height:0;width:auto}.sheet.a4land{height:191mm;min-height:0}.sheet.a3land{height:280mm;min-height:0}.sheet{overflow:visible}}
+     
+      .sheet:has(.wall-v62){background:radial-gradient(ellipse at 50% 45%,#104f65,#041b30 80%);padding:5mm 6mm 7mm}
+      .sheet:has(.wall-v62) .doc-head{min-height:30mm;padding:0 23%;border-bottom:1px solid #20dde8}
+      .sheet:has(.wall-v62) .doc-brand{font-size:34pt;width:22%;text-shadow:0 1mm 2mm #0008}
+      .sheet:has(.wall-v62) .doc-brand span{font-size:13pt;color:#20dde8}
+      .wall-v62{grid-template-rows:8mm 60mm minmax(0,1fr) 32mm;gap:3mm}
+      .wall-v62 .wall-pool h2{display:flex;align-items:center;justify-content:space-between;font-size:23pt}
+      .wall-v62 .wall-pool h2 small{font-size:11pt}
+      .wall-v62 .wall-pool table{height:100%;flex:1}
+      .wall-v62 .wall-pool th{font-size:11pt}
+      .wall-v62 .wall-pool td{padding:1.5mm}
+      .wall-v62 .wall-score span{width:13mm;height:10mm}
+      .wall-v62 .wall-final th{font-size:9pt}
+      .wall-v62 .wall-final td{font-size:11pt}
+      .wall-v62 .wall-final td:first-child{overflow-wrap:anywhere}
+      .wall-v62 .wall-final h2{font-size:14pt}
+      .wall-v62 .wall-bottom{font-size:11pt}
+      .wall-v62 .wall-bottom small{font-size:9pt}
+      .print-gray .sheet:has(.wall-v62){background:white!important}
     </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
