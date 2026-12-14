@@ -1865,7 +1865,8 @@ function printJAPSummaryPDF() {
 function printEmargementPDF() {
   const dateFr = state.date ? state.date.split('-').reverse().join('/') : 'Non précisée';
   const rows = getSortedTeams().map((t, idx) => `<tr><td><strong>TS${idx + 1}</strong> (${getTeamWeight(t)})</td><td>${t.p1.name}<br><small>Lic: ${t.p1.lic || '-'} | ${t.p1.tel || '-'}</small></td><td>${t.p1.paid ? '✅ ' + t.p1.amount + '€' : '⏳ ' + t.p1.amount + '€'}</td><td style="height:26px;"></td><td>${t.p2.name}<br><small>Lic: ${t.p2.lic || '-'} | ${t.p2.tel || '-'}</small></td><td>${t.p2.paid ? '✅ ' + t.p2.amount + '€' : '⏳ ' + t.p2.amount + '€'}</td><td style="height:26px;"></td></tr>`).join('');
-  openPrintPopup('Feuille Émargement', `<h1>📋 FEUILLE D'ÉMARGEMENT & CONTRÔLE FFT</h1><p><strong>${state.name}</strong> • Date : ${dateFr} • ${state.cat} ${state.genre}</p><table><thead><tr><th>TS</th><th>Joueur 1</th><th>Règl. J1</th><th>Sign. J1</th><th>Joueur 2</th><th>Règl. J2</th><th>Sign. J2</th></tr></thead><tbody>${rows}</tbody></table>`);
+  const qr=window.japPublicPrintQR?.()||'';
+  openPrintPopup('Feuille Émargement', `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;break-inside:avoid;margin-bottom:8px"><div><h1>📋 FEUILLE D'ÉMARGEMENT & CONTRÔLE FFT</h1><p><strong>${state.name}</strong> • Date : ${dateFr} • ${state.cat} ${state.genre}</p></div>${qr?`<div style="flex:none;text-align:center;color:#111;font-size:10px;background:white;padding:2mm"><img src="${qr}" alt="QR espace joueurs" style="display:block;width:28mm;height:28mm;margin:auto;image-rendering:pixelated"><strong>Suivez le tournoi</strong><br>Scannez le QR code</div>`:''}</div><table><thead><tr><th>TS</th><th>Joueur 1</th><th>Règl. J1</th><th>Sign. J1</th><th>Joueur 2</th><th>Règl. J2</th><th>Sign. J2</th></tr></thead><tbody>${rows}</tbody></table>`);
 }
 
 function printDerogationsPDF() {
@@ -2163,7 +2164,7 @@ function updateBaremeVal(idx, val) {
 function renderPreflight(configWarnings){
   const host=document.getElementById('fftAlertBox');
   let panel=document.getElementById('japPreflight');
-  if(!panel){panel=document.createElement('div');panel.id='japPreflight';panel.className='card';host.after(panel);}
+  if(!panel){panel=document.createElement('div');panel.id='japPreflight';panel.className='card';document.getElementById('tab-accueil').append(panel);}
   const checks=[];
   const add=(level,msg)=>checks.push({level,msg});
   for(const msg of configWarnings)add('warning',msg);
@@ -2351,7 +2352,7 @@ renderAll();
 <script src="extensions.js?v=78"></script>
 <script src="pro-features.js?v=14"></script>
 <script src="jap-enhancements.js?v=3"></script>
-<script src="jap-mobile-sync.js?v=74"></script>
+<script src="jap-mobile-sync.js?v=75"></script>
 <script src="jap-documents.js?v=8"></script>
 <script src="jap-operations.js?v=1"></script>
 
