@@ -25,7 +25,7 @@
     return isNaN(d) ? state.date : d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   }
   function shell(title, subtitle, content, page){
-    return `<section class="sheet ${page} ${/^(Tableau principal|Tableaux de classement|Tableaux de progression)/.test(title)?"":"sport-sheet"}" style="--team-count:${Number(state.size)||6}"><header class="doc-head"><div class="doc-brand">JAP <span>PADEL PRO</span></div><div class="doc-kicker">${esc(state.cat||'Tournoi')} · ${esc(state.genre||'')}</div><h1>${esc(title)}</h1><p>${esc(state.name||'Tournoi Padel')} · ${esc(dateLabel())}${subtitle?' · '+esc(subtitle):''}</p></header>${content}<footer class="doc-foot">Document généré par JAP · Christophe Coustillas</footer></section>`;
+    return `<section class="sheet ${page} ${/^(Tableau principal|Tableaux de classement|Tableaux de progression)/.test(title)?"":"sport-sheet"}" style="--team-count:${Number(state.size)||6}"><header class="doc-head"><div class="doc-brand">JAP <span>PADEL PRO</span><svg viewBox="0 0 64 80" class="brand-racket" aria-hidden="true"><g transform="rotate(32 32 40)" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="32" cy="27" rx="22" ry="25"/><path d="M28 52v23h8V52"/>${[16,26,36].flatMap(y=>[22,32,42].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>')).join('')}</g></svg></div><div class="doc-center"><h1>${esc(title)}</h1><p>${esc(subtitle||'Tournoi padel')}</p></div><div class="doc-kicker"><div>▦ ${esc(dateLabel())}</div><div>⌖ ${esc(state.name||'Tournoi Padel')}</div><div>◆ ${esc(state.cat||'Tournoi')} · ${esc(state.genre||'')}</div></div></header>${content}<footer class="doc-foot">Document généré par JAP · Christophe Coustillas</footer></section>`;
   }
   function teamSheets(){
     const teams=getSortedTeams().slice(0,Number(state.size)||0), pools=getTournamentStructure(Number(state.size)).pools||[], qr=window.japPublicPrintQR?.()||'';
@@ -49,7 +49,7 @@
       const qr=window.japPublicPrintQR?.()||'';
       const formats=[...new Set(struct.nodes.map(format))];
       const details=formats.map(f=>`<div><b>${esc(f)}</b> · ${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</div>`).join('');
-      return shell("Tournoi padel","6 équipes – 2 poules de 3",`<div class="wall-board wall-v62"><div class="wall-section">RENCONTRES DE CLASSEMENT</div><div class="wall-finals">${cards}</div><div class="wall-pools">${panels}</div><div class="wall-bottom"><div><b>FORMATS DES MATCHS</b>${details}<small>□ Match lancé · Scores dans le sens de la ligne</small></div><div class="wall-qr">${qr?`<img src="${esc(qr)}" alt="QR joueurs">`:'<div class="wall-qr-empty">QR à configurer</div>'}<b>SUIVEZ LE TOURNOI</b></div></div></div>`,"a3land");
+      return shell("Tournoi padel","6 équipes – 2 poules de 3",`<div class="wall-board wall-v62"><div class="wall-section">RENCONTRES DE CLASSEMENT</div><div class="wall-finals">${cards}</div><div class="wall-pools">${panels}</div><div class="wall-bottom"><div class="format-strip"><b>FORMATS<br>DES MATCHS</b><div class="format-cards">${details}</div><small>□ Match lancé · Scores dans le sens de la ligne</small></div><div class="wall-qr">${qr?`<img src="${esc(qr)}" alt="QR joueurs">`:'<div class="wall-qr-empty">QR à configurer</div>'}<div><b>SUIVEZ LE TOURNOI</b><small>Résultats, prochains matchs, classement…</small></div></div></div></div>`,"a3land");
     }
     const cols=pools.length>=4?2:pools.length===3?3:Math.max(1,pools.length);
     const roster=`<div class="pool-roster">${pools.map(p=>`<div class="roster-pool"><b>${esc(p.name)}</b><span>${p.members.map((code,i)=>`${i+1}. ${esc(teamName(code))}`).join(' · ')}</span></div>`).join('')}</div>`;
@@ -241,6 +241,24 @@
 .sheet.a4land .ranking-table .medal:after{display:none}
 .sheet.a4land .ranking-table{flex:none}
 .sheet.a4land .compact-roster .roster-table th{font-size:10pt}
+
+.sheet .doc-head,.sheet:has(.wall-v62) .doc-head{display:grid;grid-template-columns:24% 1fr 29%;align-items:center;gap:2mm;padding:2mm 3mm;min-height:27mm;border:1px solid #35c9de;border-radius:3mm;background:radial-gradient(ellipse at 10% 110%,#b4d834 0,transparent 12%),repeating-linear-gradient(45deg,transparent 0 8mm,#0d78951c 8mm 8.5mm),linear-gradient(110deg,#082438,#0b4358,#061e30);box-shadow:inset 0 -1mm 3mm #18a5c955;text-align:center}
+.sheet .doc-head .doc-brand{position:relative;width:auto;left:auto;top:auto;font-size:26pt;padding-right:10mm;white-space:nowrap}
+.brand-racket{position:absolute;right:0;top:0;width:13mm;height:17mm;color:#20dde8}
+.sheet .doc-head .doc-kicker{float:none;text-align:left;border:1px solid #43b9ce;border-radius:2mm;padding:2mm;font-size:8pt;letter-spacing:0;text-transform:none;line-height:1.35}
+.sheet .doc-head .doc-center h1{font-size:19pt;background:none;margin:0 0 1mm;color:white}
+.sheet .doc-head .doc-center p{border:1px solid #36b9cf;border-radius:5mm;padding:1mm;font-size:9pt}
+.sheet:has(.wall-v62) .doc-head .doc-center h1{font-size:29pt}
+.sheet:has(.wall-v62) .doc-head .doc-brand{font-size:34pt}
+.sheet:has(.wall-v62) .doc-head .doc-kicker{font-size:11pt}
+.wall-bottom .format-strip{display:grid;grid-template-columns:30mm 1fr;align-items:center;background:linear-gradient(110deg,#09283e,#10465a);box-shadow:inset 0 0 3mm #159bb755}
+.format-strip small{grid-column:1/-1}
+.format-cards{display:flex;gap:2mm;align-items:stretch}
+.format-cards>div{flex:1;border:1px solid #52bfd0;border-radius:2mm;padding:2mm;text-align:center}
+.format-cards b{display:block;color:#f5d86b;margin-bottom:1mm}
+.wall-bottom .wall-qr small{display:block;margin-top:1mm}
+.print-gray .sheet .doc-head,.print-gray .wall-bottom .format-strip{background:white!important;box-shadow:none;border-color:#555}
+.print-gray .sheet .doc-head .doc-center h1,.print-gray .format-cards b,.print-gray .brand-racket{color:#111!important}
 </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
