@@ -25,7 +25,7 @@
     return isNaN(d) ? state.date : d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   }
   function shell(title, subtitle, content, page){
-    return `<section class="sheet ${page} ${/^(Tableau principal|Tableaux de classement|Tableaux de progression)/.test(title)?"":"sport-sheet"}" style="--team-count:${Number(state.size)||6}"><header class="doc-head"><div class="doc-brand">JAP <span>PADEL PRO</span><svg viewBox="0 0 64 80" class="brand-racket" aria-hidden="true"><g transform="rotate(32 32 40)" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="32" cy="27" rx="22" ry="25"/><path d="M28 52v23h8V52"/>${[16,26,36].flatMap(y=>[22,32,42].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>')).join('')}</g></svg></div><div class="doc-center"><h1>${esc(title)}</h1><p>${esc(subtitle||'Tournoi padel')}</p></div><div class="doc-kicker"><div>▦ ${esc(dateLabel())}</div><div>⌖ ${esc(state.name||'Tournoi Padel')}</div><div>◆ ${esc(state.cat||'Tournoi')} · ${esc(state.genre||'')}</div></div></header>${content}<footer class="doc-foot">Document généré par JAP · Christophe Coustillas</footer></section>`;
+    return `<section class="sheet ${page} ${/^(Tableau principal|Tableaux de classement|Tableaux de progression)/.test(title)?"":"sport-sheet"}" style="--team-count:${Number(state.size)||6}"><header class="doc-head"><div class="doc-brand">JAP <span>PADEL PRO</span><svg viewBox="0 0 64 80" class="brand-racket" aria-hidden="true"><g transform="rotate(32 32 40)" fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="32" cy="27" rx="22" ry="25"/><path d="M28 52v23h8V52"/>${[16,26,36].flatMap(y=>[22,32,42].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="1.5"/>')).join('')}</g></svg></div><div class="doc-center"><h1>${esc(title)}</h1><p>${esc(subtitle||'Tournoi padel')}</p></div><div class="doc-kicker"><div>${esc(dateLabel())}</div><div>${esc(state.name||'Tournoi Padel')}</div><div>${esc(state.cat||'Tournoi')} · ${esc(state.genre||'')}</div></div></header>${content}<footer class="doc-foot">Document généré par JAP · Christophe Coustillas</footer></section>`;
   }
   function teamSheets(){
     const teams=getSortedTeams().slice(0,Number(state.size)||0), pools=getTournamentStructure(Number(state.size)).pools||[], qr=window.japPublicPrintQR?.()||'';
@@ -48,7 +48,7 @@
         return `<article class="wall-pool wall-p${j}"><h2>${esc(p.name)} <small>${p.members.length} équipes · ${games.length} matchs</small></h2><table><colgroup><col style="width:29%"><col><col><col></colgroup><thead><tr><th>Équipes</th>${p.members.map(c=>`<th>${pair(c)}</th>`).join('')}</tr></thead><tbody>${p.members.map((c,a)=>`<tr><th>${pair(c)}</th>${p.members.map((other,b)=>{if(a===b)return '<td class="wall-na">—</td>';const n=games.find(n=>(n.srcA===c&&n.srcB===other)||(n.srcB===c&&n.srcA===other));if(!n)return '<td></td>';const m=state.matches[n.id]||{},v=m.wo&&m.wo!=='NONE'?'WO':m.scoreA!==undefined&&m.scoreA!==''&&m.scoreB!==undefined&&m.scoreB!==''?[m[n.srcA===c?'scoreA':'scoreB'],m[n.srcA===c?'scoreB':'scoreA']].join(' – '):'';return `<td class="wall-cell">${marker(n)}<div class="wall-score">${v?esc(v):'<span></span> – <span></span>'}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table></article>`;}).join('');
       const qr=window.japPublicPrintQR?.()||'';
       const formats=[...new Set(struct.nodes.map(format))];
-      const details=formats.map(f=>`<div><b>${esc(f)}</b> · ${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</div>`).join('');
+      const details=formats.map(f=>`<div><b>${esc(f==="D2"?"9 jeux":f==="B2"?"Super tie-break":state.formats[f]?.label||f)}</b><span>${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</span></div>`).join('');
       return shell("Tournoi padel","6 équipes – 2 poules de 3",`<div class="wall-board wall-v62"><div class="wall-section">RENCONTRES DE CLASSEMENT</div><div class="wall-finals">${cards}</div><div class="wall-pools">${panels}</div><div class="wall-bottom"><div class="format-strip"><b>FORMATS<br>DES MATCHS</b><div class="format-cards">${details}</div><small>□ Match lancé · Scores dans le sens de la ligne</small></div><div class="wall-qr">${qr?`<img src="${esc(qr)}" alt="QR joueurs">`:'<div class="wall-qr-empty">QR à configurer</div>'}<div><b>SUIVEZ LE TOURNOI</b><small>Résultats, prochains matchs, classement…</small></div></div></div></div>`,"a3land");
     }
     const cols=pools.length>=4?2:pools.length===3?3:Math.max(1,pools.length);
@@ -274,6 +274,26 @@
 .print-gray .format-cards b:before{color:#555}
 .sheet:has(.compact-roster) .head-qr{position:static;float:right;width:20mm;height:20mm;margin:0 0 2mm 2mm}
 .sheet:has(.compact-roster) .compact-roster:after{content:"";display:block;clear:both}
+
+body:not(.print-gray) .sheet .doc-head{display:block;position:relative;aspect-ratio:2048/255;height:auto;min-height:0;padding:0;border:0;border-radius:0;background:#061e30 url("${new URL('jap-header.webp',location.href).href}") center/100% 100% no-repeat;box-shadow:none}
+body:not(.print-gray) .doc-head .doc-brand{visibility:hidden}
+body:not(.print-gray) .sheet .doc-head .doc-center{position:absolute;left:31%;width:36%;top:6%;height:80%;display:flex;flex-direction:column;justify-content:space-between}
+body:not(.print-gray) .sheet .doc-head .doc-center h1{font-size:clamp(10pt,2.1vw,24pt);line-height:1.05;margin:0;padding:0;white-space:normal}
+body:not(.print-gray) .sheet .doc-head .doc-center p{font-size:10pt;line-height:1.05;margin:0;padding:0 2mm;background:none;border:0;box-shadow:none}
+body:not(.print-gray) .sheet .doc-head .doc-kicker{position:absolute;left:82%;right:2%;top:12%;bottom:8%;display:flex;flex-direction:column;justify-content:space-around;font-size:8pt;line-height:1.05;background:none;border:0;box-shadow:none;padding:0}
+body:not(.print-gray) .a3land .doc-head .doc-center h1{font-size:29pt}
+body:not(.print-gray) .a3land .doc-head .doc-center p{font-size:13pt}
+body:not(.print-gray) .a3land .doc-head .doc-kicker{font-size:11pt}
+body:not(.print-gray) .wall-v62 .wall-bottom{position:relative;display:block;background:url("${new URL('jap-footer.webp',location.href).href}") center/100% 100% no-repeat;min-height:0}
+body:not(.print-gray) .wall-bottom .format-strip{position:absolute;left:24.5%;width:46%;top:23%;height:51%;display:block;padding:0;background:none;border:0;box-shadow:none}
+body:not(.print-gray) .format-strip>b,body:not(.print-gray) .format-strip>small{display:none}
+body:not(.print-gray) .format-cards{display:grid;grid-template-columns:28% 34% 36%;gap:1%;height:100%}
+body:not(.print-gray) .format-cards>div{background:none;border:0;box-shadow:none;padding:0 1mm;display:flex;flex-direction:column;justify-content:space-around;font-size:9pt;line-height:1.1}
+body:not(.print-gray) .format-cards b{margin:0;font-size:11pt}
+body:not(.print-gray) .wall-bottom .wall-qr{position:absolute;left:73%;top:19%;width:8.5%;height:62%;padding:0;border:0;background:white;box-shadow:none;border-radius:0}
+body:not(.print-gray) .wall-qr img,body:not(.print-gray) .wall-qr-empty{width:100%;height:100%;object-fit:contain;padding:1mm}
+body:not(.print-gray) .wall-qr>div:not(.wall-qr-empty){display:none}
+body:not(.print-gray) .wall-v62{grid-template-rows:8mm 55mm minmax(0,1fr) 39mm}
 </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
