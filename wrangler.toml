@@ -1,11 +1,11 @@
-name = "jap-tournoi-api-dev"
+name = "jap-tournoi-api"
 main = "cloudflare-worker.js"
 compatibility_date = "2026-12-05"
 workers_dev = true
 
 [[kv_namespaces]]
 binding = "JAP_TOURNOIS"
-id = "d1c6a55f329f49f88567fd21a54b22a8"
+id = "a606480fb1464a97a83aca88b090a97a"
 
 [[durable_objects.bindings]]
 name = "JAP_PRIVATE_ROOMS"
