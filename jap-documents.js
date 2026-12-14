@@ -48,7 +48,7 @@
         return `<article class="wall-pool wall-p${j}"><h2>${esc(p.name)} <small>${p.members.length} équipes · ${games.length} matchs</small></h2><table><colgroup><col style="width:29%"><col><col><col></colgroup><thead><tr><th>Équipes</th>${p.members.map(c=>`<th>${pair(c)}</th>`).join('')}</tr></thead><tbody>${p.members.map((c,a)=>`<tr><th>${pair(c)}</th>${p.members.map((other,b)=>{if(a===b)return '<td class="wall-na">—</td>';const n=games.find(n=>(n.srcA===c&&n.srcB===other)||(n.srcB===c&&n.srcA===other));if(!n)return '<td></td>';const m=state.matches[n.id]||{},v=m.wo&&m.wo!=='NONE'?'WO':m.scoreA!==undefined&&m.scoreA!==''&&m.scoreB!==undefined&&m.scoreB!==''?[m[n.srcA===c?'scoreA':'scoreB'],m[n.srcA===c?'scoreB':'scoreA']].join(' – '):'';return `<td class="wall-cell">${marker(n)}<div class="wall-score">${v?esc(v):'<span></span> – <span></span>'}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table></article>`;}).join('');
       const qr=window.japPublicPrintQR?.()||'';
       const formats=[...new Set(struct.nodes.map(format))];
-      const details=formats.map(f=>`<div><b>${esc(f==="D2"?"9 jeux":f==="B2"?"Super tie-break":state.formats[f]?.label||f)}</b><span>${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</span></div>`).join('');
+      const details=formats.length===1&&formats[0]==='D2'?'<div><b>9 jeux</b><span>1 set</span></div><div><b>Tie-break</b><span>À 8–8</span></div><div><b>Point décisif</b><span>À 40–40</span></div>':formats.map(f=>`<div><b>${esc(f==="D2"?"9 jeux":f==="B2"?"Super tie-break":state.formats[f]?.label||f)}</b><span>${esc(f==='D2'?'9 jeux · TB à 8–8 · point décisif':f==='B2'?'2 sets de 6 jeux · STB à 10 points · point décisif':state.formats[f]?.label||f)}</span></div>`).join('');
       return shell("Tournoi padel","6 équipes – 2 poules de 3",`<div class="wall-board wall-v62"><div class="wall-section">RENCONTRES DE CLASSEMENT</div><div class="wall-finals">${cards}</div><div class="wall-pools">${panels}</div><div class="wall-bottom"><div class="format-strip"><b>FORMATS<br>DES MATCHS</b><div class="format-cards">${details}</div><small>□ Match lancé · Scores dans le sens de la ligne</small></div><div class="wall-qr">${qr?`<img src="${esc(qr)}" alt="QR joueurs">`:'<div class="wall-qr-empty">QR à configurer</div>'}<div><b>SUIVEZ LE TOURNOI</b><small>Résultats, prochains matchs, classement…</small></div></div></div></div>`,"a3land");
     }
     const cols=pools.length>=4?2:pools.length===3?3:Math.max(1,pools.length);
@@ -294,6 +294,20 @@ body:not(.print-gray) .wall-bottom .wall-qr{position:absolute;left:73%;top:19%;w
 body:not(.print-gray) .wall-qr img,body:not(.print-gray) .wall-qr-empty{width:100%;height:100%;object-fit:contain;padding:1mm}
 body:not(.print-gray) .wall-qr>div:not(.wall-qr-empty){display:none}
 body:not(.print-gray) .wall-v62{grid-template-rows:8mm 55mm minmax(0,1fr) 39mm}
+
+body:not(.print-gray) .sheet .doc-head .doc-center{top:0;height:100%;display:block}
+body:not(.print-gray) .sheet .doc-head .doc-center h1{position:absolute;top:8%;width:100%;font-size:20pt}
+body:not(.print-gray) .sheet .doc-head .doc-center p{position:absolute;top:65%;transform:translateY(-50%);width:100%;line-height:1.15}
+body:not(.print-gray) .a3land .doc-head .doc-center h1{font-size:29pt}
+body:not(.print-gray) .sheet .doc-head .doc-kicker{left:83.5%;right:1.8%;top:10%;bottom:10%}
+body:not(.print-gray) .wall-v62 .wall-bottom{border-radius:3mm;overflow:hidden;background-color:#061e30}
+body:not(.print-gray) .wall-bottom .wall-qr{left:73%;top:18%;width:8.5%;height:64%;border-radius:1mm;overflow:hidden}
+body:not(.print-gray) .wall-bottom .format-cards>div{justify-content:center;gap:2mm;text-align:center}
+.sheet:has(.compact-roster) .compact-roster{position:relative;padding-right:25mm}
+.sheet:has(.compact-roster) .head-qr{position:absolute;right:0;top:0;float:none;margin:0;width:23mm;height:23mm}
+.sheet:has(.compact-roster) .roster-table{width:100%}
+.sheet.a4land .ranking-table td{height:clamp(7mm,calc(135mm / var(--team-count)),22mm)}
+.sheet.a4land .schedule-courts td{padding:3mm 1.5mm}
 </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
