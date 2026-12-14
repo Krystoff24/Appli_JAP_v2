@@ -259,6 +259,21 @@
 .wall-bottom .wall-qr small{display:block;margin-top:1mm}
 .print-gray .sheet .doc-head,.print-gray .wall-bottom .format-strip{background:white!important;box-shadow:none;border-color:#555}
 .print-gray .sheet .doc-head .doc-center h1,.print-gray .format-cards b,.print-gray .brand-racket{color:#111!important}
+
+.sheet .doc-head,.sheet:has(.wall-v62) .doc-head{background:radial-gradient(circle at 1% 105%,#e8ff70 0,#b8d72a 3%,#678b12 5%,transparent 5.5%),radial-gradient(ellipse at 30% 100%,#6afaff 0,transparent 4%),linear-gradient(115deg,#041727,#0a425a 55%,#031927);border:1px solid #35d7ef;box-shadow:inset 0 -2mm 3mm #08b9d34a;min-height:29mm}
+.sheet .doc-head .doc-brand{font-weight:900;letter-spacing:-.04em;text-shadow:0 1px 2px #000}
+.sheet .doc-head .doc-brand span{font-weight:900;font-style:italic;letter-spacing:0}
+.sheet .doc-head .doc-center h1{text-transform:uppercase;font-weight:900;letter-spacing:-.025em}
+.sheet .doc-head .doc-center p{background:linear-gradient(#10465b,#052637);font-weight:bold;font-style:italic;box-shadow:inset 0 0 2mm #27d9f455}
+.sheet .doc-head .doc-kicker{background:#052638;border-color:#27cce5;box-shadow:inset 0 0 2mm #27d9f444}
+.wall-bottom>div{border:1px solid #48e2ef;box-shadow:inset 0 0 3mm #19c7e044;background:linear-gradient(115deg,#061d30,#10445a,#061d30)}
+.format-cards>div{background:linear-gradient(#12566a,#062538);border-color:#57e2f0}
+.format-cards b{font-style:italic;color:white}
+.format-cards b:before{content:"● ";color:#e5ef35}
+.print-gray .sheet .doc-head,.print-gray .sheet .doc-head .doc-center p,.print-gray .sheet .doc-head .doc-kicker,.print-gray .wall-bottom>div,.print-gray .format-cards>div{background:white!important;box-shadow:none!important;color:#111!important;border-color:#555}
+.print-gray .format-cards b:before{color:#555}
+.sheet:has(.compact-roster) .head-qr{position:static;float:right;width:20mm;height:20mm;margin:0 0 2mm 2mm}
+.sheet:has(.compact-roster) .compact-roster:after{content:"";display:block;clear:both}
 </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
