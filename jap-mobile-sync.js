@@ -275,7 +275,7 @@
     if(autoBusy||manualBusy)return;
     if(autoSession){if(!resume)autoStop('Sauvegarde automatique désactivée.');return;}
     const cfg=load();
-    if(!((cfg.room==='TEST-SYNC-AUTO'&&state.name==='TEST-SYNC-AUTO')||(cfg.room==='TEST-SYNC-JEUNES'&&state.name==='TEST TOURNOI JEUNES'))||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev'){privateStatus('Essai automatique réservé aux deux tournois de test DEV.');return;}
+    if(!cfg.room||!cfg.secret||cfg.endpoint.replace(/\/$/,'')!=='https://jap-tournoi-api-dev.ch-coustillas.workers.dev'){privateStatus('Sauvegarde automatique réservée au service DEV configuré.');return;}
     if(resume){
       let saved;try{saved=JSON.parse(localStorage.getItem(autoKey())||'null');}catch(e){}
       if(saved&&typeof saved.last==='string'){
