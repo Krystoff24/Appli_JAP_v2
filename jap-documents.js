@@ -29,8 +29,8 @@
   }
   function teamSheets(){
     const teams=getSortedTeams().slice(0,Number(state.size)||0), pools=getTournamentStructure(Number(state.size)).pools||[], qr=window.japPublicPrintQR?.()||'';
-    const rows=teams.map((t,i)=>{const pool=pools.find(p=>p.members.some(c=>resolveSeedToTeam(c)?.id===t.id));return `<tr><td class="num">${i+1}</td><td class="roster-pair">${esc(t.p1.name)}<br>${esc(t.p2.name)}</td><td class="num">${esc(getTeamWeight(t))}</td>${pools.length?'<td>'+esc(pool?.name||'—')+'</td>':''}</tr>`;}).join('');
-    return [shell('Équipes engagées','Poids et têtes de série',`<div class="compact-roster">${qr?'<img class="head-qr" src="'+esc(qr)+'" alt="QR joueurs">':''}<table class="roster-table"><thead><tr><th>TS</th><th>Paire</th><th>Poids</th>${pools.length?'<th>Poule</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`,'a4port')];
+    const rows=teams.map((t,i)=>{const pool=pools.find(p=>p.members.some(c=>resolveSeedToTeam(c)?.id===t.id));return `<tr><td class="num">${i+1}</td><td class="roster-pair">${esc(t.p1.name)}</td><td class="roster-pair">${esc(t.p2.name)}</td><td class="num">${esc(getTeamWeight(t))}</td>${pools.length?'<td>'+esc(pool?.name||'—')+'</td>':''}</tr>`;}).join('');
+    return [shell('Équipes engagées','Poids et têtes de série',`<div class="compact-roster">${qr?'<img class="head-qr" src="'+esc(qr)+'" alt="QR joueurs">':''}<table class="roster-table"><thead><tr><th>TS</th><th>Joueur 1</th><th>Joueur 2</th><th>Poids</th>${pools.length?'<th>Poule</th>':''}</tr></thead><tbody>${rows}</tbody></table></div>`,'a4land')];
   }
     function poolSheets(struct){
     const pools=struct.pools||[];
@@ -150,12 +150,12 @@
   function finalRankingSheet(){
     const bar=getActiveBaremeArray()||[];
     const rows=Array.from({length:Number(state.size)},(_,i)=>`<tr><td class="num"><span class="medal medal-${i}">${i+1}</span></td><td></td><td class="num">${esc(bar[i]??"")}</td></tr>`).join("");
-    return shell("Classement final","À compléter après validation des résultats",`<table class="ranking-table"><thead><tr><th>Rang</th><th>Équipe</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>`,"a4port");
+    return shell("Classement final","À compléter après validation des résultats",`<table class="ranking-table"><thead><tr><th>Rang</th><th>Équipe</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>`,"a4land");
   }
   function openSettings(){
     let modal=$('japDocModal'); if(modal) modal.remove();
     modal=document.createElement('div');modal.id='japDocModal';modal.className='modal-backdrop open';
-    modal.innerHTML=`<div class="modal" style="max-width:580px;width:calc(100% - 24px);padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📄 Dossier imprimable JAP</h3><button class="btn btn-outline btn-sm" id="japDocClose">Fermer</button></div><p style="font-size:.84rem;color:#60758a">Documents adaptés au format du tournoi. Les tableaux de progression sont générés en branches, avec les tableaux de classement séparés.</p><div style="margin:12px 0"><label for="japDocStyle">Rendu d'impression</label><select id="japDocStyle" style="width:100%"><option value="color">Couleur · identité JAP</option><option value="gray">Noir et blanc · dégradés de gris</option></select></div><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="japDocPause" style="width:auto"> Intégrer une pause déjeuner collective</label><div class="grid-2"><div><label>Début de pause</label><input type="time" id="japDocPauseStart" value="12:30"></div><div><label>Durée de pause</label><select id="japDocPauseDuration"><option value="45">45 minutes</option><option value="60" selected>1 heure</option><option value="75">1 h 15</option><option value="90">1 h 30</option><option value="120">2 heures</option></select></div></div><p class="doc-note">A3 paysage pour les tableaux et les poules ; A4 portrait pour les équipes et le classement. Les horaires restent indicatifs.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px"><button class="btn btn-outline" id="japDocSchedule">A4 · Planning</button><button class="btn btn-outline" id="japDocTeams">A4 · Équipes & poids</button><button class="btn btn-outline" id="japDocPools">A3 · Poules</button><button class="btn btn-outline" id="japDocBracket">A3 · Tableaux en branches</button><button class="btn btn-outline" id="japDocRanking">A4 · Classement final</button><button class="btn btn-primary" id="japDocAll">Générer le dossier complet</button></div></div>`;
+    modal.innerHTML=`<div class="modal" style="max-width:580px;width:calc(100% - 24px);padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📄 Dossier imprimable JAP</h3><button class="btn btn-outline btn-sm" id="japDocClose">Fermer</button></div><p style="font-size:.84rem;color:#60758a">Documents adaptés au format du tournoi. Les tableaux de progression sont générés en branches, avec les tableaux de classement séparés.</p><div style="margin:12px 0"><label for="japDocStyle">Rendu d'impression</label><select id="japDocStyle" style="width:100%"><option value="color">Couleur · identité JAP</option><option value="gray">Noir et blanc · dégradés de gris</option></select></div><label style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="japDocPause" style="width:auto"> Intégrer une pause déjeuner collective</label><div class="grid-2"><div><label>Début de pause</label><input type="time" id="japDocPauseStart" value="12:30"></div><div><label>Durée de pause</label><select id="japDocPauseDuration"><option value="45">45 minutes</option><option value="60" selected>1 heure</option><option value="75">1 h 15</option><option value="90">1 h 30</option><option value="120">2 heures</option></select></div></div><p class="doc-note">A3 paysage pour les tableaux et les poules ; A4 paysage pour les équipes et le classement. Les horaires restent indicatifs.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px"><button class="btn btn-outline" id="japDocSchedule">A4 · Planning</button><button class="btn btn-outline" id="japDocTeams">A4 · Équipes & poids</button><button class="btn btn-outline" id="japDocPools">A3 · Poules</button><button class="btn btn-outline" id="japDocBracket">A3 · Tableaux en branches</button><button class="btn btn-outline" id="japDocRanking">A4 · Classement final</button><button class="btn btn-primary" id="japDocAll">Générer le dossier complet</button></div></div>`;
     document.body.appendChild(modal);
     $('japDocClose').onclick=()=>modal.remove();
     const pauseFields=()=>{for(const id of ["japDocPauseStart","japDocPauseDuration"])$(id).disabled=!$("japDocPause").checked;};$("japDocPause").onchange=pauseFields;pauseFields();
@@ -233,7 +233,15 @@
       .wall-v62 .wall-bottom{font-size:11pt}
       .wall-v62 .wall-bottom small{font-size:9pt}
       .print-gray .sheet:has(.wall-v62){background:white!important}
-    </style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
+    
+.sheet.a4land .compact-roster .roster-table th:first-child{width:8%}
+.sheet.a4land .compact-roster .roster-table th:nth-child(2),.sheet.a4land .compact-roster .roster-table th:nth-child(3){width:34%}
+.sheet.a4land .compact-roster .roster-table td,.sheet.a4land .ranking-table td{height:clamp(7mm,calc(125mm / var(--team-count)),20mm);padding:1mm 2mm;font-size:11pt}
+.sheet.a4land .ranking-table .medal{width:7mm;height:7mm;font-size:11pt}
+.sheet.a4land .ranking-table .medal:after{display:none}
+.sheet.a4land .ranking-table{flex:none}
+.sheet.a4land .compact-roster .roster-table th{font-size:10pt}
+</style></head><body class="${style==='gray'?'print-gray':''}">${docs.join('')}<script>window.onload=()=>{const img=new Image();img.onload=img.onerror=()=>setTimeout(()=>window.print(),200);img.src=${JSON.stringify(art)};};<\/script></body></html>`);w.document.close();
   }
   function install(){
     const cards=[...document.querySelectorAll('#tab-accueil .card')];
